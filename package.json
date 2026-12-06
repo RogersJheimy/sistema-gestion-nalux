@@ -1,0 +1,19 @@
+{
+  "name": "nalux-sistema",
+  "private": true,
+  "description": "Sistema de gestión para Óptica NALUX (monorepo pnpm: frontend, backend, database)",
+  "scripts": {
+    "dev": "pnpm --filter frontend dev",
+    "dev:frontend": "pnpm --filter frontend dev",
+    "dev:backend": "pnpm --filter backend dev",
+    "build": "pnpm --filter frontend --filter backend build",
+    "typecheck": "pnpm -r typecheck",
+    "db:migrar": "pnpm --filter database migrar",
+    "db:revertir": "pnpm --filter database revertir",
+    "db:estado": "pnpm --filter database estado",
+    "db:semilla": "pnpm --filter database semilla"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["@nestjs/core", "sharp"]
+  }
+}

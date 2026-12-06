@@ -1,0 +1,301 @@
+# Óptica NALUX: modelo del dominio y núcleo de la base de datos (v1)
+
+Base: requisitos-nalux.md (v1). PostgreSQL + TypeORM con migraciones.
+Alcance de este documento:
+- **Modelo del dominio completo**: entidades y relaciones, sin columnas. Sirve para validar con la dueña.
+- **Diseño detallado del núcleo**: organización, sucursales, usuarios, permisos, pacientes y auditoría. Es lo único que ya no depende de respuestas pendientes.
+
+Los módulos clínico, cotizador, inventario, ventas y caja se detallarán uno por uno, cuando la dueña entregue su información.
+
+---
+
+## 1. Decisiones de diseño
+
+| # | Decisión | Motivo |
+|---|---|---|
+| D1 | Todas las tablas de negocio llevan `organizacion_id` | El sistema podrá usarse en otras ópticas sin mezclar datos |
+| D2 | PostgreSQL **Row Level Security** filtra por `organizacion_id`, usando `app.organizacion_actual` fijada en cada petición | Segunda barrera: si el código olvida un filtro, la base no devuelve datos de otra óptica |
+| D3 | Identificadores `uuid` (`gen_random_uuid()`) | No se pueden adivinar ni recorrer; sirven para varias ópticas |
+| D4 | Los números visibles (Nº HC, Nº de orden) salen de una tabla de **contadores por organización** | Cada óptica tiene su propia numeración; el formato lo define la dueña |
+| D5 | **Las campañas son sucursales** con `tipo = 'campana'` y fechas opcionales | Lo pidió la dueña (02:34): reportes y caja por campaña sin crear otro concepto |
+| D6 | Los **permisos se guardan por usuario**; los roles son **plantillas** que los premarcan | La dueña quiere marcar secciones al crear cada usuario (19:29) |
+| D7 | Nada se borra físicamente: pacientes y usuarios se **desactivan** | Conserva el historial, las ventas y la caja |
+| D8 | Acciones sensibles se registran en **auditoría** | Saber quién vio o cambió una historia clínica, un precio o la caja |
+| D9 | Columnas comunes: `id`, `organizacion_id`, `creado_en`, `actualizado_en`, `creado_por` | Uniformidad y trazabilidad |
+| D10 | Nombres de tablas y columnas en **español, snake_case** | Coinciden con el vocabulario de la óptica |
+| D11 | El login es por **correo, único en todo el sistema** | El usuario entra sin elegir óptica; la organización sale de su cuenta |
+
+---
+
+## 2. Modelo del dominio (todas las entidades)
+
+Leyenda: **[N]** núcleo, detallado en este documento · **[P]** pendiente de información de la dueña.
+
+```mermaid
+flowchart LR
+  subgraph Nucleo[Núcleo]
+    ORG[Organización] --> SUC[Sucursal / Campaña]
+    ORG --> USU[Usuario]
+    USU --- PERM[Permisos del usuario]
+    USU --- USUSUC[Sucursales del usuario]
+    ORG --> PAC[Paciente propio / externo]
+  end
+
+  subgraph Clinica[Consulta clínica - P]
+    PAC --> CON[Consulta]
+    CON --> EVA[Evaluaciones OD / OI / AO]
+    CON --> REF[Refracciones: anterior, autorefracto, final]
+    PAC --> MED[Medida / receta]
+    REF -. final .-> MED
+  end
+
+  subgraph Cotizador[Cotizador - P]
+    MAT[Material de cristal] --> TAR[Tarifa por rango de medida]
+  end
+
+  subgraph Inventario[Inventario - P]
+    CAT[Categoría] --> PRO[Producto / modelo]
+    PRO --> VAR[Variante: color, talla, código]
+    VAR --> STK[Stock por sucursal]
+    VAR --> MOV[Movimiento de stock]
+  end
+
+  subgraph Ventas[Ventas y órdenes - P]
+    VEN[Venta] --> DET[Detalle de venta]
+    VEN --> PAG[Pago: anticipo / saldo]
+    VEN --> ORD[Orden de trabajo]
+    DET -. producto .-> VAR
+    DET -. material .-> MAT
+    ORD -. usa .-> MED
+  end
+
+  subgraph Caja[Caja - P]
+    CJ[Movimiento de caja]
+  end
+
+  PAC --> VEN
+  PAG --> CJ
+  SUC --> VEN
+  SUC --> CJ
+```
+
+Lectura del modelo:
+- Un **paciente propio** obtiene su **medida** de la refracción final de una consulta. Un **paciente externo** trae su medida (receta externa). En ambos casos la orden usa una **medida**, y así el historial del paciente muestra fecha, lente, medida, material y pago (P3).
+- El **cotizador** solo conoce materiales y tarifas: no toca el inventario (Q9).
+- Una **montura** es un producto (modelo) con **variantes** de color y talla, porque "un mismo código puede tener distinto color" (I4).
+- Los **lentes de contacto** por pedido entran como línea de venta sin descontar stock (I2).
+- La **caja** se alimenta de los pagos y de egresos manuales, por sucursal y por usuario (K1–K4).
+
+---
+
+## 3. Núcleo: tablas
+
+### 3.1 `organizaciones` (una por óptica)
+| Columna | Tipo | Reglas |
+|---|---|---|
+| id | uuid | PK |
+| nombre | varchar(150) | obligatorio |
+| slug | varchar(60) | único; para subdominio o URL |
+| logo_url | text | opcional |
+| configuracion | jsonb | colores, datos de contacto, formatos de numeración |
+| activo | boolean | por defecto true |
+| creado_en / actualizado_en | timestamptz | |
+
+Sin RLS: solo la usa el sistema para resolver la organización.
+
+### 3.2 `sucursales` (sucursales y campañas)
+| Columna | Tipo | Reglas |
+|---|---|---|
+| id | uuid | PK |
+| organizacion_id | uuid | FK → organizaciones |
+| nombre | varchar(120) | único por organización |
+| tipo | enum `sucursal`, `campana` | D5 |
+| direccion | text | opcional |
+| telefono | varchar(30) | opcional |
+| fecha_inicio / fecha_fin | date | opcionales; útiles para campañas |
+| activo | boolean | |
+| creado_en / actualizado_en / creado_por | | |
+
+### 3.3 `usuarios`
+| Columna | Tipo | Reglas |
+|---|---|---|
+| id | uuid | PK |
+| organizacion_id | uuid | FK |
+| nombre_completo | varchar(150) | |
+| correo | citext | **único global** (D11) |
+| hash_contrasena | text | argon2 o bcrypt; nunca la contraseña |
+| es_administrador_general | boolean | ve y hace todo (U2) |
+| rol_plantilla_id | uuid | FK → roles_plantilla; solo informativo |
+| preferencias | jsonb | `{ "tema": "claro" \| "oscuro", "menu_reducido": bool }` (D1, D2 de requisitos) |
+| activo | boolean | |
+| ultimo_ingreso_en | timestamptz | |
+| creado_en / actualizado_en / creado_por | | |
+
+### 3.4 `usuario_sucursales`
+| Columna | Tipo | Reglas |
+|---|---|---|
+| usuario_id | uuid | PK compuesta, FK |
+| sucursal_id | uuid | PK compuesta, FK |
+| organizacion_id | uuid | para RLS |
+
+Permite que un usuario trabaje en una o varias sucursales, según la respuesta de la dueña.
+
+### 3.5 `permisos` (catálogo fijo del sistema)
+| Columna | Tipo | Reglas |
+|---|---|---|
+| codigo | varchar(60) | PK, ej. `pacientes.ver` |
+| modulo | varchar(40) | para agrupar casillas en pantalla |
+| descripcion | varchar(200) | texto de la casilla |
+
+Sin `organizacion_id`: es igual para todas las ópticas. Se carga por migración.
+
+### 3.6 `roles_plantilla` y `rol_plantilla_permisos`
+Plantillas por organización: "Administrador de sucursal", "Vendedor", "Clínico"…
+| Tabla | Columnas |
+|---|---|
+| roles_plantilla | id, organizacion_id, nombre (único por org), descripcion |
+| rol_plantilla_permisos | rol_plantilla_id, permiso_codigo, organizacion_id |
+
+### 3.7 `usuario_permisos` (lo que realmente puede hacer cada usuario)
+| Columna | Tipo |
+|---|---|
+| usuario_id | uuid, PK compuesta |
+| permiso_codigo | varchar(60), PK compuesta |
+| organizacion_id | uuid |
+
+Flujo: al crear un usuario se elige una plantilla y se premarcan sus permisos. Luego la administradora marca o desmarca casillas, y se guarda el resultado aquí. Cambiar una plantilla después **no** cambia a los usuarios ya creados.
+
+### 3.8 `pacientes`
+| Columna | Tipo | Reglas |
+|---|---|---|
+| id | uuid | PK |
+| organizacion_id | uuid | FK |
+| tipo | enum `propio`, `externo` | P1 |
+| nro_historia | varchar(30) | único por organización cuando existe; formato pendiente |
+| nombres | varchar(100) | obligatorio |
+| apellidos | varchar(100) | obligatorio |
+| ci | varchar(20) | único por organización cuando existe; obligatoriedad pendiente |
+| fecha_nacimiento | date | P4; la edad se calcula |
+| celular | varchar(30) | |
+| direccion | text | P4 |
+| ocupacion | varchar(100) | ficha impresa |
+| sucursal_registro_id | uuid | FK → sucursales; dónde se registró |
+| activo | boolean | |
+| creado_en / actualizado_en / creado_por | | |
+
+Índices: `(organizacion_id, apellidos, nombres)`, `(organizacion_id, ci)`, `(organizacion_id, celular)`, para buscar antes de registrar.
+
+Los datos clínicos (antecedentes, consultas, medidas) **no** van aquí: irán en tablas del módulo clínico con su propio permiso.
+
+### 3.9 `contadores`
+| Columna | Tipo |
+|---|---|
+| organizacion_id | uuid, PK compuesta |
+| clave | varchar(40), PK compuesta (`nro_historia`, `nro_orden`…) |
+| valor | bigint |
+
+Se incrementa con `UPDATE … RETURNING` dentro de la transacción, para que dos registros simultáneos no reciban el mismo número.
+
+### 3.10 `auditoria`
+| Columna | Tipo |
+|---|---|
+| id | bigserial |
+| organizacion_id | uuid |
+| usuario_id | uuid |
+| accion | varchar(40) (`crear`, `editar`, `ver_historia`, `anular`…) |
+| entidad | varchar(40) |
+| entidad_id | uuid |
+| detalle | jsonb (qué cambió) |
+| creado_en | timestamptz |
+
+Solo se inserta; nadie la edita.
+
+---
+
+## 4. Diagrama del núcleo
+
+```mermaid
+erDiagram
+  ORGANIZACIONES ||--o{ SUCURSALES : tiene
+  ORGANIZACIONES ||--o{ USUARIOS : tiene
+  ORGANIZACIONES ||--o{ PACIENTES : tiene
+  ORGANIZACIONES ||--o{ ROLES_PLANTILLA : define
+  USUARIOS ||--o{ USUARIO_SUCURSALES : trabaja_en
+  SUCURSALES ||--o{ USUARIO_SUCURSALES : incluye
+  USUARIOS ||--o{ USUARIO_PERMISOS : tiene
+  PERMISOS ||--o{ USUARIO_PERMISOS : otorgado
+  ROLES_PLANTILLA ||--o{ ROL_PLANTILLA_PERMISOS : premarca
+  PERMISOS ||--o{ ROL_PLANTILLA_PERMISOS : incluido
+  SUCURSALES ||--o{ PACIENTES : registra
+  ORGANIZACIONES ||--o{ CONTADORES : numera
+  ORGANIZACIONES ||--o{ AUDITORIA : registra
+```
+
+---
+
+## 5. Catálogo inicial de permisos (borrador para validar)
+
+| Módulo | Permisos |
+|---|---|
+| Pacientes | `pacientes.ver`, `pacientes.crear`, `pacientes.editar` |
+| Consulta clínica | `clinica.ver`, `clinica.registrar` |
+| Cotizador | `cotizador.usar`, `cotizador.administrar_tarifas` |
+| Inventario | `inventario.ver`, `inventario.editar`, `inventario.ver_costos`, `inventario.carga_masiva` |
+| Ventas y órdenes | `ventas.ver`, `ventas.registrar`, `ventas.anular` |
+| Caja | `caja.ver_propia`, `caja.ver_sucursal`, `caja.registrar_egreso` |
+| Reportes | `reportes.ver` |
+| Web y catálogo | `web.administrar` |
+| Administración | `usuarios.administrar`, `sucursales.administrar`, `configuracion.administrar` |
+
+Plantillas sugeridas, a partir de lo hablado en la reunión (a confirmar):
+
+| Plantilla | Permisos premarcados |
+|---|---|
+| Administrador de sucursal | pacientes.*, clinica.ver, cotizador.usar, inventario.ver, inventario.editar, ventas.*, caja.ver_propia |
+| Vendedor | pacientes.ver, pacientes.crear, pacientes.editar, cotizador.usar, inventario.ver, ventas.ver, ventas.registrar, caja.ver_propia |
+| Clínico | pacientes.ver, clinica.ver, clinica.registrar |
+
+El administrador general no necesita casillas: `es_administrador_general = true`.
+
+---
+
+## 6. Aislamiento por organización (cómo se aplica)
+
+1. La API toma `organizacion_id` del **token de sesión**, nunca de lo que envía el navegador.
+2. Cada petición abre una transacción y ejecuta `SET LOCAL app.organizacion_actual = '<uuid>'`.
+3. Cada tabla con `organizacion_id` tiene RLS activado y una política: `organizacion_id = current_setting('app.organizacion_actual')::uuid`.
+4. La API se conecta con un usuario de base **sin** permiso para saltarse RLS. Las migraciones usan otro usuario.
+5. Las restricciones únicas incluyen `organizacion_id` (ej. `UNIQUE (organizacion_id, ci)`).
+6. Excepción controlada: el **login** busca por correo antes de conocer la organización. Lo resuelve una función de base de datos limitada a esa búsqueda.
+7. Prueba automática obligatoria: un usuario de la óptica B no puede leer, contar ni editar datos de la óptica A.
+
+Además del filtro por organización, la API filtra por **sucursal** según `usuario_sucursales` donde corresponda (caja, ventas), y por **permiso** en cada endpoint.
+
+---
+
+## 7. Preguntas que todavía afectan al núcleo
+
+| # | Pregunta | Afecta a |
+|---|---|---|
+| N1 | ¿Un usuario puede trabajar en varias sucursales? | `usuario_sucursales` (el diseño ya soporta ambos casos) |
+| N2 | ¿Los pacientes se comparten entre todas las sucursales? | Supuesto actual: sí, el paciente es de la óptica |
+| N3 | ¿El C.I. es obligatorio? ¿Qué hacer con menores? | Restricción de `pacientes.ci` |
+| N4 | ¿Formato del Nº HC? ¿Lo tienen también los externos? | `nro_historia` y contadores |
+| N5 | ¿La campaña tiene stock y caja propios? | Supuesto actual: sí, como cualquier sucursal |
+| N6 | ¿Qué otros datos de afiliación piden? ("y demás") | Columnas de `pacientes` |
+| N7 | ¿El administrador de sucursal ve la caja de su sucursal? | Plantilla de permisos |
+
+---
+
+## 8. Construcción paso a paso
+
+| Paso | Contenido | Verificación |
+|---|---|---|
+| 1 | Conectar NestJS a PostgreSQL con TypeORM, `synchronize` desactivado, primera migración vacía | `pnpm dev:backend` arranca y `/api/salud` responde con estado de la base |
+| 2 | Migración del núcleo: tablas 3.1–3.10, índices, RLS y catálogo de permisos | Migración corre y se revierte limpia |
+| 3 | Datos de prueba: dos ópticas ficticias, sucursales, usuarios y pacientes inventados | Script de seed reproducible |
+| 4 | Login con correo y contraseña, sesión y contexto de organización | Prueba de acceso y de aislamiento entre ópticas |
+| 5 | Pacientes: listar, buscar, crear, ver ficha (conectado a la pantalla que ya existe) | Pruebas de permisos y de aislamiento |
+| 6 | Usuarios y permisos con casillas en Administración | Un vendedor no entra a lo que no tiene marcado |
+
+Después del paso 6 se diseña el siguiente módulo (consulta clínica o inventario), según qué información entregue primero la dueña.

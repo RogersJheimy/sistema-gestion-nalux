@@ -1,0 +1,186 @@
+/* ==========================================================
+   Paleta NALUX Vision (aprobada en el prototipo)
+   El dorado de marca no se usa para texto sobre fondo claro:
+   para eso está --dorado-profundo (contraste suficiente).
+   ========================================================== */
+:root {
+  --negro: #0a0a0a;
+  --carbon: #161616;
+  --grafito: #2a2a2a;
+  --dorado: #d0ad5c;
+  --dorado-claro: #e8cf8f;
+  --dorado-profundo: #8a6a1f;
+  --blanco: #ffffff;
+  --marfil: #f7f5ef;
+  --linea: #e7e3d8;
+  --borde-control: #d8d3c4;
+  --texto: #1f1e1b;
+  --texto-suave: #5c5a55;
+  --texto-sobre-negro: #bdbab2;
+  --exito: #2f7d4f;
+  --atencion: #a15c00;
+  --error: #b3261e;
+  --info: #2b5c9e;
+
+  --radio: 10px;
+  --radio-tarjeta: 14px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-ui), system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--blanco);
+}
+
+a { color: var(--dorado-profundo); }
+a:hover { color: #5e4712; }
+
+.marca { font-family: var(--font-marca), serif; letter-spacing: 0.06em; }
+
+/* ---------- Botones y campos ---------- */
+.btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 20px;
+  border-radius: var(--radio);
+  font: 600 15px var(--font-ui), sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.btn-principal { background: var(--negro); color: var(--dorado); }
+.btn-principal:hover { color: var(--dorado-claro); }
+.btn-dorado { background: var(--dorado); color: var(--negro); border-radius: 999px; }
+.btn-dorado:hover { background: var(--dorado-claro); color: var(--negro); }
+.btn-borde { background: var(--blanco); color: var(--texto); border-color: var(--borde-control); font-weight: 500; }
+.btn-borde-dorado { background: transparent; color: var(--dorado); border-color: var(--dorado); border-radius: 999px; }
+
+.campo { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; }
+.campo input, .campo select {
+  height: 44px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio);
+  padding: 0 12px;
+  font: 400 15px var(--font-ui), sans-serif;
+  color: var(--texto);
+  background: var(--blanco);
+}
+.campo input:focus, .campo select:focus { outline: 2px solid var(--dorado); outline-offset: 1px; }
+
+.tarjeta {
+  background: var(--blanco);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-tarjeta);
+  padding: 20px;
+}
+
+.aviso-atencion { color: var(--atencion); font-size: 13px; margin: 0; }
+.texto-suave { color: var(--texto-suave); }
+
+/* ---------- Sistema (panel administrativo) ---------- */
+.sistema { min-height: 100vh; display: flex; flex-wrap: wrap; background: var(--marfil); }
+.sidebar {
+  flex: 1 1 240px;
+  max-width: 100%;
+  background: var(--negro);
+  color: var(--blanco);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sidebar-logo { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0 20px; text-decoration: none; }
+.sidebar-logo span { font-size: 22px; color: var(--dorado); letter-spacing: 0.14em; }
+.sidebar a.item {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: var(--radio);
+  color: var(--blanco);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+}
+.sidebar a.item:hover { background: var(--carbon); color: var(--dorado-claro); }
+.sidebar a.item.activo { background: var(--dorado); color: var(--negro); }
+
+.contenido { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; }
+.barra-superior {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 32px;
+  background: var(--blanco);
+  border-bottom: 1px solid var(--linea);
+  font-size: 14px;
+  color: var(--texto-suave);
+}
+.pagina { padding: 32px; display: flex; flex-direction: column; gap: 24px; max-width: 1200px; width: 100%; }
+.pagina h1 { margin: 0; font-size: 28px; font-weight: 600; }
+.pagina-encabezado { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+
+.grilla-modulos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.tarjeta-modulo { display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: var(--texto); }
+.tarjeta-modulo:hover { border-color: var(--dorado); color: var(--texto); }
+.tarjeta-modulo h2 { margin: 0; font-size: 17px; }
+.tarjeta-modulo p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--texto-suave); }
+.icono-modulo { width: 40px; height: 40px; border-radius: var(--radio); background: var(--negro); display: flex; align-items: center; justify-content: center; }
+
+.panel-negro { background: var(--negro); color: var(--blanco); border-radius: var(--radio-tarjeta); padding: 24px; }
+.panel-negro h2 { margin: 0 0 12px; font-size: 17px; color: var(--dorado); }
+.panel-negro ul { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 24px; font-size: 14px; line-height: 1.5; color: #e4e1d9; }
+
+.tabla-caja { background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--radio-tarjeta); overflow-x: auto; }
+.tabla { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; }
+.tabla th { background: var(--negro); color: var(--dorado); text-align: left; padding: 14px 20px; font-weight: 600; }
+.tabla td { padding: 14px 20px; border-top: 1px solid var(--linea); }
+
+/* ---------- Ingreso ---------- */
+.ingreso { min-height: 100vh; display: flex; flex-wrap: wrap; background: var(--marfil); }
+.ingreso-marca {
+  flex: 1 1 420px;
+  background: var(--negro);
+  color: var(--blanco);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 48px 32px;
+  text-align: center;
+}
+.ingreso-formulario { flex: 1 1 420px; display: flex; align-items: center; justify-content: center; padding: 48px 24px; }
+.ingreso-formulario form { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 18px; padding: 36px; }
+
+/* ---------- Web pública ---------- */
+.web-contenedor { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.web-cabecera { background: var(--negro); border-bottom: 1px solid var(--grafito); }
+.web-cabecera .web-contenedor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+.web-nav { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; }
+.web-nav a { color: var(--blanco); text-decoration: none; }
+.web-nav a:hover { color: var(--dorado); }
+.seccion { padding: 72px 0; }
+.seccion-negra { background: var(--negro); color: var(--blanco); }
+.seccion-marfil { background: var(--marfil); }
+.seccion h2 { margin: 0 0 32px; font-size: 36px; font-weight: 600; }
+.heroe { display: flex; flex-wrap: wrap; align-items: center; gap: 48px; }
+.heroe-texto { flex: 1 1 420px; display: flex; flex-direction: column; gap: 20px; }
+.heroe h1 { margin: 0; font-size: clamp(36px, 5vw, 54px); line-height: 1.12; font-weight: 600; }
+.etiqueta { font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dorado); }
+.grilla-web { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+.producto { border: 1px solid var(--linea); border-radius: 16px; overflow: hidden; background: var(--blanco); }
+.producto-foto { height: 180px; background: var(--marfil); display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--texto-suave); }
+.producto-datos { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.filtro { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--negro); background: var(--blanco); color: var(--negro); font: 500 14px var(--font-ui), sans-serif; cursor: pointer; }
+.filtro.activo { background: var(--negro); color: var(--dorado); }
+.marcador { color: var(--texto-suave); }

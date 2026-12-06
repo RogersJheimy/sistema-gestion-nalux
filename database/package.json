@@ -1,0 +1,17 @@
+{
+  "name": "database",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Base de datos de NALUX: scripts SQL versionados y datos de prueba",
+  "type": "module",
+  "scripts": {
+    "migrar": "node scripts/db.mjs migrar",
+    "revertir": "node scripts/db.mjs revertir",
+    "estado": "node scripts/db.mjs estado",
+    "semilla": "node scripts/db.mjs semilla"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.0",
+    "pg": "^8.13.0"
+  }
+}

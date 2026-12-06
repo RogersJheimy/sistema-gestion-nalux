@@ -1,0 +1,278 @@
+# Óptica NALUX: requisitos (borrador v1)
+
+Fuentes: reunión del 01/12/2026 (transcripción del audio, ~32 min), ficha de historia clínica impresa y fragmento de formulario digital (imágenes del 06/12/2026).
+
+Convenciones:
+- **[C] Confirmado**: lo dijo la dueña o aparece en su material. Entre paréntesis, el minuto del audio.
+- **[?] Pregunta**: no está claro; se resuelve con la dueña.
+- **[M] Propuesta de mejora**: idea nuestra, opcional. No entra al sistema sin aprobación.
+- **[A] Alcance**: algo que conviene comparar con la propuesta firmada.
+
+---
+
+## 0. Resumen
+
+- **Prioridad de la dueña y del desarrollador:** historia clínica, cotizador e inventario son los tres módulos más importantes (02:00). Ventas, caja y reportes se apoyan en ellos. La web y el catálogo van al final (02:30, 04:00).
+- **Dos tipos de paciente:** propios (NALUX hace la medición) y externos (traen su receta y encargan) (05:31).
+- **Cotizador:** calcula el precio **solo del material del cristal** según el material y las medidas de cada ojo. No usa el inventario (08:44–12:19).
+- **Inventario:** monturas, cristales y accesorios con stock. Los lentes de contacto se venden por pedido, sin stock (12:19–15:57).
+- **Cobro en dos pasos:** anticipo y saldo al entregar. También hay ventas directas (16:58).
+- **Caja y reportes por sucursal y por usuario,** con rango de fechas libre. Las campañas se manejan como una sucursal más (02:34, 18:14).
+- **Permisos marcables por sección** al crear cada usuario. Los costos solo los ve la administradora (16:26, 19:29).
+- **Carga masiva del inventario** con plantilla, y exportación (21:39–25:14).
+- **Diseño:** tema claro y oscuro, menú lateral que se reduce a iconos, uso desde el celular, logo con "ÓPTICA" (25:33–29:24).
+
+---
+
+## 1. Pacientes
+
+| # | Requisito | Estado |
+|---|---|---|
+| P1 | Dos tipos de paciente: **propio** (medición en NALUX) y **externo** (trae su propia receta y encarga) | [C] (05:31) |
+| P2 | Al abrir un paciente se ve su ficha con sus datos y su historial | [C] (07:35) |
+| P3 | En el historial interesa sobre todo: **fecha de cada visita, tipo de lente encargado, medida, tipo de material y cuánto pagó**, como una copia de la orden impresa que se le entrega | [C] (06:41, 07:12) |
+| P4 | Los empleados llenan la "afiliación": fecha de nacimiento, número de carnet, teléfono, dirección y demás | [C] (21:39) |
+| P5 | Datos de la ficha impresa: Nº HC, nombre, C.I., ocupación, celular, edad | [C] imagen |
+
+Preguntas:
+- [?] El externo trae su receta: ¿se registra esa receta en el sistema (esfera, cilindro, eje, DIP, ADD) y quién la emitió?
+- [?] ¿Cuál es la lista completa de datos de afiliación? ("y demás")
+- [?] ¿Cómo se forma el Nº HC?
+- [?] ¿El C.I. es obligatorio? ¿Qué pasa con menores o con quien no lo tiene?
+
+Mejoras:
+- [M] La edad se calcula sola a partir de la fecha de nacimiento, que ya se pide en la afiliación.
+- [M] Buscar por C.I., nombre o celular antes de registrar, para evitar duplicados.
+
+---
+
+## 2. Consulta clínica (historia clínica)
+
+| # | Requisito | Estado |
+|---|---|---|
+| C1 | Es uno de los módulos más importantes y debe modelarse con cuidado | [C] (00:32) |
+| C2 | Las evaluaciones se registran por **ojo derecho, ojo izquierdo y ambos ojos** | [C] (00:00) |
+| C3 | Primera etapa: evaluaciones principales y refracción. Más adelante se podría ampliar a biomicroscopía, tonometría, retinoscopía y demás | [C] (00:00) |
+| C4 | Existen unas 21 evaluaciones que varían de paciente en paciente; la dueña enviará las principales y quiere que se **simplifique** | [C] (08:14) |
+| C5 | Campos de la ficha impresa: ver la sección 2.1 | [C] imagen |
+
+### 2.1 Campos de la ficha impresa
+- **Encabezado:** fecha, hora, médico, Nº HC, edad, nombre, C.I., ocupación, celular.
+- **Motivo de consulta:** texto.
+- **Agudeza visual:** AV OD, AV OI; CCA OD, CCA OI.
+- **Antecedentes personales:** oculares, sistémicos y farmacológicos. **Antecedentes familiares.**
+- **Lámpara de hendidura:** esquema del ojo, texto y una pequeña cuadrícula, por ojo.
+- **Fondo de ojo:** círculo para dibujo y texto, por ojo.
+- **Motilidad ocular:** OD y OI.
+- **Presión intraocular:** OD y OI.
+- **Refracción anterior, autorefractometría y refracción final:** esfera, cilindro y eje para OD y OI. En la refracción final, además, DIP y ADD.
+- **Diagnósticos, tratamiento y control.**
+
+### 2.2 Formulario digital
+- **Evaluación pupilar** (OD y OI): tamaño, forma, reacción a la luz y DPAR.
+- **Queratometría** (OD y OI): K1, eje, K2 y eje.
+- **Presión intraocular** (mmHg y método): **tachada**.
+
+Preguntas:
+- [?] ¿Cuáles de las 21 evaluaciones entran en la primera etapa? ¿Las de las imágenes son "las principales"?
+- [?] La presión intraocular está tachada en el formato digital, pero la ficha impresa sí la tiene. Como la dueña dejó la tonometría para más adelante, ¿la presión intraocular sale de la primera etapa?
+- [?] ¿Qué evaluaciones llevan un valor para "ambos ojos" además de OD y OI?
+- [?] ¿La refracción final es la medida que pasa al cotizador, a la orden y al historial del paciente?
+- [?] DIP: ¿un valor o uno por ojo? ADD: ¿una o por ojo?
+- [?] ¿Qué significa "CCA"? ¿Qué se anota en la cuadrícula de la lámpara de hendidura?
+- [?] ¿"Control" es una fecha, indicaciones o ambas?
+- [?] ¿Los antecedentes se llenan en cada consulta o se mantienen de una a otra?
+- [?] ¿Quién registra la consulta (médico u optometrista) y debe quedar su nombre?
+- [?] Valores permitidos y pasos de esfera, cilindro y eje: definirlos con la dueña.
+
+Mejoras:
+- [M] Precargar la refracción anterior con la final de la última consulta.
+- [M] Dibujos: en la primera etapa, texto y foto adjunta. El dibujo en pantalla, más adelante.
+- [M] Organizar la ficha en pestañas o pasos, para que se sienta simple aunque tenga muchas secciones.
+
+---
+
+## 3. Cotizador
+
+| # | Requisito | Estado |
+|---|---|---|
+| Q1 | Cotiza el **material del cristal** (no las monturas ni los accesorios) | [C] (11:00) |
+| Q2 | Hay entre **3.000 y 4.000 tipos de materiales** | [C] (08:44) |
+| Q3 | El precio depende de la combinación **material + medidas** (esfera, cilindro y eje) | [C] (08:44) |
+| Q4 | Tipos de medida: esférico puro; esfera, cilindro y eje; solo cilindro y eje | [C] (08:44) |
+| Q5 | Los precios se manejan por **rangos** de medida (ejemplo de la dueña: "de 0 a 2") | [C] (10:36) |
+| Q6 | Ejemplos de materiales: blue, transition, digital, antirreflex | [C] (10:36) |
+| Q7 | Los materiales pueden estar **codificados con un número** para elegirlos rápido | [C] (10:36) |
+| Q8 | Se cotiza ojo derecho y ojo izquierdo, y muestra el precio del material | [C] (10:36) |
+| Q9 | **No** se conecta con el inventario: es solo un cálculo | [C] (10:25) |
+| Q10 | Hoy las cotizaciones no se registran, porque el cliente puede quedarse o no | [C] (05:31) |
+
+Preguntas (esta es la información más crítica de todo el sistema):
+- [?] **La tabla real de precios:** para cada material, ¿qué rangos de esfera y de cilindro existen y qué precio tiene cada uno? Pedirla en Excel o en la lista del laboratorio.
+- [?] ¿El **eje** cambia el precio o solo importan la esfera y el cilindro?
+- [?] ¿Cómo se trata cada ojo? ¿El precio final es la suma OD + OI, o se cotiza el par según el ojo con mayor medida?
+- [?] ¿La ADD (lentes de cerca o multifocales) influye en el precio?
+- [?] Con 3.000–4.000 materiales, ¿hay una jerarquía (tipo de lente, tratamiento, índice, marca) que sirva para buscarlos?
+- [?] ¿Se quiere **guardar** una cotización cuando el cliente decide comprar, para convertirla en venta?
+
+Mejoras:
+- [M] Cotización rápida sin registrar paciente, con opción "convertir en venta" cuando el cliente se queda.
+- [M] Cargar la tabla de precios del cotizador con la misma plantilla que el inventario.
+
+---
+
+## 4. Inventario
+
+| # | Requisito | Estado |
+|---|---|---|
+| I1 | Categorías: **monturas, cristales y accesorios**, editables (crear, editar, eliminar) | [C] (12:19) |
+| I2 | **Lentes de contacto:** se compran por pedido cuando el paciente confirma. No tienen stock, pero la venta debe quedar registrada en caja | [C] (13:05, 13:35) |
+| I3 | Cada producto con **código de barras o QR**; la dueña pide una sugerencia | [C] (10:36, 14:35) |
+| I4 | Monturas: código, descripción, **tipo de montura** (completa, flotante, media montura o medio aro…), **material** (acetato, TR90, plástico, metálico…), **color**, **código del modelo** (un mismo código puede tener varios colores), **talla**, **precio de compra**, **precio de venta**, **stock** | [C] (14:35) |
+| I5 | Accesorios: campos más simples; se registra de dónde se compró | [C] (15:57) |
+| I6 | Los **costos (precio de compra)** los ve solo la administradora, no los colaboradores | [C] (15:57) |
+| I7 | **Carga masiva con plantilla**, para no cargar uno por uno, y **exportación** a Excel y PDF | [C] (21:39–25:14) |
+| I8 | La dueña quiere tener la plantilla antes de las pruebas, para probar con datos reales | [C] (32:09) |
+
+Preguntas:
+- [?] Tipos de montura: confirmar la lista (en el audio se menciona una que suena a "lenteras"; aclarar).
+- [?] ¿Los cristales tienen stock propio, o se piden al laboratorio como los lentes de contacto?
+- [?] ¿El stock se lleva por sucursal?
+- [?] ¿Qué es un "color" en el código: forma parte del código del producto, o es un atributo del mismo modelo?
+- [?] ¿Tienen proveedores fijos que convenga registrar?
+- [?] ¿Hay gafas de sol y líquidos como categorías propias, o van dentro de accesorios? (se mencionan como ventas directas)
+
+Mejoras:
+- [M] Código: generar un código interno propio y su código de barras imprimible en etiqueta, con la opción de usar el código del fabricante si lo tiene.
+- [M] La plantilla de carga debería ser un archivo de Excel o CSV. Es lo que la dueña ya sabe usar.
+- [M] Registrar cada entrada, salida y ajuste como movimiento, para saber quién cambió el stock y cuándo.
+
+---
+
+## 5. Ventas y órdenes
+
+| # | Requisito | Estado |
+|---|---|---|
+| V1 | Cobro en dos pasos: **anticipo** al encargar y **saldo** al entregar el lente | [C] (16:58) |
+| V2 | **Venta directa** sin refracción: solo montura, gafa de sol, líquido u otro accesorio | [C] (16:58) |
+| V3 | Venta de **solo cristal**, cuando el cliente trae su propia montura | [C] (16:58) |
+| V4 | Venta de lentes de contacto **por pedido**, sin stock (ver I2) | [C] (13:35) |
+| V5 | **Orden impresa** para el paciente. La dueña enviará la foto de la orden que usan hoy y le agregará algunos datos | [C] (07:12) |
+| V6 | Queda registrado **quién** hizo cada transacción | [C] (16:58) |
+
+Preguntas:
+- [?] Foto del formato actual de orden (pendiente de la dueña).
+- [?] ¿Hay un monto mínimo de anticipo? ¿Qué pasa si el cliente no regresa o cancela?
+- [?] ¿Qué etapas sigue un trabajo (por ejemplo: encargado, en laboratorio, listo, entregado)? Que la dueña las nombre.
+- [?] ¿Qué medios de pago aceptan (efectivo, QR, tarjeta)?
+- [?] ¿Emiten factura? ¿Desde otro sistema?
+- [?] Devoluciones y anulaciones: ¿quién las autoriza?
+
+---
+
+## 6. Caja
+
+| # | Requisito | Estado |
+|---|---|---|
+| K1 | Todos los **ingresos y egresos** de la sucursal | [C] (18:14, 18:22) |
+| K2 | Suma todo: anticipos, saldos, ventas directas, pedidos | [C] (16:58) |
+| K3 | Cada vendedor ve **su propia caja** | [C] (20:00) |
+| K4 | Total por sucursal y detalle de quién realizó cada movimiento | [C] (16:58) |
+
+Preguntas:
+- [?] ¿Hay apertura y cierre de caja? ¿Por día, por turno o por usuario?
+- [?] ¿Qué egresos se registran (gastos menores, pagos a proveedores, compras de pedidos)?
+- [?] ¿Cómo se hace hoy el arqueo y qué se hace con las diferencias?
+- [?] ¿El administrador de sucursal ve la caja de su sucursal? (ver la sección 8)
+
+---
+
+## 7. Reportes e inicio
+
+| # | Requisito | Estado |
+|---|---|---|
+| R1 | Filtros combinables: **sucursal, usuario y rango de fechas** (un día, varios días, mes, año) | [C] (02:34) |
+| R2 | Las **campañas** se manejan como otra sucursal | [C] (02:34) |
+| R3 | **Rendimiento por persona**, para calcular comisiones | [C] (02:34) |
+| R4 | Panel con: ingresos del mes, monturas vendidas, lo más vendido y lo menos vendido | [C] (01:00, propuesto por Roger y aceptado) |
+| R5 | El inicio muestra datos y estadísticas **en tiempo real** | [C] (04:53) |
+| R6 | Picos de venta por mes o por año | [C] (02:34) |
+
+Preguntas:
+- [?] ¿Cómo se calculan las comisiones? El sistema mostrará el rendimiento; la fórmula de la comisión debe darla la dueña, si se quiere calcular.
+- [?] Una campaña: ¿es temporal (con fecha de inicio y fin), tiene su propio stock y su propia caja?
+
+---
+
+## 8. Usuarios, roles y permisos
+
+| # | Requisito | Estado |
+|---|---|---|
+| U1 | Al crear un usuario, la administradora **marca las secciones** a las que tiene acceso | [C] (19:29) |
+| U2 | **Administrador general:** ve y hace todo | [C] (20:00) |
+| U3 | **Administrador de sucursal** (propuesta de Roger): ventas, órdenes e inventario; sin reportes, administración ni usuarios; ver o no ver precios de compra según se marque | [C/?] (20:00) |
+| U4 | **Vendedor:** pacientes (afiliación), ventas y órdenes, su propia caja, cotizador; inventario sin costos | [C/?] (20:00, 21:39) |
+| U5 | **Personal clínico:** solo historias clínicas | [C/?] (20:00) |
+| U6 | Las colaboradoras llenan la afiliación de los pacientes para ahorrar tiempo | [C] (21:39) |
+
+Propuesta de diseño: los roles son **plantillas** de permisos y, al crear el usuario, la administradora puede marcar o desmarcar módulos. Un permiso aparte, "ver costos", controla el precio de compra.
+
+Preguntas:
+- [?] Confirmar los roles reales de la óptica y qué marca cada uno.
+- [?] Roger propuso que el administrador de sucursal no vea la caja, pero la dueña pide caja por sucursal. ¿Quién ve la caja de cada sucursal?
+- [?] ¿Un usuario puede trabajar en varias sucursales?
+
+---
+
+## 9. Web y catálogo
+
+| # | Requisito | Estado |
+|---|---|---|
+| W1 | Se hace **al final**, cuando el inventario esté definido | [C] (02:30, 04:00) |
+| W2 | Muestra productos del inventario que la dueña elija publicar | [C] (02:30) |
+| W3 | Necesita más trabajo de diseño; la dueña buscará referencias que le gusten | [C] (04:00) |
+
+---
+
+## 10. Diseño e interfaz
+
+| # | Requisito | Estado |
+|---|---|---|
+| D1 | Tema **claro y oscuro**, a elección de cada usuario | [C] (25:42–29:24) |
+| D2 | Menú lateral que se **reduce a iconos** | [C] (25:42–29:24) |
+| D3 | Pensado también para el **celular** | [C] (29:15) |
+| D4 | Colores aprobados: predomina el blanco; menú lateral negro y dorado | [C] (29:42) |
+| D5 | Logo: debajo de NALUX debe decir **"ÓPTICA"** en lugar de "VISION". La dueña enviará esa versión | [C] (25:54) |
+| D6 | Opciones de contraste del logo (un toque de blanco con el dorado), para definir el logo final | [C] (29:56) |
+
+---
+
+## 11. Cronograma mencionado en la reunión
+
+| Fecha | Compromiso |
+|---|---|
+| Viernes 11/12 (si se adelanta) o lunes **15/12** (fecha firme) | Mostrar avances con las bases de cada módulo |
+| 30/12 o 03–04/01/2027 | Prototipo publicado en la web para que la dueña lo use con datos |
+| Del 03–04/01 al **fin de enero** | Pruebas con la versión de desarrollo y ajustes |
+| Antes de las pruebas | Plantilla de inventario lista para cargar datos reales |
+
+---
+
+## 12. Puntos a comparar con la propuesta firmada [A]
+
+- **Carga masiva:** la propuesta excluye "la carga masiva de información histórica", pero en la reunión se acordó una plantilla para cargar el inventario. Conviene dejar por escrito que la plantilla de inventario (y quizá la de precios del cotizador) sí está incluida.
+- **Anticipo:** en el audio se habla de Bs 1.500; la propuesta dice Bs 1.666,67 por pago.
+- **Exportación a Excel y PDF, tema claro y oscuro, y menú reducible:** no figuran en la propuesta, pero se acordaron en la reunión.
+- **Ampliaciones clínicas** (biomicroscopía, tonometría, retinoscopía): quedan para después, fuera de la primera etapa.
+- **Comisiones:** el sistema mostrará el rendimiento por persona. Calcular comisiones requiere que la dueña defina la regla.
+
+---
+
+## 13. Pendientes de la dueña
+
+1. Lista de evaluaciones principales de la consulta (C4).
+2. Foto de la orden que entregan hoy (V5).
+3. **Tabla de precios del cotizador** por material y rango de medidas (Q).
+4. Logo con "ÓPTICA" (D5).
+5. Respuesta a las preguntas [?].
+6. Referencias de diseño para la web (W3).

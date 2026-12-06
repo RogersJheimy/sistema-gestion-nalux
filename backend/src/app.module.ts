@@ -1,0 +1,36 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { variableRequerida } from './config/entorno';
+import { SaludModule } from './salud/salud.module';
+
+/**
+ * Módulo raíz.
+ * La API se conecta con el rol de aplicación (DB_APP_USER), que NO es dueño
+ * de las tablas: así PostgreSQL le aplica Row Level Security.
+ * El esquema se cambia solo con migraciones (synchronize desactivado).
+ */
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const leer = (n: string) => config.get<string>(n);
+        return {
+          type: 'postgres' as const,
+          host: variableRequerida('DB_HOST', leer),
+          port: Number(variableRequerida('DB_PORT', leer)),
+          database: variableRequerida('DB_NAME', leer),
+          username: variableRequerida('DB_APP_USER', leer),
+          password: variableRequerida('DB_APP_PASSWORD', leer),
+          autoLoadEntities: true,
+          synchronize: false,
+          migrationsRun: false,
+        };
+      },
+    }),
+    SaludModule,
+  ],
+})
+export class AppModule {}
