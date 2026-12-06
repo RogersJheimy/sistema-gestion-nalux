@@ -23,7 +23,10 @@ Los módulos clínico, cotizador, inventario, ventas y caja se detallarán uno p
 | D8 | Acciones sensibles se registran en **auditoría** | Saber quién vio o cambió una historia clínica, un precio o la caja |
 | D9 | Columnas comunes: `id`, `organizacion_id`, `creado_en`, `actualizado_en`, `creado_por` | Uniformidad y trazabilidad |
 | D10 | Nombres de tablas y columnas en **español, snake_case** | Coinciden con el vocabulario de la óptica |
-| D11 | El login es por **correo, único en todo el sistema** | El usuario entra sin elegir óptica; la organización sale de su cuenta |
+| D11 | El login es por **correo o nombre de usuario, ambos únicos en todo el sistema**. Convención del nombre de usuario: `nombre.optica` (`admin.norte`, `vendedora.norte`) | El usuario entra sin elegir óptica; la organización sale de su cuenta. La convención evita choques entre ópticas (Roger, 06/12/2026) |
+| D12 | **Sesiones del servidor**: cada ingreso crea una fila en `sesiones` y el JWT lleva su id | "Salir" invalida la cookie de verdad; permite cerrar sesiones de un usuario más adelante |
+| D13 | **Límite de intentos fallidos** por cuenta y por IP, en la tabla de sistema `intentos_ingreso` | Frena la adivinación de contraseñas; sobrevive a reinicios y funciona con varias instancias |
+| D14 | "Salir" cierra **solo la sesión de ese navegador**; el **administrador general** ve todas las sucursales activas de su óptica | Confirmado por Roger (06/12/2026), igual que D12 y D13 con 5 fallos por cuenta y 50 por IP |
 
 ---
 
@@ -123,6 +126,7 @@ Sin RLS: solo la usa el sistema para resolver la organización.
 | organizacion_id | uuid | FK |
 | nombre_completo | varchar(150) | |
 | correo | citext | **único global** (D11) |
+| nombre_usuario | citext | opcional; **único global**; sin "@"; 3–40 caracteres `[A-Za-z0-9._-]`; alternativa al correo para ingresar (Roger, 06/12/2026; V002). Convención `nombre.optica` (D11), aplicada por la pantalla de usuarios, no por la base |
 | hash_contrasena | text | argon2 o bcrypt; nunca la contraseña |
 | es_administrador_general | boolean | ve y hace todo (U2) |
 | rol_plantilla_id | uuid | FK → roles_plantilla; solo informativo |
@@ -210,6 +214,39 @@ Se incrementa con `UPDATE … RETURNING` dentro de la transacción, para que dos
 
 Solo se inserta; nadie la edita.
 
+Acciones del ingreso (H1): `ingresar` (detalle: ip, sesion_id), `salir` (ip, sesion_id) e `ingreso_fallido` (ip, motivo `contrasena` | `inactivo` | `bloqueado`), con `entidad = 'usuario'`.
+
+### 3.11 `sesiones` (V003)
+| Columna | Tipo | Reglas |
+|---|---|---|
+| id | uuid | PK; va en el JWT como `sid` |
+| organizacion_id | uuid | FK; RLS |
+| usuario_id | uuid | FK compuesta `(organizacion_id, usuario_id)` → usuarios |
+| creada_en / expira_en | timestamptz | `expira_en` = creada_en + 8 h |
+| cerrada_en | timestamptz | se llena al salir; la fila no se borra |
+| ip | inet | IP del cliente (según `TRUST_PROXY`) |
+| agente_usuario | varchar(300) | navegador |
+
+La API acepta una petición solo si la sesión existe, no está cerrada y no venció, y el usuario y la óptica siguen activos. `nalux_app`: SELECT, INSERT, UPDATE; sin DELETE.
+
+### 3.12 `intentos_ingreso` (V003, tabla de sistema)
+| Columna | Tipo | Reglas |
+|---|---|---|
+| id | bigserial | |
+| clave | varchar(80) | `u:<usuario_id>` si la cuenta existe; `i:<sha256 del identificador>` si no (el texto escrito no se guarda) |
+| ip | inet | |
+| exitoso | boolean | |
+| creado_en | timestamptz | |
+
+**Excepción a D1:** no tiene `organizacion_id`, porque un identificador inexistente no pertenece a ninguna óptica. `nalux_app` no tiene privilegios sobre la tabla; solo ejecuta dos funciones SECURITY DEFINER:
+- `estado_bloqueo_ingreso(clave, ip, ventana_segundos, max_clave, max_ip)`: segundos que faltan para poder intentar (0 = libre).
+- `registrar_intento_ingreso(clave, ip, exitoso)`.
+
+Política (configurable en `backend/.env`; valores por defecto **confirmados por Roger el 06/12/2026**):
+- **Por cuenta:** 5 fallos en 15 min, contados desde el último ingreso exitoso. Correo y nombre de usuario de la misma cuenta suman juntos.
+- **Por IP:** 50 fallos en 15 min (un ingreso exitoso no los reinicia). Es alto a propósito: en la óptica todos los equipos salen por la misma IP.
+- Con bloqueo, la API responde 429 sin verificar la contraseña. Un identificador inexistente se bloquea igual, para no delatar qué cuentas existen.
+
 ---
 
 ## 4. Diagrama del núcleo
@@ -229,6 +266,7 @@ erDiagram
   SUCURSALES ||--o{ PACIENTES : registra
   ORGANIZACIONES ||--o{ CONTADORES : numera
   ORGANIZACIONES ||--o{ AUDITORIA : registra
+  USUARIOS ||--o{ SESIONES : abre
 ```
 
 ---
@@ -266,7 +304,7 @@ El administrador general no necesita casillas: `es_administrador_general = true`
 3. Cada tabla con `organizacion_id` tiene RLS activado y una política: `organizacion_id = current_setting('app.organizacion_actual')::uuid`.
 4. La API se conecta con un usuario de base **sin** permiso para saltarse RLS. Las migraciones usan otro usuario.
 5. Las restricciones únicas incluyen `organizacion_id` (ej. `UNIQUE (organizacion_id, ci)`).
-6. Excepción controlada: el **login** busca por correo antes de conocer la organización. Lo resuelve una función de base de datos limitada a esa búsqueda.
+6. Excepción controlada: el **login** busca por correo o nombre de usuario antes de conocer la organización. Lo resuelve una función de base de datos limitada a esa búsqueda (`buscar_usuario_para_ingreso`, V002). Igual, el límite de intentos usa funciones limitadas sobre `intentos_ingreso` (3.12).
 7. Prueba automática obligatoria: un usuario de la óptica B no puede leer, contar ni editar datos de la óptica A.
 
 Además del filtro por organización, la API filtra por **sucursal** según `usuario_sucursales` donde corresponda (caja, ventas), y por **permiso** en cada endpoint.
@@ -294,7 +332,7 @@ Además del filtro por organización, la API filtra por **sucursal** según `usu
 | 1 | Conectar NestJS a PostgreSQL con TypeORM, `synchronize` desactivado, primera migración vacía | `pnpm dev:backend` arranca y `/api/salud` responde con estado de la base |
 | 2 | Migración del núcleo: tablas 3.1–3.10, índices, RLS y catálogo de permisos | Migración corre y se revierte limpia |
 | 3 | Datos de prueba: dos ópticas ficticias, sucursales, usuarios y pacientes inventados | Script de seed reproducible |
-| 4 | Login con correo y contraseña, sesión y contexto de organización | Prueba de acceso y de aislamiento entre ópticas |
+| 4 | Login con correo o usuario y contraseña, sesión en el servidor, límite de intentos, auditoría, `GET /api/sesion` (hecho, H1) | Prueba de acceso, cierre, bloqueo y aislamiento entre ópticas |
 | 5 | Pacientes: listar, buscar, crear, ver ficha (conectado a la pantalla que ya existe) | Pruebas de permisos y de aislamiento |
 | 6 | Usuarios y permisos con casillas en Administración | Un vendedor no entra a lo que no tiene marcado |
 

@@ -5,8 +5,10 @@
 -- Se ejecuta con el usuario dueño (nalux): pnpm db:semilla
 -- Se puede ejecutar varias veces: no duplica filas (ON CONFLICT DO NOTHING).
 --
--- Las contraseñas de los usuarios aún no sirven para ingresar: el login
--- se implementa en el siguiente paso y ahí se asignarán contraseñas reales.
+-- Requiere las migraciones V002 (columna nombre_usuario) y V003.
+-- Contraseña de desarrollo de TODOS los usuarios demo: Demo-2026!
+-- (guardada como hash argon2id; solo para desarrollo local).
+-- Ingreso por correo o por nombre de usuario, p. ej. admin@demo-norte.test o admin.norte.
 -- El formato del Nº de historia clínica está pendiente de NALUX: se deja vacío.
 -- =====================================================================
 
@@ -17,12 +19,13 @@ INSERT INTO organizaciones (id, nombre, slug) VALUES
 ON CONFLICT (id) DO NOTHING;
 
 -- Administradores generales (sin creado_por: son los primeros usuarios)
-INSERT INTO usuarios (id, organizacion_id, nombre_completo, correo, hash_contrasena, es_administrador_general) VALUES
+-- Si ya existen (semilla anterior), se actualizan su contraseña y su nombre de usuario.
+INSERT INTO usuarios (id, organizacion_id, nombre_completo, correo, nombre_usuario, hash_contrasena, es_administrador_general) VALUES
   ('a0000000-0000-4000-8000-0000000000a1', 'a0000000-0000-4000-8000-000000000001',
-   'Administradora Demo Norte', 'admin@demo-norte.test', '!pendiente-login', true),
+   'Administradora Demo Norte', 'admin@demo-norte.test', 'admin.norte', '$argon2id$v=19$m=19456,t=2,p=1$quNgTK0PKiPhb2BlHAgkYQ$nI3tRYmp1XcZSbz3TbkuYQwSIPnGF73MvgQy07LhIIk', true),
   ('b0000000-0000-4000-8000-0000000000a1', 'b0000000-0000-4000-8000-000000000001',
-   'Administrador Demo Sur', 'admin@demo-sur.test', '!pendiente-login', true)
-ON CONFLICT (id) DO NOTHING;
+   'Administrador Demo Sur', 'admin@demo-sur.test', 'admin.sur', '$argon2id$v=19$m=19456,t=2,p=1$quNgTK0PKiPhb2BlHAgkYQ$nI3tRYmp1XcZSbz3TbkuYQwSIPnGF73MvgQy07LhIIk', true)
+ON CONFLICT (id) DO UPDATE SET hash_contrasena = EXCLUDED.hash_contrasena, nombre_usuario = EXCLUDED.nombre_usuario;
 
 -- Sucursales y una campaña --------------------------------------------
 INSERT INTO sucursales (id, organizacion_id, nombre, tipo, fecha_inicio, fecha_fin, creado_por) VALUES
@@ -57,11 +60,26 @@ CROSS JOIN LATERAL unnest(r.codigos) AS p(codigo)
 ON CONFLICT DO NOTHING;
 
 -- Una vendedora en Norte, con los permisos de su plantilla -----------
-INSERT INTO usuarios (id, organizacion_id, nombre_completo, correo, hash_contrasena, rol_plantilla_id, creado_por) VALUES
+INSERT INTO usuarios (id, organizacion_id, nombre_completo, correo, nombre_usuario, hash_contrasena, rol_plantilla_id, creado_por) VALUES
   ('a0000000-0000-4000-8000-0000000000a2', 'a0000000-0000-4000-8000-000000000001',
-   'Vendedora Demo', 'vendedora@demo-norte.test', '!pendiente-login',
+   'Vendedora Demo', 'vendedora@demo-norte.test', 'vendedora.norte', '$argon2id$v=19$m=19456,t=2,p=1$quNgTK0PKiPhb2BlHAgkYQ$nI3tRYmp1XcZSbz3TbkuYQwSIPnGF73MvgQy07LhIIk',
    'a0000000-0000-4000-8000-0000000000c2', 'a0000000-0000-4000-8000-0000000000a1')
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO UPDATE SET hash_contrasena = EXCLUDED.hash_contrasena, nombre_usuario = EXCLUDED.nombre_usuario;
+
+-- Un usuario desactivado en Norte: sirve para probar que no puede ingresar
+INSERT INTO usuarios (id, organizacion_id, nombre_completo, correo, nombre_usuario, hash_contrasena, activo, creado_por) VALUES
+  ('a0000000-0000-4000-8000-0000000000a3', 'a0000000-0000-4000-8000-000000000001',
+   'Usuario Inactivo Demo', 'inactivo@demo-norte.test', 'inactivo.norte', '$argon2id$v=19$m=19456,t=2,p=1$quNgTK0PKiPhb2BlHAgkYQ$nI3tRYmp1XcZSbz3TbkuYQwSIPnGF73MvgQy07LhIIk', false,
+   'a0000000-0000-4000-8000-0000000000a1')
+ON CONFLICT (id) DO UPDATE SET hash_contrasena = EXCLUDED.hash_contrasena, nombre_usuario = EXCLUDED.nombre_usuario;
+
+-- Un usuario activo sin permisos, reservado para la prueba automática de bloqueo
+-- por intentos fallidos (backend/test). No lo uses para ingresar a mano.
+INSERT INTO usuarios (id, organizacion_id, nombre_completo, correo, nombre_usuario, hash_contrasena, creado_por) VALUES
+  ('a0000000-0000-4000-8000-0000000000a4', 'a0000000-0000-4000-8000-000000000001',
+   'Usuario Bloqueo Demo', 'bloqueo@demo-norte.test', 'bloqueo.norte', '$argon2id$v=19$m=19456,t=2,p=1$quNgTK0PKiPhb2BlHAgkYQ$nI3tRYmp1XcZSbz3TbkuYQwSIPnGF73MvgQy07LhIIk',
+   'a0000000-0000-4000-8000-0000000000a1')
+ON CONFLICT (id) DO UPDATE SET hash_contrasena = EXCLUDED.hash_contrasena, nombre_usuario = EXCLUDED.nombre_usuario;
 
 INSERT INTO usuario_permisos (organizacion_id, usuario_id, permiso_codigo)
 SELECT organizacion_id, 'a0000000-0000-4000-8000-0000000000a2'::uuid, permiso_codigo

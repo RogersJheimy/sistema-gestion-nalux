@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { variableRequerida } from './config/entorno';
+import { AuthModule } from './auth/auth.module';
+import { ContextoModule } from './contexto/contexto.module';
 import { SaludModule } from './salud/salud.module';
 
 /**
@@ -30,6 +32,8 @@ import { SaludModule } from './salud/salud.module';
         };
       },
     }),
+    ContextoModule,
+    AuthModule,
     SaludModule,
   ],
 })

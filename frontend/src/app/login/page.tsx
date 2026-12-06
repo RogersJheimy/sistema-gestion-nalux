@@ -2,13 +2,33 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { ingresar } from "@/lib/sesion";
 
 /**
- * Ingreso de demostración: todavía NO valida usuarios.
- * La autenticación real (API NestJS + sesión) es parte de la primera tarea vertical.
+ * Ingreso con correo o nombre de usuario y contraseña.
+ * La API valida y deja la sesión en una cookie httpOnly (8 horas).
  */
 export default function LoginPage() {
   const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  async function enviar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const datos = new FormData(e.currentTarget);
+    setEnviando(true);
+    setError(null);
+    const resultado = await ingresar(String(datos.get("usuario") ?? ""), String(datos.get("contrasena") ?? ""));
+    setEnviando(false);
+    if (!resultado.ok) {
+      setError(resultado.mensaje);
+      return;
+    }
+    // Solo se vuelve a rutas internas del sistema
+    const volver = new URLSearchParams(window.location.search).get("volver");
+    router.replace(volver && /^\/sistema(\/|$)/.test(volver) ? volver : "/sistema");
+  }
 
   return (
     <div className="ingreso">
@@ -30,13 +50,7 @@ export default function LoginPage() {
       </div>
 
       <div className="ingreso-formulario">
-        <form
-          className="tarjeta"
-          onSubmit={(e) => {
-            e.preventDefault();
-            router.push("/sistema");
-          }}
-        >
+        <form className="tarjeta" onSubmit={enviar}>
           <div>
             <h1 style={{ margin: 0, fontSize: 26, fontWeight: 600 }}>Iniciar sesión</h1>
             <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
@@ -45,14 +59,19 @@ export default function LoginPage() {
           </div>
           <label className="campo">
             Correo o usuario
-            <input type="text" name="usuario" placeholder="usuario@ejemplo.com" autoComplete="username" />
+            <input type="text" name="usuario" placeholder="usuario@ejemplo.com" autoComplete="username" required />
           </label>
           <label className="campo">
             Contraseña
-            <input type="password" name="contrasena" autoComplete="current-password" />
+            <input type="password" name="contrasena" autoComplete="current-password" required />
           </label>
-          <button type="submit" className="btn btn-principal">
-            Ingresar
+          {error && (
+            <p className="aviso-atencion" role="alert">
+              {error}
+            </p>
+          )}
+          <button type="submit" className="btn btn-principal" disabled={enviando}>
+            {enviando ? "Ingresando…" : "Ingresar"}
           </button>
           <p
             className="texto-suave"

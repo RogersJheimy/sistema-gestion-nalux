@@ -38,7 +38,10 @@ pnpm dev:backend             # http://localhost:4000/api/salud → "baseDatos": 
 pnpm db:migrar | db:estado | db:revertir | db:semilla
 pnpm typecheck
 pnpm build
+pnpm --filter backend test:e2e   # requiere db:migrar y db:semilla
 ```
+
+Ojo: `pnpm build` sobrescribe `frontend/.next`. Si `pnpm dev:frontend` está corriendo, después hay que reiniciarlo (si no, responde 500 "Cannot find module").
 
 Configuración: `database/.env` (usuario dueño `nalux`) y `backend/.env` (usuario `nalux_app`), copiados desde sus `.env.example`. PostgreSQL local instalado en Windows (sin Docker).
 
@@ -51,23 +54,32 @@ Configuración: `database/.env` (usuario dueño `nalux`) y `backend/.env` (usuar
 
 ## Datos de prueba (semillas/demo.sql)
 
-- Óptica Demo Norte `a0000000-0000-4000-8000-000000000001`: Sucursal Central, Campaña Demo Enero; `admin@demo-norte.test` (administradora general), `vendedora@demo-norte.test` (plantilla Vendedor); 4 pacientes.
-- Óptica Demo Sur `b0000000-0000-4000-8000-000000000001`: Sucursal Única; `admin@demo-sur.test`; 1 paciente.
-- Las contraseñas son `!pendiente-login` (no válidas) hasta implementar el login.
+- Óptica Demo Norte `a0000000-0000-4000-8000-000000000001`: Sucursal Central, Campaña Demo Enero; `admin@demo-norte.test` / `admin.norte` (administradora general), `vendedora@demo-norte.test` / `vendedora.norte` (plantilla Vendedor), `inactivo@demo-norte.test` (desactivado, para pruebas), `bloqueo.norte` (reservado a la prueba automática de bloqueo: no usar a mano); 4 pacientes.
+- Óptica Demo Sur `b0000000-0000-4000-8000-000000000001`: Sucursal Única; `admin@demo-sur.test` / `admin.sur`; 1 paciente.
+- Nombres de usuario con la convención `nombre.optica` (ver abajo).
+- Contraseña de desarrollo de todos: `Demo-2026!` (hash argon2id en la semilla).
 
 ## Estado y siguiente paso
 
 Hecho: esqueleto visual del frontend (paleta negro #0A0A0A, dorado #D0AD5C, blanco; Cinzel + Inter), backend conectado a PostgreSQL, migración V001 del núcleo con RLS, semillas.
+Hecho (06/12/2026): login y contexto de organización por petición.
+- V002: `usuarios.nombre_usuario` (opcional, único global, sin "@") y función `buscar_usuario_para_ingreso` (SECURITY DEFINER).
+- Backend: `src/auth` (ingresar, salir, sesión; JWT de 8 h en cookie httpOnly `nalux_sesion`), `SesionGuard` global (`@Publico()` para excepciones), `@RequierePermiso(...)`, `src/contexto` (`BaseDatosService.manager()` da el EntityManager de la transacción de la petición con `app.organizacion_actual` fijado). La API no arranca si se conecta con un rol que se salta RLS.
+- Pruebas: `pnpm --filter backend test:e2e` (requiere `db:migrar` y `db:semilla`).
+- Frontend: `/login` conectado; `/api/*` se reenvía a la API (next.config.mjs); `middleware.ts` protege `/sistema`.
 
-**Siguiente: login y contexto de organización por petición.**
-1. Hash de contraseñas (argon2 o bcrypt) y contraseñas de desarrollo para los usuarios de la semilla.
-2. Búsqueda del usuario por correo antes de conocer la organización: función SQL `SECURITY DEFINER` limitada a esa búsqueda (en una migración V002).
-3. Sesión con JWT en cookie httpOnly; el token lleva usuario y organización.
-4. Interceptor o servicio que abre una transacción por petición y fija `app.organizacion_actual`.
-5. Guardia de permisos por endpoint.
-6. Pantalla `/login` del frontend conectada a la API.
+Hecho (06/12/2026): **H1, cierre del login**. Decisiones **confirmadas por Roger (06/12/2026)**: convención de nombre de usuario, intentos fallidos guardados en la base, "Salir" cierra solo esa sesión, el administrador general ve todas las sucursales de su óptica, 5 fallos por cuenta y 50 por IP en 15 minutos.
+- **Nombre de usuario:** `usuarios.nombre_usuario` es opcional, único en todo el sistema (citext), sin "@", de 3 a 40 caracteres `[A-Za-z0-9._-]` (lo impone V002). **Convención:** `nombre.optica` (`admin.norte`, `vendedora.norte`, `admin.sur`). La convención no la impone la base: la aplicará la pantalla de usuarios (H4).
+- V003: tabla `sesiones` (RLS; `nalux_app` sin DELETE) y tabla de sistema `intentos_ingreso` (sin `organizacion_id`, excepción documentada; `nalux_app` no tiene privilegios sobre ella y solo usa las funciones SECURITY DEFINER `estado_bloqueo_ingreso` y `registrar_intento_ingreso`).
+- Sesión: el JWT (8 h, cookie `nalux_sesion` httpOnly, SameSite=Lax, Secure con `NODE_ENV=production`) lleva `sid`; `SesionGuard` exige que esa fila de `sesiones` siga abierta y sin vencer. `POST /api/auth/salir` la cierra (`cerrada_en`): la cookie copiada deja de servir. Cierra solo la sesión de ese navegador.
+- Bloqueo: 5 fallos por cuenta (correo y usuario de la misma cuenta suman juntos; un ingreso exitoso reinicia) o 50 fallos por IP en 15 minutos (alto a propósito: en la óptica todos salen por la misma IP) → 429 "Demasiados intentos fallidos…" sin verificar la contraseña. Configurable con `INGRESO_*` en `backend/.env`. Un identificador inexistente se bloquea igual (no delata si existe).
+- IP real del cliente: `TRUST_PROXY` (por defecto `loopback`, Next.js local). En producción debe apuntar solo al proxy propio.
+- Auditoría: `ingresar`, `salir` e `ingreso_fallido` (motivo `contrasena`, `inactivo` o `bloqueado`; con IP). Los fallos de identificadores inexistentes solo quedan en `intentos_ingreso` (sin óptica).
+- `GET /api/sesion` (reemplaza a `/api/auth/yo`): usuario, óptica, sucursales, permisos efectivos y `expiraEn`. El administrador general recibe el catálogo completo de permisos y todas las sucursales activas de su óptica.
+- Validación global (`ValidationPipe` en `configurar-app.ts`): DTO con class-validator, campos no declarados rechazados, respuesta `{ message, errores: [{ campo, mensajes }] }` en español. En un DTO, los decoradores se evalúan de abajo hacia arriba: `@IsString` va al final.
+- `backend/.env` y `database/.env` están en `.gitignore` y nunca se subieron (comprobado con `git log --all`).
 
-Luego: pacientes conectados a `/sistema/pacientes`; usuarios y permisos con casillas.
+**Siguiente:** H2, estructura del sistema (tema, menú por permisos con `GET /api/sesion`, componentes); luego pacientes (H3) y administración (H4).
 
 ## Prioridades del negocio (reunión del 01/12/2026)
 

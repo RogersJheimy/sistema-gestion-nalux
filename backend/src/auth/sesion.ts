@@ -1,0 +1,24 @@
+import type { Request } from 'express';
+
+export const COOKIE_SESION = 'nalux_sesion';
+/** Duración de la sesión: 8 horas (confirmado por Roger el 06/12/2026). */
+export const DURACION_SESION_SEGUNDOS = 8 * 60 * 60;
+
+/** Contenido del JWT: solo identificadores, nada sensible. */
+export interface TokenSesion {
+  sub: string; // usuario_id
+  org: string; // organizacion_id
+  sid: string; // sesiones.id: la sesión debe seguir abierta en la base
+}
+
+/** Sesión ya validada contra la base en esta petición. */
+export interface Sesion {
+  sesionId: string;
+  usuarioId: string;
+  organizacionId: string;
+  esAdministradorGeneral: boolean;
+  permisos: string[];
+  expiraEn: Date;
+}
+
+export type PeticionConSesion = Request & { sesion?: Sesion };
