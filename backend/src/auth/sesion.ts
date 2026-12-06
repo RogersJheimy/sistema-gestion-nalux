@@ -19,6 +19,8 @@ export interface Sesion {
   esAdministradorGeneral: boolean;
   permisos: string[];
   expiraEn: Date;
+  /** Sucursal activa validada por SucursalGuard (encabezado X-Sucursal-Id); undefined si no se envió. */
+  sucursalId?: string;
 }
 
 export type PeticionConSesion = Request & { sesion?: Sesion };

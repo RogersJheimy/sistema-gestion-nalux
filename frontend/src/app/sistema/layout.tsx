@@ -1,18 +1,23 @@
-import { BarraSesion } from "@/components/BarraSesion";
-import { Sidebar } from "@/components/Sidebar";
+import { EstructuraSistema } from "@/components/sistema/EstructuraSistema";
+import { SesionProvider } from "@/components/sistema/SesionProvider";
+import { AvisosProvider } from "@/components/ui/Avisos";
+import { SCRIPT_PREFERENCIAS } from "@/lib/preferencias";
 
 /**
  * Estructura del panel administrativo.
- * middleware.ts exige la cookie de sesión; BarraSesion la valida con la API.
+ * middleware.ts exige la cookie de sesión; SesionProvider la valida con la API (401 → /login).
+ * El script aplica el tema y el menú reducido guardados en este navegador ANTES de pintar,
+ * para que no parpadee; SesionProvider los corrige con usuarios.preferencias.
  */
 export default function SistemaLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="sistema">
-      <Sidebar />
-      <div className="contenido">
-        <BarraSesion />
-        <main className="pagina">{children}</main>
-      </div>
+      <script dangerouslySetInnerHTML={{ __html: SCRIPT_PREFERENCIAS }} />
+      <AvisosProvider>
+        <SesionProvider>
+          <EstructuraSistema>{children}</EstructuraSistema>
+        </SesionProvider>
+      </AvisosProvider>
     </div>
   );
 }

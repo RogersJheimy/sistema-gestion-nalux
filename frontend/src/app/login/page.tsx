@@ -50,7 +50,8 @@ export default function LoginPage() {
       </div>
 
       <div className="ingreso-formulario">
-        <form className="tarjeta" onSubmit={enviar}>
+        {/* method="post": si el JavaScript no cargara, el navegador nunca debe poner la contraseña en la URL (GET). */}
+        <form className="tarjeta" onSubmit={enviar} method="post">
           <div>
             <h1 style={{ margin: 0, fontSize: 26, fontWeight: 600 }}>Iniciar sesión</h1>
             <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>

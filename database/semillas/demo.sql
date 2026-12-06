@@ -33,6 +33,9 @@ INSERT INTO sucursales (id, organizacion_id, nombre, tipo, fecha_inicio, fecha_f
    'Sucursal Central', 'sucursal', NULL, NULL, 'a0000000-0000-4000-8000-0000000000a1'),
   ('a0000000-0000-4000-8000-0000000000b2', 'a0000000-0000-4000-8000-000000000001',
    'Campaña Demo Enero', 'campana', '2027-01-10', '2027-01-20', 'a0000000-0000-4000-8000-0000000000a1'),
+  -- Campaña ya terminada: queda en la base, pero no aparece en el selector de sucursal (H2).
+  ('a0000000-0000-4000-8000-0000000000b3', 'a0000000-0000-4000-8000-000000000001',
+   'Campaña Demo Pasada', 'campana', '2026-06-01', '2026-06-10', 'a0000000-0000-4000-8000-0000000000a1'),
   ('b0000000-0000-4000-8000-0000000000b1', 'b0000000-0000-4000-8000-000000000001',
    'Sucursal Única', 'sucursal', NULL, NULL, 'b0000000-0000-4000-8000-0000000000a1')
 ON CONFLICT (id) DO NOTHING;

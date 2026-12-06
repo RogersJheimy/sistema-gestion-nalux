@@ -27,6 +27,8 @@ Los módulos clínico, cotizador, inventario, ventas y caja se detallarán uno p
 | D12 | **Sesiones del servidor**: cada ingreso crea una fila en `sesiones` y el JWT lleva su id | "Salir" invalida la cookie de verdad; permite cerrar sesiones de un usuario más adelante |
 | D13 | **Límite de intentos fallidos** por cuenta y por IP, en la tabla de sistema `intentos_ingreso` | Frena la adivinación de contraseñas; sobrevive a reinicios y funciona con varias instancias |
 | D14 | "Salir" cierra **solo la sesión de ese navegador**; el **administrador general** ve todas las sucursales activas de su óptica | Confirmado por Roger (06/12/2026), igual que D12 y D13 con 5 fallos por cuenta y 50 por IP |
+| D15 | **Sucursal activa** por petición: el frontend la envía en el encabezado `X-Sucursal-Id` y `SucursalGuard` comprueba que sea activa, vigente y del usuario (o de su óptica, si es administrador general). No se guarda en la base | La caja y las ventas (H8–H9) necesitan saber en qué sucursal se trabaja; validarla en cada petición evita confiar en el navegador. La organización sigue saliendo solo de la sesión |
+| D16 | **Vigente** = `activo` y (`fecha_fin` vacía o desde hoy, en `ZONA_HORARIA`, por defecto America/La_Paz). Solo las vigentes se ofrecen y se aceptan como sucursal activa | Decisión de Roger (06/12/2026), pendiente de validar con la dueña (requisitos R7) |
 
 ---
 
@@ -130,7 +132,7 @@ Sin RLS: solo la usa el sistema para resolver la organización.
 | hash_contrasena | text | argon2 o bcrypt; nunca la contraseña |
 | es_administrador_general | boolean | ve y hace todo (U2) |
 | rol_plantilla_id | uuid | FK → roles_plantilla; solo informativo |
-| preferencias | jsonb | `{ "tema": "claro" \| "oscuro", "menu_reducido": bool }` (D1, D2 de requisitos) |
+| preferencias | jsonb | `{ "tema": "claro" \| "oscuro", "menu_reducido": bool }` (D1, D2 de requisitos). Se cambia con `PATCH /api/sesion/preferencias`, solo el propio usuario; se combina con el jsonb existente (H2) |
 | activo | boolean | |
 | ultimo_ingreso_en | timestamptz | |
 | creado_en / actualizado_en / creado_por | | |
@@ -308,6 +310,9 @@ El administrador general no necesita casillas: `es_administrador_general = true`
 7. Prueba automática obligatoria: un usuario de la óptica B no puede leer, contar ni editar datos de la óptica A.
 
 Además del filtro por organización, la API filtra por **sucursal** según `usuario_sucursales` donde corresponda (caja, ventas), y por **permiso** en cada endpoint.
+
+8. **Sucursal activa (H2):** el encabezado `X-Sucursal-Id` se valida en cada petición (`SucursalGuard`): uuid válido (si no, 400), sucursal activa y vigente del usuario (si no, 403 "No tienes acceso a esa sucursal"). Por RLS, una sucursal de otra óptica tampoco existe para la consulta. Las rutas con `@RequiereSucursal()` exigen el encabezado; las demás lo validan solo si viene.
+9. **Listados (H2):** todos usan `ConsultaPaginadaDto` y `paginar()` (`backend/src/comun/paginacion.ts`): `?pagina&tamano(≤100)&busqueda&orden&direccion` → `{ datos, total, pagina, tamano, paginas }`. El orden solo acepta columnas de una lista blanca y la búsqueda escapa `%` y `_`.
 
 ---
 

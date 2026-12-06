@@ -1,43 +1,70 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { obtenerSesion, salir, type DatosSesion } from "@/lib/sesion";
+import { useId } from "react";
+import { Icono } from "@/components/Iconos";
+import { useSesion } from "@/components/sistema/SesionProvider";
 
-/** Barra superior del sistema con la óptica, la sucursal y el usuario de la sesión. */
-export function BarraSesion() {
-  const router = useRouter();
-  const [sesion, setSesion] = useState<DatosSesion | null>(null);
+type Props = { menuAbierto: boolean; alAbrirMenu: () => void };
 
-  useEffect(() => {
-    let vigente = true;
-    obtenerSesion()
-      .then((datos) => {
-        if (!vigente) return;
-        if (datos) setSesion(datos);
-        else router.replace("/login");
-      })
-      .catch(() => vigente && router.replace("/login"));
-    return () => {
-      vigente = false;
-    };
-  }, [router]);
-
-  async function cerrarSesion() {
-    await salir();
-    router.replace("/login");
-    router.refresh();
-  }
-
-  const sucursales = sesion?.sucursales.map((s) => s.nombre).join(" · ");
+/** Barra superior: menú (celular), óptica, sucursal activa, tema, usuario y salir. */
+export function BarraSesion({ menuAbierto, alAbrirMenu }: Props) {
+  const idSucursal = useId();
+  const { sesion, sucursalActiva, cambiarSucursal, tema, cambiarTema, cerrarSesion } = useSesion();
+  const siguienteTema = tema === "oscuro" ? "claro" : "oscuro";
 
   return (
     <header className="barra-superior">
-      <span>{sesion ? [sesion.organizacion.nombre, sucursales].filter(Boolean).join(" — ") : "Cargando…"}</span>
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <span>{sesion?.usuario.nombreCompleto ?? ""}</span>
-        <button type="button" className="btn btn-borde" onClick={cerrarSesion}>
-          Salir
+      <div className="barra-izquierda">
+        <button
+          type="button"
+          className="boton-icono barra-menu"
+          onClick={alAbrirMenu}
+          aria-label="Abrir menú"
+          aria-controls="menu-lateral"
+          aria-expanded={menuAbierto}
+        >
+          <Icono nombre="menu" />
+        </button>
+        <span className="barra-optica">{sesion.organizacion.nombre}</span>
+      </div>
+
+      <div className="barra-derecha">
+        {sesion.sucursales.length > 1 ? (
+          <div className="selector-sucursal">
+            <label htmlFor={idSucursal} className="solo-lector">
+              Sucursal activa
+            </label>
+            <select id={idSucursal} value={sucursalActiva?.id ?? ""} onChange={(e) => cambiarSucursal(e.target.value)}>
+              {sesion.sucursales.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.tipo === "campana" ? `Campaña · ${s.nombre}` : s.nombre}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <span className="barra-sucursal" title="Sucursal activa">
+            {sucursalActiva?.nombre ?? "Sin sucursal asignada"}
+          </span>
+        )}
+
+        <button
+          type="button"
+          className="boton-icono"
+          onClick={() => cambiarTema(siguienteTema)}
+          aria-label={`Cambiar a tema ${siguienteTema}`}
+          title={`Tema ${siguienteTema}`}
+        >
+          <Icono nombre={tema === "oscuro" ? "sol" : "luna"} />
+        </button>
+
+        <span className="barra-usuario" title={sesion.usuario.correo}>
+          {sesion.usuario.nombreCompleto}
+        </span>
+
+        <button type="button" className="btn btn-borde btn-compacto" onClick={cerrarSesion}>
+          <Icono nombre="salir" tamano={18} />
+          <span className="barra-salir-texto">Salir</span>
         </button>
       </div>
     </header>

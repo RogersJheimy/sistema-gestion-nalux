@@ -7,6 +7,7 @@ Convenciones:
 - **[?] Pregunta**: no está claro; se resuelve con la dueña.
 - **[M] Propuesta de mejora**: idea nuestra, opcional. No entra al sistema sin aprobación.
 - **[A] Alcance**: algo que conviene comparar con la propuesta firmada.
+- **[R] Decisión de Roger**: aplicada en el sistema para poder avanzar, **pendiente de validar con la dueña**.
 
 ---
 
@@ -202,6 +203,12 @@ Preguntas:
 - [?] ¿Cómo se calculan las comisiones? El sistema mostrará el rendimiento; la fórmula de la comisión debe darla la dueña, si se quiere calcular.
 - [?] Una campaña: ¿es temporal (con fecha de inicio y fin), tiene su propio stock y su propia caja?
 
+Decisiones tomadas para H2 (pendientes de validar):
+| # | Decisión | Estado |
+|---|---|---|
+| R7 | En el **selector de sucursal activa** solo aparecen las sucursales y campañas **vigentes**: sin fecha de fin o con fecha de fin desde hoy en adelante (hora de La Paz). Las campañas pasadas siguen en la base y en los reportes | [R] (Roger, 06/12/2026) |
+| R8 | El **administrador general** elige una sucursal a la vez; el selector **no** tiene la opción "Todas las sucursales". Los reportes tendrán su propio filtro de sucursal (R1) | [R] (Roger, 06/12/2026) |
+
 ---
 
 ## 8. Usuarios, roles y permisos
@@ -221,6 +228,8 @@ Preguntas:
 - [?] Confirmar los roles reales de la óptica y qué marca cada uno.
 - [?] Roger propuso que el administrador de sucursal no vea la caja, pero la dueña pide caja por sucursal. ¿Quién ve la caja de cada sucursal?
 - [?] ¿Un usuario puede trabajar en varias sucursales?
+- [?] Una campaña que todavía no empezó (fecha de inicio futura): ¿se puede elegir ya como sucursal activa para preparar cosas? Hoy sí (solo se excluyen las terminadas, R7).
+- [?] Cuando un usuario trabaja en varias sucursales, ¿el sistema debe recordar la última sucursal elegida en cualquier equipo, o basta con que la recuerde cada equipo? Hoy la recuerda cada navegador.
 
 ---
 

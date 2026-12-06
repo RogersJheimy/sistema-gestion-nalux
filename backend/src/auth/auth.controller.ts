@@ -1,8 +1,9 @@
-import { Body, Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post, Req, Res } from '@nestjs/common';
 import type { CookieOptions, Request, Response } from 'express';
 import { AuthService, DatosConexion } from './auth.service';
 import { Publico } from './decoradores';
 import { IngresarDto } from './ingresar.dto';
+import { PreferenciasDto } from './preferencias.dto';
 import { COOKIE_SESION, DURACION_SESION_SEGUNDOS, PeticionConSesion } from './sesion';
 
 function opcionesCookie(): CookieOptions {
@@ -52,5 +53,11 @@ export class SesionController {
   @Get()
   sesion(@Req() peticion: PeticionConSesion) {
     return this.auth.datosSesion(peticion.sesion!);
+  }
+
+  /** PATCH /api/sesion/preferencias  { tema?, menuReducido? } → preferencias guardadas. Solo las del propio usuario. */
+  @Patch('preferencias')
+  preferencias(@Req() peticion: PeticionConSesion, @Body() cuerpo: PreferenciasDto) {
+    return this.auth.guardarPreferencias(peticion.sesion!, cuerpo);
   }
 }

@@ -1,3 +1,11 @@
+import { api, ErrorApi } from "./api";
+
+export type Tema = "claro" | "oscuro";
+
+export type Preferencias = { tema: Tema; menuReducido: boolean };
+
+export type Sucursal = { id: string; nombre: string; tipo: "sucursal" | "campana" };
+
 /** Respuesta de GET /api/sesion */
 export type DatosSesion = {
   usuario: {
@@ -6,10 +14,11 @@ export type DatosSesion = {
     correo: string;
     nombreUsuario: string | null;
     esAdministradorGeneral: boolean;
-    preferencias: Record<string, unknown>;
+    preferencias: Preferencias;
   };
   organizacion: { id: string; nombre: string };
-  sucursales: { id: string; nombre: string; tipo: "sucursal" | "campana" }[];
+  /** Sucursales activas y vigentes que el usuario puede elegir. */
+  sucursales: Sucursal[];
   /** Permisos efectivos: el administrador general recibe el catálogo completo. */
   permisos: string[];
   /** Fecha ISO en que vence la sesión. */
@@ -18,27 +27,22 @@ export type DatosSesion = {
 
 export async function ingresar(identificador: string, contrasena: string): Promise<{ ok: true } | { ok: false; mensaje: string }> {
   try {
-    const r = await fetch("/api/auth/ingresar", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify({ identificador, contrasena }),
-    });
-    if (r.ok) return { ok: true };
-    const cuerpo = (await r.json().catch(() => null)) as { message?: string } | null;
-    return { ok: false, mensaje: cuerpo?.message ?? "No se pudo ingresar" };
-  } catch {
-    return { ok: false, mensaje: "No hay conexión con el servidor" };
+    await api.post("/auth/ingresar", { identificador, contrasena }, { redirigirSiNoHaySesion: false });
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, mensaje: e instanceof ErrorApi ? e.message : "No se pudo ingresar" };
   }
 }
 
-/** null si no hay sesión válida. */
-export async function obtenerSesion(): Promise<DatosSesion | null> {
-  const r = await fetch("/api/sesion", { credentials: "same-origin", cache: "no-store" });
-  if (!r.ok) return null;
-  return (await r.json()) as DatosSesion;
+/** Sin sesión válida, el cliente HTTP redirige a /login. */
+export function obtenerSesion(): Promise<DatosSesion> {
+  return api.get<DatosSesion>("/sesion");
+}
+
+export function guardarPreferencias(cambios: Partial<Preferencias>): Promise<Preferencias> {
+  return api.patch<Preferencias>("/sesion/preferencias", cambios);
 }
 
 export async function salir(): Promise<void> {
-  await fetch("/api/auth/salir", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
+  await api.post("/auth/salir", undefined, { redirigirSiNoHaySesion: false }).catch(() => undefined);
 }

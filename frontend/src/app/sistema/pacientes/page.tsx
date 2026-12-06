@@ -1,142 +1,85 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Insignia } from "@/components/ui/Insignia";
+import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
 
-type Paciente = { id: number; nombre: string; telefono: string; registrado: string };
+/** Fila de GET /api/pacientes */
+type Paciente = {
+  id: string;
+  tipo: "propio" | "externo";
+  nro_historia: string | null;
+  nombres: string;
+  apellidos: string;
+  ci: string | null;
+  celular: string | null;
+  fecha_nacimiento: string | null;
+  sucursal_registro: string | null;
+  activo: boolean;
+};
 
-/**
- * Datos FICTICIOS de demostración. Esta pantalla aún no está conectada a la API.
- * Los campos definitivos del paciente se confirmarán con NALUX.
- */
-const PACIENTES_DEMO: Paciente[] = [
-  { id: 1, nombre: "Ana Prueba", telefono: "700 00001", registrado: "02/12/2026" },
-  { id: 2, nombre: "Luis Ejemplo", telefono: "700 00002", registrado: "02/12/2026" },
-  { id: 3, nombre: "María Demo", telefono: "700 00003", registrado: "03/12/2026" },
-  { id: 4, nombre: "Carlos Ficticio", telefono: "700 00004", registrado: "03/12/2026" },
-  { id: 5, nombre: "Sofía Muestra", telefono: "700 00005", registrado: "04/12/2026" },
+/** Edad en años cumplidos a partir de "AAAA-MM-DD" (se calcula, no se guarda). */
+function edad(fecha: string | null): string {
+  if (!fecha) return "—";
+  const [a, m, d] = fecha.split("-").map(Number);
+  const hoy = new Date();
+  let anos = hoy.getFullYear() - a;
+  if (hoy.getMonth() + 1 < m || (hoy.getMonth() + 1 === m && hoy.getDate() < d)) anos--;
+  return `${anos} años`;
+}
+
+const COLUMNAS: Columna<Paciente>[] = [
+  {
+    clave: "apellidos",
+    titulo: "Paciente",
+    ordenable: true,
+    celda: (p) => (
+      <span style={{ fontWeight: 500 }}>
+        {p.apellidos}, {p.nombres}
+      </span>
+    ),
+  },
+  { clave: "ci", titulo: "C.I.", ordenable: true, celda: (p) => p.ci ?? "—" },
+  { clave: "celular", titulo: "Celular", celda: (p) => p.celular ?? "—" },
+  { clave: "edad", titulo: "Edad", celda: (p) => edad(p.fecha_nacimiento) },
+  {
+    clave: "tipo",
+    titulo: "Tipo",
+    ordenable: true,
+    celda: (p) => <Insignia tono={p.tipo === "propio" ? "dorado" : "info"}>{p.tipo === "propio" ? "Propio" : "Externo"}</Insignia>,
+  },
+  { clave: "sucursal", titulo: "Registrado en", celda: (p) => p.sucursal_registro ?? "—" },
+  {
+    clave: "estado",
+    titulo: "Estado",
+    celda: (p) => <Insignia tono={p.activo ? "exito" : "neutro"}>{p.activo ? "Activo" : "Inactivo"}</Insignia>,
+  },
 ];
 
+/**
+ * Listado de pacientes con búsqueda, orden y paginación en el servidor.
+ * H3 agrega registrar, editar, ficha, filtros y exportación.
+ */
 export default function PacientesPage() {
-  const [busqueda, setBusqueda] = useState("");
-  const [mostrarFormulario, setMostrarFormulario] = useState(false);
-
-  const filas = useMemo(() => {
-    const q = busqueda.trim().toLowerCase();
-    if (!q) return PACIENTES_DEMO;
-    const qTel = q.replace(/\s/g, "");
-    return PACIENTES_DEMO.filter(
-      (p) => p.nombre.toLowerCase().includes(q) || p.telefono.replace(/\s/g, "").includes(qTel),
-    );
-  }, [busqueda]);
-
   return (
     <>
       <div className="pagina-encabezado">
         <div>
           <h1>Pacientes</h1>
           <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
-            Datos ficticios de demostración. Los campos definitivos se confirmarán con NALUX.
+            Pacientes de la óptica, compartidos entre sus sucursales.
           </p>
         </div>
-        <button
-          type="button"
-          className="btn btn-principal"
-          onClick={() => setMostrarFormulario((v) => !v)}
-          aria-expanded={mostrarFormulario}
-        >
-          + Nuevo paciente
-        </button>
       </div>
 
-      {mostrarFormulario && (
-        <form
-          className="tarjeta"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
-            gap: 16,
-          }}
-          onSubmit={(e) => {
-            e.preventDefault();
-            setMostrarFormulario(false);
-          }}
-        >
-          <label className="campo">
-            Nombres
-            <input type="text" name="nombres" placeholder="Ej. Ana" />
-          </label>
-          <label className="campo">
-            Apellidos
-            <input type="text" name="apellidos" placeholder="Ej. Prueba" />
-          </label>
-          <label className="campo">
-            Fecha de nacimiento
-            <input type="date" name="fechaNacimiento" />
-          </label>
-          <label className="campo">
-            Teléfono
-            <input type="tel" name="telefono" placeholder="Ej. 700 00000" />
-          </label>
-          <p className="aviso-atencion" style={{ gridColumn: "1 / -1" }}>
-            Campos provisionales: falta confirmar con NALUX qué datos se registran y cuáles son
-            obligatorios. Todavía no se guarda nada.
-          </p>
-          <div style={{ gridColumn: "1 / -1", display: "flex", gap: 12, flexWrap: "wrap" }}>
-            <button type="submit" className="btn btn-principal">
-              Guardar
-            </button>
-            <button
-              type="button"
-              className="btn btn-borde"
-              onClick={() => setMostrarFormulario(false)}
-            >
-              Cancelar
-            </button>
-          </div>
-        </form>
-      )}
-
-      <label className="campo" style={{ maxWidth: 420 }}>
-        Buscar paciente
-        <input
-          type="search"
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Nombre o teléfono"
-        />
-      </label>
-
-      <div className="tabla-caja">
-        <table className="tabla">
-          <thead>
-            <tr>
-              <th scope="col">Paciente</th>
-              <th scope="col">Teléfono</th>
-              <th scope="col">Registrado</th>
-              <th scope="col">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filas.map((p) => (
-              <tr key={p.id}>
-                <td style={{ fontWeight: 500 }}>{p.nombre}</td>
-                <td className="texto-suave">{p.telefono}</td>
-                <td className="texto-suave">{p.registrado}</td>
-                <td>
-                  <a href="#" aria-disabled="true">
-                    Ver ficha
-                  </a>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {filas.length === 0 && (
-          <p className="texto-suave" style={{ margin: 0, padding: "24px 20px", fontSize: 14 }}>
-            No hay pacientes que coincidan con la búsqueda.
-          </p>
-        )}
-      </div>
+      <TablaDatos<Paciente>
+        ruta="/pacientes"
+        etiqueta="Pacientes"
+        columnas={COLUMNAS}
+        claveFila={(p) => p.id}
+        buscador="Nombre, apellido, C.I. o celular"
+        ordenInicial={{ columna: "apellidos", direccion: "asc" }}
+        vacio={{ titulo: "Todavía no hay pacientes registrados" }}
+      />
     </>
   );
 }

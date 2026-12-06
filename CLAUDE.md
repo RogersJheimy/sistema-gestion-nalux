@@ -54,7 +54,7 @@ Configuración: `database/.env` (usuario dueño `nalux`) y `backend/.env` (usuar
 
 ## Datos de prueba (semillas/demo.sql)
 
-- Óptica Demo Norte `a0000000-0000-4000-8000-000000000001`: Sucursal Central, Campaña Demo Enero; `admin@demo-norte.test` / `admin.norte` (administradora general), `vendedora@demo-norte.test` / `vendedora.norte` (plantilla Vendedor), `inactivo@demo-norte.test` (desactivado, para pruebas), `bloqueo.norte` (reservado a la prueba automática de bloqueo: no usar a mano); 4 pacientes.
+- Óptica Demo Norte `a0000000-0000-4000-8000-000000000001`: Sucursal Central, Campaña Demo Enero (vigente), Campaña Demo Pasada (terminada: no aparece en el selector); `admin@demo-norte.test` / `admin.norte` (administradora general), `vendedora@demo-norte.test` / `vendedora.norte` (plantilla Vendedor), `inactivo@demo-norte.test` (desactivado, para pruebas), `bloqueo.norte` (reservado a la prueba automática de bloqueo: no usar a mano); 4 pacientes.
 - Óptica Demo Sur `b0000000-0000-4000-8000-000000000001`: Sucursal Única; `admin@demo-sur.test` / `admin.sur`; 1 paciente.
 - Nombres de usuario con la convención `nombre.optica` (ver abajo).
 - Contraseña de desarrollo de todos: `Demo-2026!` (hash argon2id en la semilla).
@@ -79,7 +79,18 @@ Hecho (06/12/2026): **H1, cierre del login**. Decisiones **confirmadas por Roger
 - Validación global (`ValidationPipe` en `configurar-app.ts`): DTO con class-validator, campos no declarados rechazados, respuesta `{ message, errores: [{ campo, mensajes }] }` en español. En un DTO, los decoradores se evalúan de abajo hacia arriba: `@IsString` va al final.
 - `backend/.env` y `database/.env` están en `.gitignore` y nunca se subieron (comprobado con `git log --all`).
 
-**Siguiente:** H2, estructura del sistema (tema, menú por permisos con `GET /api/sesion`, componentes); luego pacientes (H3) y administración (H4).
+Hecho (06/12/2026): **H2, estructura del sistema** (sin migración nueva).
+- Backend: `PATCH /api/sesion/preferencias` (`{ tema?, menuReducido? }`, solo el propio usuario, en `usuarios.preferencias`). `GET /api/sesion` devuelve `preferencias: { tema, menuReducido }` y solo sucursales **vigentes** (`auth/sucursales.ts`).
+- Sucursal activa: encabezado `X-Sucursal-Id`, validado por `SucursalGuard` (global, después de `PermisosGuard`) → `peticion.sesion.sucursalId`; 400 si no es uuid, 403 si no es del usuario o no está vigente. `@RequiereSucursal()` la hace obligatoria (usar en caja y ventas).
+- Permisos: `@RequierePermiso(...)` exige todos; `@RequiereAlgunPermiso(...)` exige al menos uno. 403 "No tienes permiso para realizar esta acción".
+- Listados: `ConsultaPaginadaDto` + `paginar()` en `src/comun/paginacion.ts` (lista blanca de orden, `patronContiene()` para ILIKE). Primer uso: `GET /api/pacientes` (`pacientes.ver`, solo lectura; el resto de pacientes es H3).
+- `ZONA_HORARIA` en `backend/.env` (por defecto America/La_Paz): define "hoy" para la vigencia de campañas.
+- Frontend: `lib/api.ts` es el ÚNICO cliente HTTP (agrega `X-Sucursal-Id`, 401 → `/login?volver=…`, errores como `ErrorApi` con `porCampo()`). `SesionProvider` + `useSesion()` (sesión, `puede(...)`, sucursal activa, tema, menú). Tema con variables CSS semánticas (`--fondo`, `--superficie`, `--texto`…; el oscuro se redefine en `html[data-tema="oscuro"] .sistema`); los componentes nuevos usan solo esas variables. `lib/modulos.ts`: cada módulo con `permisos` (basta uno) e `icono`; `EstructuraSistema` muestra "Sin acceso" si la ruta no está permitida.
+- Componentes en `components/ui/`: `TablaDatos`, `Formulario` (`useFormulario`, `Campo`, `ErrorFormulario`), `ModalConfirmacion`, `Avisos` (`useAvisos`), `Estados` (carga, vacío, error), `Insignia`, `BotonExportar`. Iconos SVG propios en `components/Iconos.tsx`. Guía visual: `/sistema/componentes` (solo administrador general, fuera del menú).
+- Semilla: "Campaña Demo Pasada" (Norte, `…b3`, junio de 2026) para probar la vigencia. Pruebas H2 en `backend/test/estructura.e2e-spec.ts`.
+- `.claude/launch.json` con `backend` y `frontend` para levantar los servidores desde el panel de vista previa.
+
+**Siguiente:** H3, pacientes completo; luego administración (H4).
 
 ## Prioridades del negocio (reunión del 01/12/2026)
 

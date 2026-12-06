@@ -9,6 +9,7 @@ import { AuthService } from './auth.service';
 import { PermisosGuard } from './permisos.guard';
 import { DURACION_SESION_SEGUNDOS } from './sesion';
 import { SesionGuard } from './sesion.guard';
+import { SucursalGuard } from './sucursal.guard';
 
 @Module({
   imports: [
@@ -25,9 +26,10 @@ import { SesionGuard } from './sesion.guard';
   controllers: [AuthController, SesionController],
   providers: [
     AuthService,
-    // El orden importa: primero la sesión, luego los permisos.
+    // El orden importa: primero la sesión, luego los permisos y al final la sucursal activa.
     { provide: APP_GUARD, useClass: SesionGuard },
     { provide: APP_GUARD, useClass: PermisosGuard },
+    { provide: APP_GUARD, useClass: SucursalGuard },
     { provide: APP_INTERCEPTOR, useClass: ContextoOrganizacionInterceptor },
   ],
 })

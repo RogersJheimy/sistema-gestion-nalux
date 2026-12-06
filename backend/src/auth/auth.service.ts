@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { BaseDatosService } from '../contexto/base-datos.service';
 import { DURACION_SESION_SEGUNDOS, Sesion, TokenSesion } from './sesion';
+import { sucursalesDisponibles } from './sucursales';
 
 interface FilaIngreso {
   usuario_id: string;
@@ -40,6 +41,23 @@ function enteroPositivo(config: ConfigService, nombre: string, porDefecto: numbe
 function normalizarIp(ip: string | null): string | null {
   if (!ip) return null;
   return /^[0-9a-fA-F:.]+$/.test(ip) ? ip : null;
+}
+
+export type Tema = 'claro' | 'oscuro';
+export const TEMAS: Tema[] = ['claro', 'oscuro'];
+
+/** Preferencias de interfaz del usuario (usuarios.preferencias), con valores por defecto. */
+export interface Preferencias {
+  tema: Tema;
+  menuReducido: boolean;
+}
+
+function leerPreferencias(valor: unknown): Preferencias {
+  const p = (valor && typeof valor === 'object' ? valor : {}) as Record<string, unknown>;
+  return {
+    tema: p.tema === 'oscuro' ? 'oscuro' : 'claro',
+    menuReducido: p.menu_reducido === true,
+  };
 }
 
 @Injectable()
@@ -155,6 +173,7 @@ export class AuthService {
    * GET /api/sesion: usuario, óptica, sucursales y permisos efectivos.
    * Se ejecuta dentro del contexto de organización de la petición.
    * El administrador general recibe todo el catálogo de permisos y todas las sucursales activas de su óptica.
+   * Sucursales: solo las vigentes (ver auth/sucursales.ts).
    */
   async datosSesion(sesion: Sesion) {
     const m = this.baseDatos.manager();
@@ -165,16 +184,7 @@ export class AuthService {
         WHERE u.id = $1`,
       [sesion.usuarioId],
     );
-    const sucursales: { id: string; nombre: string; tipo: string }[] = sesion.esAdministradorGeneral
-      ? await m.query(`SELECT id, nombre, tipo FROM sucursales WHERE activo ORDER BY tipo, nombre`)
-      : await m.query(
-          `SELECT s.id, s.nombre, s.tipo
-             FROM usuario_sucursales us
-             JOIN sucursales s ON s.organizacion_id = us.organizacion_id AND s.id = us.sucursal_id
-            WHERE us.usuario_id = $1 AND s.activo
-            ORDER BY s.tipo, s.nombre`,
-          [sesion.usuarioId],
-        );
+    const sucursales = await sucursalesDisponibles(m, sesion.usuarioId, sesion.esAdministradorGeneral);
     const permisos = sesion.esAdministradorGeneral
       ? ((await m.query('SELECT codigo FROM permisos ORDER BY codigo')) as { codigo: string }[]).map((p) => p.codigo)
       : sesion.permisos;
@@ -186,13 +196,30 @@ export class AuthService {
         correo: usuario.correo,
         nombreUsuario: usuario.nombre_usuario,
         esAdministradorGeneral: usuario.es_administrador_general,
-        preferencias: usuario.preferencias,
+        preferencias: leerPreferencias(usuario.preferencias),
       },
       organizacion: { id: usuario.organizacion_id, nombre: usuario.organizacion_nombre },
       sucursales,
       permisos,
       expiraEn: sesion.expiraEn.toISOString(),
     };
+  }
+
+  /**
+   * PATCH /api/sesion/preferencias: tema y menú reducido del PROPIO usuario de la sesión.
+   * Combina con lo que ya hay en usuarios.preferencias (no borra otras claves).
+   */
+  async guardarPreferencias(sesion: Sesion, cambios: { tema?: Tema; menuReducido?: boolean }): Promise<Preferencias> {
+    const parcial: Record<string, unknown> = {};
+    if (cambios.tema !== undefined) parcial.tema = cambios.tema;
+    if (cambios.menuReducido !== undefined) parcial.menu_reducido = cambios.menuReducido;
+    const [filas]: [{ preferencias: unknown }[], number] = await this.baseDatos.manager().query(
+      `UPDATE usuarios SET preferencias = preferencias || $2::jsonb, actualizado_en = now()
+        WHERE id = $1
+        RETURNING preferencias`,
+      [sesion.usuarioId, JSON.stringify(parcial)],
+    );
+    return leerPreferencias(filas[0]?.preferencias);
   }
 
   private async auditarFallo(fila: FilaIngreso, ip: string | null, motivo: 'contrasena' | 'inactivo' | 'bloqueado') {

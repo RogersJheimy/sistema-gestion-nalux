@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { variableRequerida } from './config/entorno';
 import { AuthModule } from './auth/auth.module';
 import { ContextoModule } from './contexto/contexto.module';
+import { PacientesModule } from './pacientes/pacientes.module';
 import { SaludModule } from './salud/salud.module';
 
 /**
@@ -35,6 +36,7 @@ import { SaludModule } from './salud/salud.module';
     ContextoModule,
     AuthModule,
     SaludModule,
+    PacientesModule,
   ],
 })
 export class AppModule {}
