@@ -27,6 +27,8 @@ type Props<T> = {
   claveFila: (fila: T) => string;
   /** Texto de ayuda del buscador; sin él no hay buscador. */
   buscador?: string;
+  /** Avisa la búsqueda vigente (ya recortada y con la espera aplicada), ej. para exportar lo mismo que se ve. */
+  alBuscar?: (busqueda: string) => void;
   ordenInicial?: { columna: string; direccion: "asc" | "desc" };
   tamanoInicial?: number;
   /** Filtros propios del listado (se envían como parámetros). Al cambiar, se vuelve a la página 1. */
@@ -46,6 +48,7 @@ export function TablaDatos<T>({
   columnas,
   claveFila,
   buscador,
+  alBuscar,
   ordenInicial,
   tamanoInicial = 20,
   filtros,
@@ -76,6 +79,7 @@ export function TablaDatos<T>({
   }, [texto]);
 
   useEffect(() => setPagina(1), [filtrosClave]);
+  useEffect(() => alBuscar?.(busqueda), [busqueda, alBuscar]);
 
   useEffect(() => {
     const control = new AbortController();

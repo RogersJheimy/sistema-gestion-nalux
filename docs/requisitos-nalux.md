@@ -41,9 +41,24 @@ Preguntas:
 - [?] ¿Cómo se forma el Nº HC?
 - [?] ¿El C.I. es obligatorio? ¿Qué pasa con menores o con quien no lo tiene?
 
+- [?] ¿El C.I. lleva extensión de departamento ("LP", "SC") o complemento? Hoy se guarda como se escribe, recortado y en mayúsculas ("123456 lp" → "123456 LP"), así que "123456" y "123456 LP" cuentan como distintos.
+- [?] ¿Un paciente puede pasar de propio a externo (o al revés)? Hoy se permite al editar y queda en auditoría.
+- [?] ¿Los pacientes se comparten entre todas las sucursales? (supuesto actual: sí, el paciente es de la óptica; ver N2 del modelo).
+- [?] ¿Quién puede desactivar un paciente? Hoy, quien tenga `pacientes.editar` (la plantilla Vendedor lo tiene).
+
 Mejoras:
-- [M] La edad se calcula sola a partir de la fecha de nacimiento, que ya se pide en la afiliación.
-- [M] Buscar por C.I., nombre o celular antes de registrar, para evitar duplicados.
+- [M] La edad se calcula sola a partir de la fecha de nacimiento, que ya se pide en la afiliación. (Aplicada en H3.)
+- [M] Buscar por C.I., nombre o celular antes de registrar, para evitar duplicados. (Aplicada en H3: por C.I. y por nombre + fecha de nacimiento.)
+
+Decisiones tomadas para H3 (pendientes de validar con la dueña):
+| # | Decisión | Estado |
+|---|---|---|
+| P6 | **C.I. opcional** y único por óptica cuando se escribe (como ya preveía el modelo). No se inventa una regla para menores ni para quien no tiene C.I. | [R] (Roger, 06/12/2026) |
+| P7 | **Nº HC**: campo de texto libre, opcional, que se escribe a mano (sirve para pasar los números de las fichas en papel); único por óptica. El sistema **no** genera ni valida un formato hasta que la dueña lo defina; el contador por óptica queda preparado sin usarse | [R] (Roger, 06/12/2026) |
+| P8 | **Duplicados**: un C.I. o Nº HC repetido no se puede guardar. Mismo nombre, apellidos (sin importar tildes ni mayúsculas) y fecha de nacimiento: se avisa y se puede registrar igual con "Registrar de todos modos" (queda marcado en auditoría) | [R] (Roger, 06/12/2026) |
+| P9 | **Desactivar y reactivar** pacientes con el permiso `pacientes.editar` (sin permiso propio). Nunca se borran; el listado muestra solo activos por defecto | [R] (Roger, 06/12/2026) |
+| P10 | **Afiliación**: solo los campos confirmados (tipo, nombres, apellidos, C.I., fecha de nacimiento, celular, dirección, ocupación, Nº HC). Los "y demás" esperan la lista de la dueña. La **receta del paciente externo** no se registra todavía: irá como "medida" en el módulo clínico (H6) | [R] (Roger, 06/12/2026) |
+| P11 | **Exportación** del listado filtrado a Excel y PDF generada en el servidor, con tope de 5.000 filas por archivo, y registrada en auditoría (son datos personales) | [R] (Roger, 06/12/2026) |
 
 ---
 

@@ -314,9 +314,9 @@ describe('Login y aislamiento entre ópticas', () => {
   });
 
   describe('Aislamiento por la API (contexto por petición)', () => {
-    it('Norte ve solo sus 4 pacientes y Sur solo su paciente', async () => {
+    it('Norte ve solo sus 6 pacientes (5 activos y 1 inactivo) y Sur solo su paciente', async () => {
       const norte = await api().get('/api/prueba/pacientes').set('Cookie', await ingresar('admin.norte')).expect(200);
-      expect(norte.body.ids).toHaveLength(4);
+      expect(norte.body.ids).toHaveLength(6);
       expect(norte.body.ids).not.toContain(PACIENTE_SUR);
 
       const sur = await api().get('/api/prueba/pacientes').set('Cookie', await ingresar('admin.sur')).expect(200);
@@ -344,7 +344,7 @@ describe('Login y aislamiento entre ópticas', () => {
   });
 
   describe.each([
-    ['Norte', 'admin.norte', NORTE, SUR, PACIENTE_SUR, 4, 4],
+    ['Norte', 'admin.norte', NORTE, SUR, PACIENTE_SUR, 6, 5],
     ['Sur', 'admin.sur', SUR, NORTE, PACIENTE_NORTE, 1, 1],
   ])('Aislamiento en la base: un usuario de %s', (_nombre, usuario, propia, ajena, pacienteAjeno, pacientesPropios, usuariosPropios) => {
     let organizacion: string;

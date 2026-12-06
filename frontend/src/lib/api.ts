@@ -3,8 +3,10 @@
  * - mismo origen (/api/* se reenvía a NestJS) con la cookie httpOnly de sesión;
  * - agrega la sucursal activa en el encabezado X-Sucursal-Id (el backend valida que sea del usuario);
  * - 401 (sesión vencida o cerrada) → redirige a /login?volver=<ruta actual>;
- * - cualquier otro error llega como ErrorApi, con el mensaje en español del backend
- *   y los errores por campo de la validación ({ campo, mensajes }).
+ * - cualquier otro error llega como ErrorApi, con el mensaje en español del backend,
+ *   los errores por campo de la validación ({ campo, mensajes }) y el cuerpo completo (`datos`),
+ *   por ejemplo los posibles duplicados de un 409 al registrar un paciente;
+ * - `api.descargar` baja archivos (exportaciones) con las mismas reglas.
  */
 
 export type ErrorCampo = { campo: string; mensajes: string[] };
@@ -15,6 +17,8 @@ export class ErrorApi extends Error {
     readonly estado: number,
     mensaje: string,
     readonly errores: ErrorCampo[] = [],
+    /** Cuerpo de la respuesta de error tal como lo envió el backend. */
+    readonly datos: Record<string, unknown> = {},
   ) {
     super(mensaje);
     this.name = "ErrorApi";
@@ -60,11 +64,30 @@ function irAlIngreso() {
   window.location.assign(`/login?volver=${encodeURIComponent(volver)}`);
 }
 
-async function solicitar<T>(metodo: string, ruta: string, opciones: Opciones = {}): Promise<T> {
+function construirUrl(ruta: string, consulta?: Consulta): URL {
   const url = new URL(`/api${ruta}`, window.location.origin);
-  for (const [clave, valor] of Object.entries(opciones.consulta ?? {})) {
+  for (const [clave, valor] of Object.entries(consulta ?? {})) {
     if (valor !== undefined && valor !== null && valor !== "") url.searchParams.set(clave, String(valor));
   }
+  return url;
+}
+
+/** Convierte una respuesta no exitosa en ErrorApi (y redirige al ingreso si la sesión terminó). */
+async function errorDeRespuesta(respuesta: Response, redirigir: boolean | undefined): Promise<ErrorApi> {
+  const cuerpo: unknown = await respuesta.json().catch(() => null);
+  const datos = (cuerpo ?? {}) as { message?: unknown; errores?: ErrorCampo[] };
+  const mensaje =
+    typeof datos.message === "string"
+      ? datos.message
+      : Array.isArray(datos.message)
+        ? datos.message.join(". ")
+        : (MENSAJES_POR_ESTADO[respuesta.status] ?? "Ocurrió un error inesperado. Inténtalo de nuevo.");
+  if (respuesta.status === 401 && redirigir !== false) irAlIngreso();
+  return new ErrorApi(respuesta.status, mensaje, Array.isArray(datos.errores) ? datos.errores : [], datos as Record<string, unknown>);
+}
+
+async function solicitar<T>(metodo: string, ruta: string, opciones: Opciones = {}): Promise<T> {
+  const url = construirUrl(ruta, opciones.consulta);
   const encabezados: Record<string, string> = { Accept: "application/json" };
   if (opciones.cuerpo !== undefined) encabezados["Content-Type"] = "application/json";
   if (sucursalActiva) encabezados["X-Sucursal-Id"] = sucursalActiva;
@@ -84,19 +107,35 @@ async function solicitar<T>(metodo: string, ruta: string, opciones: Opciones = {
     throw new ErrorApi(0, "No hay conexión con el servidor. Revisa tu conexión e inténtalo de nuevo.");
   }
 
-  const cuerpo: unknown = await respuesta.json().catch(() => null);
-  if (respuesta.ok) return cuerpo as T;
+  if (!respuesta.ok) throw await errorDeRespuesta(respuesta, opciones.redirigirSiNoHaySesion);
+  return (await respuesta.json().catch(() => null)) as T;
+}
 
-  const datos = (cuerpo ?? {}) as { message?: unknown; errores?: ErrorCampo[] };
-  const mensaje =
-    typeof datos.message === "string"
-      ? datos.message
-      : Array.isArray(datos.message)
-        ? datos.message.join(". ")
-        : (MENSAJES_POR_ESTADO[respuesta.status] ?? "Ocurrió un error inesperado. Inténtalo de nuevo.");
+/**
+ * Descarga un archivo generado por la API (GET) y lo guarda con el nombre que indica el servidor
+ * (Content-Disposition). Los errores llegan como ErrorApi, igual que en el resto de llamadas.
+ */
+async function descargar(ruta: string, consulta?: Consulta): Promise<void> {
+  const encabezados: Record<string, string> = {};
+  if (sucursalActiva) encabezados["X-Sucursal-Id"] = sucursalActiva;
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(construirUrl(ruta, consulta), { headers: encabezados, credentials: "same-origin", cache: "no-store" });
+  } catch {
+    throw new ErrorApi(0, "No hay conexión con el servidor. Revisa tu conexión e inténtalo de nuevo.");
+  }
+  if (!respuesta.ok) throw await errorDeRespuesta(respuesta, true);
 
-  if (respuesta.status === 401 && opciones.redirigirSiNoHaySesion !== false) irAlIngreso();
-  throw new ErrorApi(respuesta.status, mensaje, Array.isArray(datos.errores) ? datos.errores : []);
+  const disposicion = respuesta.headers.get("Content-Disposition") ?? "";
+  const nombre = /filename="?([^";]+)"?/i.exec(disposicion)?.[1] ?? "archivo";
+  const enlace = document.createElement("a");
+  const url = URL.createObjectURL(await respuesta.blob());
+  enlace.href = url;
+  enlace.download = nombre;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export const api = {
@@ -105,6 +144,7 @@ export const api = {
   patch: <T>(ruta: string, cuerpo?: unknown, opciones?: Opciones) => solicitar<T>("PATCH", ruta, { ...opciones, cuerpo }),
   put: <T>(ruta: string, cuerpo?: unknown, opciones?: Opciones) => solicitar<T>("PUT", ruta, { ...opciones, cuerpo }),
   delete: <T>(ruta: string, opciones?: Opciones) => solicitar<T>("DELETE", ruta, opciones),
+  descargar,
 };
 
 /** Mensaje legible de cualquier error (ErrorApi u otro). */

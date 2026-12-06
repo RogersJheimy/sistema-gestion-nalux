@@ -5,7 +5,7 @@
 -- Se ejecuta con el usuario dueño (nalux): pnpm db:semilla
 -- Se puede ejecutar varias veces: no duplica filas (ON CONFLICT DO NOTHING).
 --
--- Requiere las migraciones V002 (columna nombre_usuario) y V003.
+-- Requiere las migraciones V002 (columna nombre_usuario), V003 y V004.
 -- Contraseña de desarrollo de TODOS los usuarios demo: Demo-2026!
 -- (guardada como hash argon2id; solo para desarrollo local).
 -- Ingreso por correo o por nombre de usuario, p. ej. admin@demo-norte.test o admin.norte.
@@ -84,16 +84,30 @@ INSERT INTO usuarios (id, organizacion_id, nombre_completo, correo, nombre_usuar
    'a0000000-0000-4000-8000-0000000000a1')
 ON CONFLICT (id) DO UPDATE SET hash_contrasena = EXCLUDED.hash_contrasena, nombre_usuario = EXCLUDED.nombre_usuario;
 
+-- Personal clínico en Norte (plantilla Clínico): puede VER pacientes, pero no crearlos ni editarlos (H3)
+INSERT INTO usuarios (id, organizacion_id, nombre_completo, correo, nombre_usuario, hash_contrasena, rol_plantilla_id, creado_por) VALUES
+  ('a0000000-0000-4000-8000-0000000000a5', 'a0000000-0000-4000-8000-000000000001',
+   'Clínico Demo', 'clinico@demo-norte.test', 'clinico.norte', '$argon2id$v=19$m=19456,t=2,p=1$quNgTK0PKiPhb2BlHAgkYQ$nI3tRYmp1XcZSbz3TbkuYQwSIPnGF73MvgQy07LhIIk',
+   'a0000000-0000-4000-8000-0000000000c3', 'a0000000-0000-4000-8000-0000000000a1')
+ON CONFLICT (id) DO UPDATE SET hash_contrasena = EXCLUDED.hash_contrasena, nombre_usuario = EXCLUDED.nombre_usuario;
+
 INSERT INTO usuario_permisos (organizacion_id, usuario_id, permiso_codigo)
 SELECT organizacion_id, 'a0000000-0000-4000-8000-0000000000a2'::uuid, permiso_codigo
 FROM rol_plantilla_permisos
 WHERE rol_plantilla_id = 'a0000000-0000-4000-8000-0000000000c2'
 ON CONFLICT DO NOTHING;
 
+INSERT INTO usuario_permisos (organizacion_id, usuario_id, permiso_codigo)
+SELECT organizacion_id, 'a0000000-0000-4000-8000-0000000000a5'::uuid, permiso_codigo
+FROM rol_plantilla_permisos
+WHERE rol_plantilla_id = 'a0000000-0000-4000-8000-0000000000c3'
+ON CONFLICT DO NOTHING;
+
 INSERT INTO usuario_sucursales (organizacion_id, usuario_id, sucursal_id) VALUES
   ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000000a1', 'a0000000-0000-4000-8000-0000000000b1'),
   ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000000a1', 'a0000000-0000-4000-8000-0000000000b2'),
   ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000000a2', 'a0000000-0000-4000-8000-0000000000b1'),
+  ('a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000000a5', 'a0000000-0000-4000-8000-0000000000b1'),
   ('b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-0000000000a1', 'b0000000-0000-4000-8000-0000000000b1')
 ON CONFLICT DO NOTHING;
 
@@ -109,4 +123,15 @@ INSERT INTO pacientes (id, organizacion_id, tipo, nombres, apellidos, ci, fecha_
    'Carlos', 'Ficticio', NULL, '1972-01-30', '70000004', 'Comerciante', 'a0000000-0000-4000-8000-0000000000b2', 'a0000000-0000-4000-8000-0000000000a1'),
   ('b0000000-0000-4000-8000-0000000000d1', 'b0000000-0000-4000-8000-000000000001', 'externo',
    'Sofía', 'Muestra', '9000001', '1995-05-05', '70000011', 'Ingeniera', 'b0000000-0000-4000-8000-0000000000b1', 'b0000000-0000-4000-8000-0000000000a1')
+ON CONFLICT (id) DO NOTHING;
+
+-- H3: un paciente con tildes (búsqueda sin tildes), registrado en la campaña pasada
+-- (filtro por sucursal de registro), y uno desactivado (no se borra; filtro por estado).
+INSERT INTO pacientes (id, organizacion_id, tipo, nombres, apellidos, ci, fecha_nacimiento, celular, direccion, ocupacion, sucursal_registro_id, activo, creado_por) VALUES
+  ('a0000000-0000-4000-8000-0000000000d5', 'a0000000-0000-4000-8000-000000000001', 'propio',
+   'José Ángel', 'Vargas Tórrez', '9000005', '1968-09-09', '70000005', 'Calle Ficticia 123', 'Jubilado',
+   'a0000000-0000-4000-8000-0000000000b3', true, 'a0000000-0000-4000-8000-0000000000a1'),
+  ('a0000000-0000-4000-8000-0000000000d6', 'a0000000-0000-4000-8000-000000000001', 'externo',
+   'Rosa', 'Inactiva', '9000006', '1999-12-31', '70000006', NULL, 'Diseñadora',
+   'a0000000-0000-4000-8000-0000000000b1', false, 'a0000000-0000-4000-8000-0000000000a1')
 ON CONFLICT (id) DO NOTHING;

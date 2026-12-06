@@ -186,20 +186,22 @@ describe('H2 · Estructura del sistema', () => {
   describe('GET /api/pacientes: paginación estándar y aislamiento', () => {
     it('devuelve { datos, total, pagina, tamano, paginas }', async () => {
       const r = await api().get('/api/pacientes?pagina=1&tamano=2').set('Cookie', adminNorte).expect(200);
-      expect(r.body).toMatchObject({ total: 4, pagina: 1, tamano: 2, paginas: 2 });
+      // 5 activos en Norte (el inactivo no aparece por defecto)
+      expect(r.body).toMatchObject({ total: 5, pagina: 1, tamano: 2, paginas: 3 });
       expect(r.body.datos).toHaveLength(2);
       const p2 = await api().get('/api/pacientes?pagina=2&tamano=2').set('Cookie', adminNorte).expect(200);
-      const todos = [...r.body.datos, ...p2.body.datos].map((p: { id: string }) => p.id);
-      expect(new Set(todos).size).toBe(4); // sin repetidos entre páginas
+      const p3 = await api().get('/api/pacientes?pagina=3&tamano=2').set('Cookie', adminNorte).expect(200);
+      const todos = [...r.body.datos, ...p2.body.datos, ...p3.body.datos].map((p: { id: string }) => p.id);
+      expect(new Set(todos).size).toBe(5); // sin repetidos entre páginas
     });
 
     it('ordena por columnas permitidas e ignora las que no lo son', async () => {
       const asc = await api().get('/api/pacientes?orden=apellidos&direccion=asc').set('Cookie', adminNorte).expect(200);
-      expect(asc.body.datos.map((p: { apellidos: string }) => p.apellidos)).toEqual(['Demo', 'Ejemplo', 'Ficticio', 'Prueba']);
+      expect(asc.body.datos.map((p: { apellidos: string }) => p.apellidos)).toEqual(['Demo', 'Ejemplo', 'Ficticio', 'Prueba', 'Vargas Tórrez']);
       const desc = await api().get('/api/pacientes?orden=apellidos&direccion=desc').set('Cookie', adminNorte).expect(200);
-      expect(desc.body.datos[0].apellidos).toBe('Prueba');
+      expect(desc.body.datos[0].apellidos).toBe('Vargas Tórrez');
       const raro = await api().get('/api/pacientes?orden=' + encodeURIComponent('id; DROP TABLE pacientes')).set('Cookie', adminNorte).expect(200);
-      expect(raro.body.total).toBe(4);
+      expect(raro.body.total).toBe(5);
     });
 
     it('busca por nombre, apellido, C.I. o celular en el servidor', async () => {

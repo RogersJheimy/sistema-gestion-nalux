@@ -41,7 +41,7 @@ pnpm build
 pnpm --filter backend test:e2e   # requiere db:migrar y db:semilla
 ```
 
-Ojo: `pnpm build` sobrescribe `frontend/.next`. Si `pnpm dev:frontend` está corriendo, después hay que reiniciarlo (si no, responde 500 "Cannot find module").
+**Regla para compilar (Roger, 06/12/2026):** antes de `pnpm build`, **detén los servidores de frontend y backend** (los del panel de vista previa: `preview_stop`, o los que estén en una terminal) y **vuelve a levantarlos al terminar** (`.claude/launch.json`: `backend` y `frontend`). Motivo: `pnpm build` sobrescribe `frontend/.next` y `backend/dist`; con `next dev` corriendo, después responde 500 "Cannot find module". Si los servidores los levantó otra sesión y no puedes detenerlos, avisa a Roger antes de compilar.
 
 Configuración: `database/.env` (usuario dueño `nalux`) y `backend/.env` (usuario `nalux_app`), copiados desde sus `.env.example`. PostgreSQL local instalado en Windows (sin Docker).
 
@@ -54,7 +54,7 @@ Configuración: `database/.env` (usuario dueño `nalux`) y `backend/.env` (usuar
 
 ## Datos de prueba (semillas/demo.sql)
 
-- Óptica Demo Norte `a0000000-0000-4000-8000-000000000001`: Sucursal Central, Campaña Demo Enero (vigente), Campaña Demo Pasada (terminada: no aparece en el selector); `admin@demo-norte.test` / `admin.norte` (administradora general), `vendedora@demo-norte.test` / `vendedora.norte` (plantilla Vendedor), `inactivo@demo-norte.test` (desactivado, para pruebas), `bloqueo.norte` (reservado a la prueba automática de bloqueo: no usar a mano); 4 pacientes.
+- Óptica Demo Norte `a0000000-0000-4000-8000-000000000001`: Sucursal Central, Campaña Demo Enero (vigente), Campaña Demo Pasada (terminada: no aparece en el selector); `admin@demo-norte.test` / `admin.norte` (administradora general), `vendedora@demo-norte.test` / `vendedora.norte` (plantilla Vendedor), `clinico@demo-norte.test` / `clinico.norte` (plantilla Clínico: ve pacientes, no los crea ni edita), `inactivo@demo-norte.test` (desactivado, para pruebas), `bloqueo.norte` (sin permisos; reservado a las pruebas automáticas de bloqueo y de 403: no usar a mano); 6 pacientes (5 activos y "Rosa Inactiva"; "José Ángel Vargas Tórrez" tiene tildes y está registrado en la campaña pasada).
 - Óptica Demo Sur `b0000000-0000-4000-8000-000000000001`: Sucursal Única; `admin@demo-sur.test` / `admin.sur`; 1 paciente.
 - Nombres de usuario con la convención `nombre.optica` (ver abajo).
 - Contraseña de desarrollo de todos: `Demo-2026!` (hash argon2id en la semilla).
@@ -90,7 +90,15 @@ Hecho (06/12/2026): **H2, estructura del sistema** (sin migración nueva).
 - Semilla: "Campaña Demo Pasada" (Norte, `…b3`, junio de 2026) para probar la vigencia. Pruebas H2 en `backend/test/estructura.e2e-spec.ts`.
 - `.claude/launch.json` con `backend` y `frontend` para levantar los servidores desde el panel de vista previa.
 
-**Siguiente:** H3, pacientes completo; luego administración (H4).
+Hecho (06/12/2026): **H3, pacientes completo**. Decisiones de Roger (06/12/2026), pendientes de validar con la dueña: ver P6–P11 en `docs/requisitos-nalux.md`.
+- V004: extensiones `unaccent` y `pg_trgm`, función `sin_tildes()` (IMMUTABLE) con índice GIN trigram para buscar sin tildes ni mayúsculas, índice `(organizacion_id, fecha_nacimiento)` para duplicados y función `siguiente_contador(clave)` (numeración por óptica en `contadores`, preparada para el Nº HC, todavía sin uso). La tabla `pacientes` no cambió. `nalux_app` solo recibió EXECUTE sobre las dos funciones (sigue sin DELETE).
+- API `/api/pacientes`: listado con `busqueda` (cada palabra debe aparecer, en cualquier orden), `tipo`, `sucursalId`, `estado` (activos por defecto / inactivos / todos) y `edad` calculada con la fecha de La Paz; `GET /filtros`; `GET /posibles-duplicados`; `GET /:id` (ficha); `POST` (con `@RequiereSucursal`: la sucursal activa es la de registro); `PATCH /:id` (se envían todos los datos; se audita `{campo: {antes, despues}}` solo de lo que cambió); `PATCH /:id/estado` (desactivar/reactivar con `pacientes.editar`); `GET /exportar?formato=xlsx|pdf` (mismos filtros, tope 5.000 filas, auditado). Un id que no es uuid o es de otra óptica → 404.
+- Duplicados: C.I. o Nº HC repetidos → 409 siempre; nombre + apellidos (sin tildes) + fecha de nacimiento → 409 `motivo: "nombre_fecha"` salvo `confirmarDuplicado: true`. El C.I. se guarda recortado y en mayúsculas.
+- Auditoría de pacientes: `crear`, `editar`, `desactivar`, `reactivar`, `exportar` (entidad `paciente`). Helpers comunes: `comun/auditoria.ts`, `comun/contadores.ts`, `comun/exportacion.ts` (Excel con exceljs y PDF con pdfkit, reutilizable en H5/H9/H10). pdfkit queda en `~0.20`: la 0.21 usa fontkit 3 (solo ESM) y Jest no lo carga.
+- Frontend: `/sistema/pacientes` (filtros, enlace a la ficha, Nuevo y Exportar), `/nuevo`, `/[id]` (ficha con pestañas Datos, Historia clínica —solo con `clinica.ver`— y Órdenes y pagos —solo con `ventas.ver`—, ambas "Disponible cuando se active el módulo") y `/[id]/editar`. `components/pacientes/FormularioPaciente.tsx` (aviso de duplicados mientras se escribe y modal "Registrar de todos modos"). `lib/api.ts`: `ErrorApi.datos` (cuerpo del error) y `api.descargar()` para archivos. `TablaDatos` acepta `alBuscar`.
+- Pruebas: `backend/test/pacientes.e2e-spec.ts`; borra al final, con el usuario dueño, los pacientes que crea (las otras pruebas cuentan los de la semilla). Total e2e: 88.
+
+**Siguiente:** H4, administración.
 
 ## Prioridades del negocio (reunión del 01/12/2026)
 

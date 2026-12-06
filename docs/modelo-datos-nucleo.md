@@ -29,6 +29,8 @@ Los módulos clínico, cotizador, inventario, ventas y caja se detallarán uno p
 | D14 | "Salir" cierra **solo la sesión de ese navegador**; el **administrador general** ve todas las sucursales activas de su óptica | Confirmado por Roger (06/12/2026), igual que D12 y D13 con 5 fallos por cuenta y 50 por IP |
 | D15 | **Sucursal activa** por petición: el frontend la envía en el encabezado `X-Sucursal-Id` y `SucursalGuard` comprueba que sea activa, vigente y del usuario (o de su óptica, si es administrador general). No se guarda en la base | La caja y las ventas (H8–H9) necesitan saber en qué sucursal se trabaja; validarla en cada petición evita confiar en el navegador. La organización sigue saliendo solo de la sesión |
 | D16 | **Vigente** = `activo` y (`fecha_fin` vacía o desde hoy, en `ZONA_HORARIA`, por defecto America/La_Paz). Solo las vigentes se ofrecen y se aceptan como sucursal activa | Decisión de Roger (06/12/2026), pendiente de validar con la dueña (requisitos R7) |
+| D17 | **Búsqueda sin tildes** con `unaccent` + `pg_trgm` e índice por expresión (V004); cada palabra buscada debe aparecer | En Bolivia se escriben nombres con y sin tilde ("José"/"Jose"); el índice mantiene la búsqueda rápida con miles de pacientes |
+| D18 | **Exportaciones generadas en la API** (Excel con exceljs, PDF con pdfkit) con los mismos filtros y permisos del listado, y auditadas | La API decide qué datos salen (por ejemplo, costos solo con `inventario.ver_costos` en H5); el navegador nunca recibe más de lo que puede ver |
 
 ---
 
@@ -193,6 +195,13 @@ Flujo: al crear un usuario se elige una plantilla y se premarcan sus permisos. L
 
 Los datos clínicos (antecedentes, consultas, medidas) **no** van aquí: irán en tablas del módulo clínico con su propio permiso.
 
+**H3 (V004, 06/12/2026)**, sin columnas nuevas (la afiliación completa está pendiente, N6):
+- Búsqueda sin tildes ni mayúsculas: extensiones `unaccent` y `pg_trgm`, función `sin_tildes(text)` (IMMUTABLE) e índice GIN trigram `ix_pacientes_busqueda` sobre `sin_tildes(nombres || ' ' || apellidos || ' ' || ci || ' ' || celular)`. El backend exige que cada palabra buscada aparezca en ese texto.
+- Duplicados: índice `(organizacion_id, fecha_nacimiento)`. C.I. y Nº HC repetidos se rechazan (índices únicos de V001); nombre + apellidos + fecha de nacimiento iguales se avisan y se pueden confirmar (requisitos P8).
+- El C.I. se guarda recortado y en mayúsculas. La edad no se guarda: la calcula la API con la fecha de hoy en `ZONA_HORARIA`.
+- La sucursal de registro es la sucursal activa validada (`X-Sucursal-Id`); `creado_por`, el usuario de la sesión.
+- `nalux_app` sigue con SELECT, INSERT, UPDATE (sin DELETE); desactivar = `activo = false`.
+
 ### 3.9 `contadores`
 | Columna | Tipo |
 |---|---|
@@ -201,6 +210,8 @@ Los datos clínicos (antecedentes, consultas, medidas) **no** van aquí: irán e
 | valor | bigint |
 
 Se incrementa con `UPDATE … RETURNING` dentro de la transacción, para que dos registros simultáneos no reciban el mismo número.
+
+Desde V004 lo hace la función `siguiente_contador(clave)` (`INSERT … ON CONFLICT DO UPDATE … RETURNING`, SECURITY INVOKER: corre con RLS y solo numera la óptica actual; empieza en 1). En el backend: `siguienteContador(m, clave)` (`comun/contadores.ts`). Preparada para el Nº HC; **no se usa** al registrar pacientes hasta que NALUX defina el formato (N4).
 
 ### 3.10 `auditoria`
 | Columna | Tipo |
@@ -217,6 +228,8 @@ Se incrementa con `UPDATE … RETURNING` dentro de la transacción, para que dos
 Solo se inserta; nadie la edita.
 
 Acciones del ingreso (H1): `ingresar` (detalle: ip, sesion_id), `salir` (ip, sesion_id) e `ingreso_fallido` (ip, motivo `contrasena` | `inactivo` | `bloqueado`), con `entidad = 'usuario'`.
+
+Acciones de pacientes (H3), con `entidad = 'paciente'`: `crear` (datos, sucursal_registro_id, duplicado_confirmado), `editar` (`cambios: { columna: { antes, despues } }`, solo lo que cambió), `desactivar`, `reactivar` y `exportar` (formato, filas, filtros; `entidad_id` vacío). Se insertan en la misma transacción que el cambio (`comun/auditoria.ts`).
 
 ### 3.11 `sesiones` (V003)
 | Columna | Tipo | Reglas |
