@@ -19,6 +19,17 @@ export interface Contacto {
   sitioWeb: string | null;
 }
 
+export interface ConfiguracionClinica {
+  /** Presión intraocular: desactivada por defecto (C12). */
+  presionIntraocular: boolean;
+}
+
+/** Lee la configuración clínica del jsonb de la óptica (valores por defecto si falta). */
+export function configuracionClinica(configuracion: Record<string, unknown> | null | undefined): ConfiguracionClinica {
+  const clinica = (configuracion?.clinica ?? {}) as Record<string, unknown>;
+  return { presionIntraocular: clinica.presion_intraocular === true };
+}
+
 export interface DatosOrganizacion {
   id: string;
   nombre: string;
@@ -27,6 +38,8 @@ export interface DatosOrganizacion {
   /** Prefijo de los códigos internos del inventario (H5). */
   prefijoCodigos: string | null;
   contacto: Contacto;
+  /** Configuración clínica (H6): secciones opcionales de la consulta. */
+  clinica: ConfiguracionClinica;
   logo: { tipo: TipoLogo; actualizadoEn: string } | null;
 }
 
@@ -79,6 +92,7 @@ export class OrganizacionService {
         direccion: texto(contacto.direccion),
         sitioWeb: texto(contacto.sitio_web),
       },
+      clinica: configuracionClinica(fila.configuracion),
       logo: fila.logo_tipo && fila.logo_actualizado_en ? { tipo: fila.logo_tipo, actualizadoEn: new Date(fila.logo_actualizado_en).toISOString() } : null,
     };
   }
@@ -95,6 +109,8 @@ export class OrganizacionService {
     const configuracion: Record<string, unknown> = { sufijo_usuarios: datos.sufijoUsuarios ?? null, contacto };
     // El prefijo solo cambia si se envía (clientes anteriores a H5 no lo conocen).
     if (datos.prefijoCodigos !== undefined) configuracion.prefijo_codigos = datos.prefijoCodigos;
+    // Igual con la configuración clínica (H6).
+    if (datos.clinica !== undefined) configuracion.clinica = { presion_intraocular: datos.clinica.presionIntraocular };
     await this.m.query('SELECT actualizar_organizacion_actual($1, $2::jsonb)', [datos.nombre, JSON.stringify(configuracion)]);
 
     const despues = await this.datos();
@@ -102,6 +118,9 @@ export class OrganizacionService {
     if (antes.nombre !== despues.nombre) cambios.nombre = { antes: antes.nombre, despues: despues.nombre };
     if (antes.sufijoUsuarios !== despues.sufijoUsuarios) cambios.sufijo_usuarios = { antes: antes.sufijoUsuarios, despues: despues.sufijoUsuarios };
     if (antes.prefijoCodigos !== despues.prefijoCodigos) cambios.prefijo_codigos = { antes: antes.prefijoCodigos, despues: despues.prefijoCodigos };
+    if (antes.clinica.presionIntraocular !== despues.clinica.presionIntraocular) {
+      cambios['clinica.presion_intraocular'] = { antes: antes.clinica.presionIntraocular, despues: despues.clinica.presionIntraocular };
+    }
     for (const clave of Object.keys(antes.contacto) as (keyof Contacto)[]) {
       if (antes.contacto[clave] !== despues.contacto[clave]) cambios[`contacto.${clave}`] = { antes: antes.contacto[clave], despues: despues.contacto[clave] };
     }

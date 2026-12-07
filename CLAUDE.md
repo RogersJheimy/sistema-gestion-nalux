@@ -58,6 +58,7 @@ Configuración: `database/.env` (usuario dueño `nalux`) y `backend/.env` (usuar
 ## Datos de prueba (semillas/demo.sql)
 
 - Óptica Demo Norte `a0000000-0000-4000-8000-000000000001`: Sucursal Central, Campaña Demo Enero (vigente), Campaña Demo Pasada (terminada: no aparece en el selector); `admin@demo-norte.test` / `admin.norte` (administradora general), `vendedora@demo-norte.test` / `vendedora.norte` (plantilla Vendedor), `clinico@demo-norte.test` / `clinico.norte` (plantilla Clínico: ve pacientes, no los crea ni edita), `inactivo@demo-norte.test` (desactivado, para pruebas), `bloqueo.norte` (sin permisos; reservado a las pruebas automáticas de bloqueo y de 403: no usar a mano); 6 pacientes (5 activos y "Rosa Inactiva"; "José Ángel Vargas Tórrez" tiene tildes y está registrado en la campaña pasada).
+- Consultas clínicas (H6, Norte): una cerrada de Ana Prueba con medida (`…e1`) y un borrador de Luis Ejemplo abierto por `clinico.norte` (`…e2`). Sur: una cerrada (`b…e1`). Valores clínicos ficticios.
 - Óptica Demo Sur `b0000000-0000-4000-8000-000000000001`: Sucursal Única; `admin@demo-sur.test` / `admin.sur`; 1 paciente.
 - Nombres de usuario con la convención `nombre.optica` (ver abajo).
 - Contraseña de desarrollo de todos: `Demo-2026!` (hash argon2id en la semilla).
@@ -116,7 +117,18 @@ Hecho (06/12/2026): **H5, inventario**. Decisiones de Roger (06/12/2026): I9–I
 - Frontend `/sistema/inventario`: listado con filtros y lector de códigos, nuevo/editar con tabla de variantes, ficha con stock por sucursal y movimientos, `movimientos`, `catalogos`, `carga` y `etiquetas` (Code128 con jsbarcode; hoja A4 o una por etiqueta de 50 × 25 mm, provisional). `api.subir()` acepta campos extra.
 - Pruebas: `backend/test/inventario.e2e-spec.ts`. Total e2e: 165.
 
-**Siguiente:** H6, consulta clínica v1 (`docs/prompts-desarrollo.md`).
+Hecho (06/12/2026): **H6, consulta clínica v1**. Decisiones de Roger (06/12/2026): C6–C14 en `docs/requisitos-nalux.md`; modelo en `docs/modelo-datos-nucleo.md` 3.15.
+- V007: `consultas` (borrador/cerrada, profesional que la abrió), `consulta_antecedentes` (por consulta), `consulta_valores` (evaluaciones como filas sección/campo/ojo/valor), `consulta_refracciones` (anterior, autorrefractometría y final, numéricas; DIP por ojo + total opcional y ADD por ojo solo en la final), `consulta_notas`, `consulta_adjuntos` y `medidas` (la final de cada consulta cerrada; origen `receta_externa` preparado sin pantalla). Trigger `proteger_consulta_cerrada()` → SQLSTATE `NX002` (409): una consulta cerrada y sus secciones no se tocan, ni siquiera como dueño. `nalux_app` sin DELETE.
+- **Campos de las evaluaciones:** la única lista está en `backend/src/clinica/formulario.ts` (ficha impresa 2.1 + pupilar y queratometría del formulario digital 2.2). El frontend la recibe de `GET /api/clinica/formulario`. AO está admitido en la base pero no se muestra (C8). **Solo validación de formato, sin rangos ni pasos (C13)**: no inventar rangos.
+- **Presión intraocular**: `organizaciones.configuracion.clinica.presion_intraocular` (falsa por defecto), casilla en Administración → Configuración. Desactivada, la API rechaza sus valores (400).
+- Backend `src/clinica`: `GET /api/consultas` (sin motivo ni diagnóstico), `POST /api/consultas` (`@RequiereSucursal`; precarga antecedentes de la última consulta y la "anterior" con la final de la última cerrada), `GET/PATCH /api/consultas/:id` (el PATCH envía TODO el borrador: lo que no viene queda vacío), `POST /:id/cerrar` (genera la medida), `POST /:id/notas` (solo cerradas), `GET /:id/receta` (PDF A5 provisional), `POST /:id/adjuntos`, `GET /:id/adjuntos/:aid`, `PATCH /:id/adjuntos/:aid/estado` (quitar, solo en borrador) y `GET /api/pacientes/:id/historia`. Leer exige `clinica.ver`; escribir, además `clinica.registrar`. Respuestas con `Cache-Control: private, no-store`.
+- **Borrador (C10):** solo lo editan y cierran quien lo abrió o la administradora general (403 para los demás); cerrada → 409 y solo notas.
+- **Auditoría sin valores clínicos:** `crear`, `editar` (qué secciones tienen datos), `cerrar`, `agregar_nota`, `subir_adjunto`, `quitar_adjunto`, `ver_historia` (abrir una consulta o el historial del paciente), `ver_adjunto`, `imprimir_receta`.
+- **Fotos (C11):** en `ARCHIVOS_DIR` (`backend/.env`; por defecto `../almacen`, en `.gitignore`), ruta `organizacion/consulta/uuid.ext` generada por el backend, JPG/PNG/WebP por firma, hasta 5 MB, servidas solo por la API. **Al publicar (H11), esa carpeta DEBE entrar en los respaldos junto con la base.** Las pruebas usan una carpeta temporal (`test/entorno-pruebas.ts`).
+- Frontend: `/sistema/consulta-clinica` (listado con filtros), `/nueva` (buscar paciente o `?paciente=<id>` desde su ficha), `/[id]` (borrador en 5 pasos: motivo, antecedentes, evaluaciones, refracción, diagnóstico con fotos; cerrada o ajena en solo lectura con notas, fotos y "Imprimir receta"). Pestaña "Historia clínica" de la ficha del paciente (`components/clinica/HistoriaClinica.tsx`: consultas y medidas). `lib/clinica.ts`. Sin `clinica.ver` no aparece nada clínico (ni pestaña ni módulo).
+- Pruebas: `backend/test/clinica.e2e-spec.ts` (permisos, precarga, formato, PIO, C10, cierre y trigger, notas, fotos, receta, auditoría de lectura y aislamiento Norte/Sur). Total e2e: 187.
+
+**Siguiente:** H7, cotizador (`docs/prompts-desarrollo.md`; depende de la tabla de precios de la dueña).
 
 ## Prioridades del negocio (reunión del 01/12/2026)
 

@@ -650,3 +650,48 @@ html[data-tema="oscuro"] .sistema .btn-peligro { color: #1a0a08; }
   .etiquetas-individual .etiqueta-producto { border: 0; border-radius: 0; break-after: page; }
 }
 .sin-corte { white-space: nowrap; }
+
+/* ------------------------------------------------------------------
+   Consulta clínica (H6)
+   ------------------------------------------------------------------ */
+.pasos { display: flex; gap: 6px; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; counter-reset: paso; }
+.paso {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--linea); border-radius: 999px; background: var(--superficie);
+  color: var(--texto-suave); font: 500 14px var(--font-ui), sans-serif; cursor: pointer;
+}
+.paso::before {
+  counter-increment: paso; content: counter(paso);
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--neutro-fondo); color: var(--texto); font-size: 12px; font-weight: 600;
+}
+.paso[aria-current="step"] { border-color: var(--dorado); color: var(--texto); font-weight: 600; }
+.paso[aria-current="step"]::before { background: var(--negro); color: var(--dorado); }
+.paso:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+
+.seccion-clinica { display: flex; flex-direction: column; gap: 12px; }
+.seccion-clinica + .seccion-clinica { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--linea); }
+.seccion-clinica h3 { margin: 0; font-size: 15px; font-weight: 600; }
+
+.tabla-ojos { min-width: 520px; font-size: 14px; }
+.tabla-ojos th, .tabla-ojos td { padding: 6px 10px; }
+.tabla-ojos th { height: 40px; }
+.tabla-ojos td:first-child { font-weight: 600; white-space: nowrap; }
+.tabla-ojos input, .tabla-ojos textarea {
+  width: 100%; min-width: 72px; min-height: 40px; padding: 0 10px;
+  border: 1px solid var(--borde-control); border-radius: var(--radio);
+  background: var(--superficie); color: var(--texto); font: 400 15px var(--font-ui), sans-serif;
+}
+.tabla-ojos textarea { padding: 8px 10px; min-height: 64px; resize: vertical; }
+.tabla-ojos input:focus, .tabla-ojos textarea:focus { outline: 2px solid var(--foco); outline-offset: 1px; }
+.tabla-ojos input[aria-invalid="true"], .tabla-ojos textarea[aria-invalid="true"] { border-color: var(--error); }
+.tabla-ojos .campo-error { display: block; margin-top: 4px; }
+.tabla-ojos tbody tr:hover td { background: transparent; }
+.tabla-ojos .celda-vacia { color: var(--texto-suave); text-align: center; }
+
+.texto-clinico { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.lista-notas, .lista-fotos { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.lista-notas li, .lista-fotos li { padding: 10px 12px; border: 1px solid var(--linea); border-radius: var(--radio); background: var(--superficie-suave); }
+.lista-fotos li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pie-meta { display: block; margin-top: 4px; font-size: 13px; color: var(--texto-suave); }
+.barra-pasos { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 20px; }

@@ -346,6 +346,21 @@ Además del filtro por organización, la API filtra por **sucursal** según `usu
 - `bloquear_stock(variante, sucursal)` (SECURITY DEFINER): bloquea la fila de stock (`FOR UPDATE`) antes de una salida, ajuste o traspaso, para que dos salidas simultáneas no dejen stock negativo.
 - Auditoría: `crear`, `editar` (el cambio de precio de compra se marca sin montos), `desactivar`, `reactivar`, `exportar` sobre `producto`, `categoria`, `catalogo_valor`, `proveedor`, y `carga_masiva` sobre `inventario`. Los movimientos ya son su propio registro.
 
+### 3.15 Consulta clínica (V007, H6)
+Decisiones C6–C14 de `docs/requisitos-nalux.md` (Roger, 06/12/2026, pendientes de validar con la dueña). Todas las tablas con `organizacion_id`, RLS y FK compuestas `(organizacion_id, id)`.
+- Tipos: `estado_consulta` (borrador, cerrada), `ojo_clinico` (od, oi, ao), `tipo_refraccion` (anterior, autorrefractometria, final), `origen_medida` (consulta, receta_externa).
+- `consultas`: paciente, sucursal (la activa al crearla), `profesional_id` (quien la abrió), `fecha_hora`, `motivo` (obligatorio), `diagnostico`, `tratamiento`, `control`, `estado`, `cerrada_en`, `cerrada_por` (`ck_consultas_cierre`: los dos solo si está cerrada).
+- `consulta_antecedentes` (PK `organizacion_id, consulta_id`): oculares, sistémicos, farmacológicos y familiares, **por consulta** (C7); al crear se copian los de la última consulta del paciente.
+- `consulta_valores`: evaluaciones como filas `(seccion, campo, ojo, valor)` con `UNIQUE NULLS NOT DISTINCT` (C6). La lista de secciones y campos está en `backend/src/clinica/formulario.ts` (agudeza visual, lámpara de hendidura, fondo de ojo, motilidad, evaluación pupilar, queratometría y presión intraocular, esta última solo si la óptica la activa, C12). Sumar campos o mostrar AO (C8) no exige migración.
+- `consulta_refracciones` (PK `organizacion_id, consulta_id, tipo`): esfera y cilindro `numeric(5,2)`, eje `smallint` por ojo; DIP por ojo y total opcional `numeric(4,1)`, ADD por ojo (C9); `ck_refracciones_dip_add`: DIP y ADD solo en la final. Al crear, la "anterior" se copia de la final de la última consulta cerrada.
+- `consulta_notas`: texto, usuario y fecha; solo INSERT (las aclaraciones de una consulta cerrada, C10).
+- `consulta_adjuntos`: fotos JPG/PNG/WebP de hasta 5 MB guardadas en `ARCHIVOS_DIR` (fuera de la base y de git, C11); la `ruta` relativa (`organizacion/consulta/uuid.ext`) la genera el backend y un CHECK impide caracteres de ruta. Se quitan con `activo = false`; el archivo se conserva.
+- `medidas`: refracción final del paciente (mismas columnas numéricas). Origen `consulta` (se crea al cerrar si la final tiene datos; única por consulta) o `receta_externa` (preparado, sin pantalla todavía). La usarán el cotizador y la orden.
+- Trigger `proteger_consulta_cerrada()` (SQLSTATE `NX002` → 409): una consulta cerrada no se actualiza, ni sus antecedentes, valores y refracciones se insertan o actualizan, ni sus fotos se modifican (sí se pueden agregar). Rige también para el dueño de la base.
+- `nalux_app`: SELECT, INSERT y UPDATE en consultas, antecedentes, valores, refracciones y adjuntos; SELECT e INSERT en notas y medidas; nunca DELETE.
+- Configuración clínica en `organizaciones.configuracion.clinica.presion_intraocular` (falso por defecto).
+- Auditoría (sin valores clínicos): `crear`, `editar` (solo qué secciones tienen datos), `cerrar`, `agregar_nota`, `subir_adjunto`, `quitar_adjunto`, `ver_historia` (al abrir una consulta, entidad `consulta`, o el historial, entidad `paciente`), `ver_adjunto` e `imprimir_receta`.
+
 ---
 
 ## 7. Preguntas que todavía afectan al núcleo

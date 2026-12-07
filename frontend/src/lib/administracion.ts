@@ -69,6 +69,8 @@ export type DatosOrganizacion = {
   /** Prefijo de los códigos internos de inventario (ej. "NT-"). */
   prefijoCodigos: string | null;
   contacto: { telefono: string | null; whatsapp: string | null; correo: string | null; direccion: string | null; sitioWeb: string | null };
+  /** Configuración clínica (H6): la presión intraocular viene desactivada (C12). */
+  clinica: { presionIntraocular: boolean };
   logo: { tipo: string; actualizadoEn: string } | null;
 };
 

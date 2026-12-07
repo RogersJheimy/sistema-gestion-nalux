@@ -15,3 +15,10 @@ if (!base.endsWith('_test')) {
   throw new Error(`DB_NAME_PRUEBAS debe terminar en "_test" (es "${base}"): las pruebas no tocan otra base.`);
 }
 process.env.DB_NAME = base;
+
+// Las fotos de las pruebas van a una carpeta temporal, nunca a la de desarrollo.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { join } = require('node:path') as typeof import('node:path');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { tmpdir } = require('node:os') as typeof import('node:os');
+process.env.ARCHIVOS_DIR = join(tmpdir(), 'nalux-archivos-pruebas');

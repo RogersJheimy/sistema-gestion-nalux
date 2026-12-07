@@ -20,6 +20,7 @@ type Datos = {
   correo: string;
   direccion: string;
   sitioWeb: string;
+  presionIntraocular: boolean;
 };
 
 const LOGO_MAX = 512 * 1024;
@@ -35,6 +36,7 @@ function desdeOrganizacion(o: DatosOrganizacion): Datos {
     correo: o.contacto.correo ?? "",
     direccion: o.contacto.direccion ?? "",
     sitioWeb: o.contacto.sitioWeb ?? "",
+    presionIntraocular: o.clinica.presionIntraocular,
   };
 }
 
@@ -119,6 +121,7 @@ function FormularioOrganizacion({ organizacion, alGuardar }: { organizacion: Dat
         sufijoUsuarios: vacio(v.sufijoUsuarios),
         prefijoCodigos: vacio(v.prefijoCodigos.toUpperCase()),
         contacto: { telefono: vacio(v.telefono), whatsapp: vacio(v.whatsapp), correo: vacio(v.correo), direccion: vacio(v.direccion), sitioWeb: vacio(v.sitioWeb) },
+        clinica: { presionIntraocular: v.presionIntraocular },
       });
       avisos.mostrar({ tipo: "exito", mensaje: "Configuración guardada." });
       alGuardar(r);
@@ -160,6 +163,18 @@ function FormularioOrganizacion({ organizacion, alGuardar }: { organizacion: Dat
       <Campo etiqueta="Dirección" error={f.errores.direccion} className="campo-ancho">
         <input value={v.direccion} onChange={(e) => f.cambiar("direccion", e.target.value)} maxLength={300} />
       </Campo>
+      <fieldset className="campo-ancho" style={{ border: 0, padding: 0, margin: 0 }}>
+        <legend className="subtitulo-formulario">Consulta clínica</legend>
+        <label className="casilla">
+          <input type="checkbox" checked={v.presionIntraocular} onChange={(e) => f.cambiar("presionIntraocular", e.target.checked)} />
+          <span>
+            Registrar la presión intraocular (PIO) en las consultas
+            <span className="campo-ayuda" style={{ display: "block" }}>
+              Desactivada por defecto. Al activarla, la consulta muestra la sección de PIO por ojo y el método.
+            </span>
+          </span>
+        </label>
+      </fieldset>
       <div className="formulario-pie">
         {f.errorGeneral && (
           <p className="mensaje-error" role="alert">

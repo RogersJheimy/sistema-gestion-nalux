@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { variableRequerida } from './config/entorno';
 import { AdministracionModule } from './administracion/administracion.module';
 import { InventarioModule } from './inventario/inventario.module';
+import { ClinicaModule } from './clinica/clinica.module';
 import { AuthModule } from './auth/auth.module';
 import { ContextoModule } from './contexto/contexto.module';
 import { PacientesModule } from './pacientes/pacientes.module';
@@ -41,6 +42,7 @@ import { SaludModule } from './salud/salud.module';
     PacientesModule,
     AdministracionModule,
     InventarioModule,
+    ClinicaModule,
   ],
 })
 export class AppModule {}

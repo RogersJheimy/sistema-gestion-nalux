@@ -10,3 +10,6 @@ coverage/
 .DS_Store
 next-env.d.ts
 *.tsbuildinfo
+
+# Fotos de la consulta clínica (ARCHIVOS_DIR). Van en los respaldos, nunca a git.
+almacen/

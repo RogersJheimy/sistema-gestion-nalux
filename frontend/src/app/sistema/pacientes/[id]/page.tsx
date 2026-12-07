@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { HistoriaClinica } from "@/components/clinica/HistoriaClinica";
 import { useSesion } from "@/components/sistema/SesionProvider";
 import { useAvisos } from "@/components/ui/Avisos";
 import { EstadoCarga, EstadoError, EstadoVacio } from "@/components/ui/Estados";
@@ -19,8 +20,8 @@ function fechaHora(iso: string): string {
 
 /**
  * Ficha del paciente: encabezado con sus datos y edad, y pestañas.
- * "Historia clínica" (solo con clinica.ver) y "Órdenes y pagos" (solo con ventas.ver) quedan
- * preparadas: se llenarán cuando se activen esos módulos (H6 y H8).
+ * "Historia clínica" (solo con clinica.ver; consultas y medidas, H6) y "Órdenes y pagos"
+ * (solo con ventas.ver; se llenará en H8).
  */
 export default function FichaPacientePage() {
   const { id } = useParams<{ id: string }>();
@@ -155,13 +156,7 @@ export default function FichaPacientePage() {
             <Dato titulo="Última actualización">{fechaHora(p.actualizado_en)}</Dato>
           </dl>
         )}
-        {pestana === "clinica" && (
-          <EstadoVacio
-            icono="clinica"
-            titulo="Disponible cuando se active el módulo"
-            descripcion="Aquí aparecerán las consultas, evaluaciones y refracciones del paciente."
-          />
-        )}
+        {pestana === "clinica" && <HistoriaClinica pacienteId={p.id} pacienteActivo={p.activo} />}
         {pestana === "ordenes" && (
           <EstadoVacio
             icono="ventas"

@@ -33,7 +33,7 @@ export const MODULOS: Modulo[] = [
     descripcion: "Evaluaciones visuales, recetas, diagnósticos y controles, según la ficha de NALUX.",
     icono: "clinica",
     permisos: ["clinica.ver"],
-    disponible: false,
+    disponible: true,
   },
   {
     slug: "cotizador",

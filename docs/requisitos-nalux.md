@@ -101,10 +101,31 @@ Preguntas:
 - [?] ¿Quién registra la consulta (médico u optometrista) y debe quedar su nombre?
 - [?] Valores permitidos y pasos de esfera, cilindro y eje: definirlos con la dueña.
 
+Decisiones de H6 (Roger, 06/12/2026), pendientes de validar con la dueña:
+
+| # | Decisión | Estado |
+|---|---|---|
+| C6 | **Evaluaciones** en una tabla de valores (sección, campo, ojo, valor) con la lista de campos definida en el código según 2.1 y 2.2: sumar evaluaciones (C4) o el valor AO no exige migración. **Refracciones y medidas** en columnas numéricas (pasan al cotizador y a la orden) | [R] (Roger, 06/12/2026) |
+| C7 | **Antecedentes por consulta**, precargados con los de la consulta anterior del paciente | [R] (Roger, 06/12/2026) |
+| C8 | **AO** (ambos ojos) admitido en el modelo, **oculto** hasta que la dueña confirme en qué evaluaciones va | [R] (Roger, 06/12/2026) |
+| C9 | **ADD por ojo**; **DIP por ojo con total opcional** | [R] (Roger, 06/12/2026) |
+| C10 | Un borrador solo lo editan y cierran **el profesional que lo abrió o la administradora general**. Una consulta cerrada no se edita: solo se le agregan notas (auditadas) | [R] (Roger, 06/12/2026) |
+| C11 | **Fotos** (lámpara, fondo de ojo…) en la carpeta `ARCHIVOS_DIR`, fuera de la base y de git, servidas solo por la API con `clinica.ver`. Debe entrar en los respaldos al publicar (H11) | [R] (Roger, 06/12/2026) |
+| C12 | **Presión intraocular**: sección que cada óptica activa en su configuración clínica, **desactivada por defecto** | [R] (Roger, 06/12/2026) |
+| C13 | Esfera, cilindro, eje y queratometría: **solo validación de formato** (sin rangos ni pasos hasta que la dueña los defina) | [R] (Roger, 06/12/2026) |
+| C14 | Abrir una consulta o el historial clínico, ver una foto e imprimir la receta quedan en auditoría (`ver_historia`, `ver_adjunto`, `imprimir_receta`) | [R] (Roger, 06/12/2026) |
+
+Dudas abiertas después de H6 (además de las de arriba):
+- [?] ¿"Control" es una fecha, indicaciones o ambas? (hoy: texto libre).
+- [?] ¿Cómo se captura la receta del paciente externo? El modelo ya admite medidas con origen "receta externa"; falta la pantalla.
+- [?] ¿Se permite agregar fotos a una consulta ya cerrada? (hoy: sí, quedan auditadas; solo se pueden quitar en borrador).
+
+- [?] La receta impresa (PDF A5 con logo, refracción final, indicaciones, control y firma del profesional) es provisional: falta la foto de la orden impresa de NALUX.
+
 Mejoras:
-- [M] Precargar la refracción anterior con la final de la última consulta.
-- [M] Dibujos: en la primera etapa, texto y foto adjunta. El dibujo en pantalla, más adelante.
-- [M] Organizar la ficha en pestañas o pasos, para que se sienta simple aunque tenga muchas secciones.
+- [M] Precargar la refracción anterior con la final de la última consulta. **Hecho en H6.**
+- [M] Dibujos: en la primera etapa, texto y foto adjunta. El dibujo en pantalla, más adelante. **Fotos hechas en H6; el dibujo queda para después.**
+- [M] Organizar la ficha en pestañas o pasos, para que se sienta simple aunque tenga muchas secciones. **Hecho en H6: 5 pasos (motivo, antecedentes, evaluaciones, refracción, diagnóstico).**
 
 ---
 

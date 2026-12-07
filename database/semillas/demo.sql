@@ -5,7 +5,7 @@
 -- Se ejecuta con el usuario dueño (nalux): pnpm db:semilla
 -- Se puede ejecutar varias veces: no duplica filas (ON CONFLICT DO NOTHING).
 --
--- Requiere las migraciones V002 (columna nombre_usuario), V003, V004, V005 (configuración y plantillas activas) y V006 (inventario).
+-- Requiere las migraciones V002 (columna nombre_usuario), V003, V004, V005 (configuración y plantillas activas), V006 (inventario) y V007 (consulta clínica).
 -- Contraseña de desarrollo de TODOS los usuarios demo: Demo-2026!
 -- (guardada como hash argon2id; solo para desarrollo local).
 -- Ingreso por correo o por nombre de usuario, p. ej. admin@demo-norte.test o admin.norte.
@@ -239,3 +239,65 @@ SELECT 'b0000000-0000-4000-8000-000000000201', 'b0000000-0000-4000-8000-00000000
        'b0000000-0000-4000-8000-0000000000b1', 'entrada', 4, 'Stock inicial (semilla)', 'b0000000-0000-4000-8000-0000000000a1'
  WHERE NOT EXISTS (SELECT 1 FROM movimientos_stock x WHERE x.id = 'b0000000-0000-4000-8000-000000000201');
 SELECT set_config('app.organizacion_actual', '', true);
+
+-- =====================================================================
+-- Consulta clínica (H6). Valores clínicos FICTICIOS, solo para probar pantallas.
+-- Una consulta cerrada se inserta como borrador, se completan sus secciones y
+-- luego se cierra (el trigger impide tocar las secciones de una consulta cerrada).
+-- Cada bloque se ejecuta una sola vez (si la consulta ya existe, no hace nada).
+-- La presión intraocular queda desactivada (configuración clínica por defecto).
+-- =====================================================================
+DO $$
+DECLARE
+  org constant uuid := 'a0000000-0000-4000-8000-000000000001';
+  c1  constant uuid := 'a0000000-0000-4000-8000-0000000000e1';
+  c2  constant uuid := 'a0000000-0000-4000-8000-0000000000e2';
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM consultas WHERE id = c1) THEN
+    -- Consulta cerrada de Ana Prueba, con su medida.
+    INSERT INTO consultas (id, organizacion_id, paciente_id, sucursal_id, profesional_id, fecha_hora, motivo, diagnostico, tratamiento, control)
+    VALUES (c1, org, 'a0000000-0000-4000-8000-0000000000d1', 'a0000000-0000-4000-8000-0000000000b1', 'a0000000-0000-4000-8000-0000000000a5',
+            '2026-11-20 10:00-04', 'Visión borrosa de lejos (dato ficticio)', 'Diagnóstico de ejemplo (ficticio)',
+            'Uso de lentes según la refracción final (ficticio)', 'Control de ejemplo (ficticio)');
+    INSERT INTO consulta_antecedentes (organizacion_id, consulta_id, oculares, sistemicos, farmacologicos, familiares)
+    VALUES (org, c1, 'Ninguno (ficticio)', 'Ninguno (ficticio)', 'Ninguno (ficticio)', 'Padre usa lentes (ficticio)');
+    INSERT INTO consulta_valores (organizacion_id, consulta_id, seccion, campo, ojo, valor) VALUES
+      (org, c1, 'agudeza_visual', 'av', 'od', '20/40'),
+      (org, c1, 'agudeza_visual', 'av', 'oi', '20/30'),
+      (org, c1, 'motilidad', 'motilidad', 'od', 'Conservada (ficticio)'),
+      (org, c1, 'motilidad', 'motilidad', 'oi', 'Conservada (ficticio)'),
+      (org, c1, 'queratometria', 'k1', 'od', '43.25'),
+      (org, c1, 'queratometria', 'eje_k1', 'od', '180');
+    INSERT INTO consulta_refracciones (organizacion_id, consulta_id, tipo, esfera_od, cilindro_od, eje_od, esfera_oi, cilindro_oi, eje_oi) VALUES
+      (org, c1, 'autorrefractometria', -1.50, -0.50, 175, -1.25, -0.25, 10);
+    INSERT INTO consulta_refracciones (organizacion_id, consulta_id, tipo, esfera_od, cilindro_od, eje_od, esfera_oi, cilindro_oi, eje_oi, dip_od, dip_oi, dip_total, add_od, add_oi) VALUES
+      (org, c1, 'final', -1.25, -0.50, 180, -1.00, -0.25, 5, 31.0, 31.5, 62.5, NULL, NULL);
+    UPDATE consultas SET estado = 'cerrada', cerrada_en = '2026-11-20 10:40-04', cerrada_por = 'a0000000-0000-4000-8000-0000000000a5' WHERE id = c1;
+    INSERT INTO medidas (organizacion_id, paciente_id, origen, consulta_id, fecha, esfera_od, cilindro_od, eje_od, esfera_oi, cilindro_oi, eje_oi, dip_od, dip_oi, dip_total, creado_por)
+    VALUES (org, 'a0000000-0000-4000-8000-0000000000d1', 'consulta', c1, '2026-11-20 10:40-04', -1.25, -0.50, 180, -1.00, -0.25, 5, 31.0, 31.5, 62.5,
+            'a0000000-0000-4000-8000-0000000000a5');
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM consultas WHERE id = c2) THEN
+    -- Borrador de Luis Ejemplo (lo abrió el clínico: solo él o la administradora general lo editan).
+    INSERT INTO consultas (id, organizacion_id, paciente_id, sucursal_id, profesional_id, fecha_hora, motivo)
+    VALUES (c2, org, 'a0000000-0000-4000-8000-0000000000d2', 'a0000000-0000-4000-8000-0000000000b1', 'a0000000-0000-4000-8000-0000000000a5',
+            '2026-12-05 16:00-04', 'Dolor de cabeza al leer (dato ficticio)');
+    INSERT INTO consulta_antecedentes (organizacion_id, consulta_id) VALUES (org, c2);
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM consultas WHERE id = 'b0000000-0000-4000-8000-0000000000e1') THEN
+    -- Sur: una consulta cerrada, para las pruebas de aislamiento.
+    INSERT INTO consultas (id, organizacion_id, paciente_id, sucursal_id, profesional_id, fecha_hora, motivo)
+    VALUES ('b0000000-0000-4000-8000-0000000000e1', 'b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-0000000000d1',
+            'b0000000-0000-4000-8000-0000000000b1', 'b0000000-0000-4000-8000-0000000000a1', '2026-11-25 09:00-04', 'Consulta de Sur (dato ficticio)');
+    INSERT INTO consulta_refracciones (organizacion_id, consulta_id, tipo, esfera_od, esfera_oi)
+    VALUES ('b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-0000000000e1', 'final', 0.50, 0.75);
+    UPDATE consultas SET estado = 'cerrada', cerrada_en = '2026-11-25 09:30-04', cerrada_por = 'b0000000-0000-4000-8000-0000000000a1'
+     WHERE id = 'b0000000-0000-4000-8000-0000000000e1';
+    INSERT INTO medidas (organizacion_id, paciente_id, origen, consulta_id, fecha, esfera_od, esfera_oi, creado_por)
+    VALUES ('b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-0000000000d1', 'consulta', 'b0000000-0000-4000-8000-0000000000e1',
+            '2026-11-25 09:30-04', 0.50, 0.75, 'b0000000-0000-4000-8000-0000000000a1');
+  END IF;
+END
+$$;

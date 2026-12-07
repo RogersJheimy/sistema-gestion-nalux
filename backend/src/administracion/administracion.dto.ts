@@ -218,6 +218,11 @@ export class ContactoDto {
   sitioWeb?: string | null;
 }
 
+export class ConfiguracionClinicaDto {
+  @IsBoolean({ message: 'Indica si se registra la presión intraocular (verdadero o falso)' })
+  presionIntraocular: boolean;
+}
+
 export class OrganizacionDto {
   @MaxLength(150, { message: 'El nombre no puede pasar de 150 caracteres' })
   @IsNotEmpty({ message: 'El nombre de la óptica es obligatorio' })
@@ -243,6 +248,12 @@ export class OrganizacionDto {
   @Type(() => ContactoDto)
   @IsNotEmpty({ message: 'Los datos de contacto son obligatorios (pueden ir vacíos)' })
   contacto: ContactoDto;
+
+  /** Configuración clínica (H6). Si no se envía, no cambia. */
+  @ValidateNested()
+  @Type(() => ConfiguracionClinicaDto)
+  @IsOptional()
+  clinica?: ConfiguracionClinicaDto;
 }
 
 // ---------------------------------------------------------------------------
