@@ -1,7 +1,7 @@
 /**
  * H2 · Estructura del sistema: permisos por endpoint, sucursal activa, preferencias
  * del usuario y listado paginado de pacientes (con aislamiento entre ópticas).
- * Requiere: pnpm db:migrar && pnpm db:semilla
+ * Corre en la base de pruebas (nalux_test): pnpm --filter backend test:e2e la rehace antes.
  */
 import { Controller, Get, Req } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';

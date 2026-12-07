@@ -6,11 +6,17 @@
 //   pnpm db:estado    muestra qué migraciones están aplicadas
 //   pnpm db:semilla   carga los datos de prueba ficticios (semillas/demo.sql)
 //
+// Base de las pruebas automáticas (nalux_test, ver sql/01_crear_base_pruebas.sql):
+//   node scripts/db.mjs <comando> --pruebas   usa database/.env, pero con la base
+//                                             DB_NAME_PRUEBAS (por defecto nalux_test)
+//   pnpm --filter database reiniciar:pruebas  revierte TODAS las migraciones, las aplica
+//                                             y carga la semilla (solo con --pruebas)
+//
 // Cada script se ejecuta dentro de una transacción: si algo falla, no queda nada a medias.
 // Lo aplicado se registra en la tabla migraciones_aplicadas.
 // Se conecta con el usuario dueño de las tablas (database/.env).
 // =====================================================================
-import 'dotenv/config';
+import dotenv from 'dotenv';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +26,19 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CARPETA_MIGRACIONES = path.join(RAIZ, 'migraciones');
 const ARCHIVO_SEMILLA = path.join(RAIZ, 'semillas', 'demo.sql');
 const PATRON = /^V(\d{3})__([a-z0-9_]+)\.sql$/;
+
+dotenv.config({ path: path.join(RAIZ, '.env') });
+
+const argumentos = process.argv.slice(2);
+const PRUEBAS = argumentos.includes('--pruebas');
+if (PRUEBAS) {
+  // La base de pruebas tiene los mismos usuarios que la de desarrollo; solo cambia el nombre.
+  process.env.DB_NAME = process.env.DB_NAME_PRUEBAS?.trim() || 'nalux_test';
+  if (!process.env.DB_NAME.endsWith('_test')) {
+    console.error(`Con --pruebas la base debe terminar en "_test" (es "${process.env.DB_NAME}"): no se toca otra base.`);
+    process.exit(1);
+  }
+}
 
 function variable(nombre) {
   const valor = process.env[nombre];
@@ -126,13 +145,34 @@ async function semilla(cliente) {
   console.log('Datos de prueba cargados (semillas/demo.sql).');
 }
 
-const comandos = { migrar, revertir, estado, semilla };
-const comando = process.argv[2];
+/**
+ * Deja la base de PRUEBAS como recién creada: revierte todas las migraciones aplicadas
+ * (de la última a la primera), las aplica todas y carga la semilla.
+ * Solo con --pruebas: nunca se ejecuta sobre la base de desarrollo.
+ */
+async function reiniciar(cliente) {
+  if (!PRUEBAS) throw new Error('"reiniciar" borra todos los datos: solo se permite con --pruebas (base nalux_test).');
+  for (;;) {
+    const { rows } = await cliente.query('SELECT count(*)::int AS n FROM migraciones_aplicadas');
+    if (rows[0].n === 0) break;
+    await revertir(cliente);
+  }
+  await migrar(cliente);
+  await semilla(cliente);
+}
+
+const comandos = { migrar, revertir, estado, semilla, reiniciar };
+const comando = argumentos.find((a) => !a.startsWith('--'));
 
 if (!comandos[comando]) {
-  console.error(`Uso: node scripts/db.mjs <${Object.keys(comandos).join('|')}>`);
+  console.error(`Uso: node scripts/db.mjs <${Object.keys(comandos).join('|')}> [--pruebas]`);
   process.exit(1);
 }
+if (comando === 'reiniciar' && !PRUEBAS) {
+  console.error('"reiniciar" borra todos los datos: solo se permite con --pruebas (base nalux_test).');
+  process.exit(1);
+}
+if (PRUEBAS) console.log(`Base de pruebas: ${process.env.DB_NAME}`);
 
 let cliente;
 try {

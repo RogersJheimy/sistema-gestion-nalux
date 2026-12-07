@@ -284,6 +284,15 @@ erDiagram
   USUARIOS ||--o{ SESIONES : abre
 ```
 
+### 3.13 Cambios de V005 (H4, administración)
+- `roles_plantilla.activo boolean NOT NULL DEFAULT true`: una plantilla se desactiva, no se borra; los usuarios que la tenían conservan sus casillas.
+- `organizaciones`: `logo bytea`, `logo_tipo` (`image/png`, `image/jpeg`, `image/webp`) y `logo_actualizado_en`; CHECK de tamaño (≤ 512 KB) y de que logo y tipo vayan juntos. La configuración (`configuracion` jsonb) guarda `sufijo_usuarios` y `contacto`.
+- **RLS en `organizaciones`** (solo SELECT): `id = app_organizacion_actual()`. Sin contexto, la API no ve ninguna óptica.
+- `nalux_app` sigue sin UPDATE sobre `organizaciones`. Solo cambia **su propia fila** con dos funciones SECURITY DEFINER limitadas a `app_organizacion_actual()`: `actualizar_organizacion_actual(nombre, configuracion)` (mezcla el jsonb) y `guardar_logo_organizacion_actual(logo, tipo)`.
+- Permiso nuevo `auditoria.ver` (módulo Administración), sin plantilla que lo premarque.
+- Índice `ix_auditoria_usuario (organizacion_id, usuario_id, creado_en)` para el visor.
+- Acciones de auditoría nuevas: `crear`, `editar` (con `cambios`, `permisos {agregados, quitados}` y `sucursales {agregadas, quitadas}`), `desactivar` (con `sesiones_cerradas`), `reactivar` y `restablecer_contrasena` sobre `usuario`, `rol_plantilla`, `sucursal` y `organizacion` (esta última también `cambiar_logo` y `quitar_logo`).
+
 ---
 
 ## 5. Catálogo inicial de permisos (borrador para validar)
@@ -298,7 +307,7 @@ erDiagram
 | Caja | `caja.ver_propia`, `caja.ver_sucursal`, `caja.registrar_egreso` |
 | Reportes | `reportes.ver` |
 | Web y catálogo | `web.administrar` |
-| Administración | `usuarios.administrar`, `sucursales.administrar`, `configuracion.administrar` |
+| Administración | `usuarios.administrar`, `sucursales.administrar`, `configuracion.administrar`, `auditoria.ver` (V005) |
 
 Plantillas sugeridas, a partir de lo hablado en la reunión (a confirmar):
 

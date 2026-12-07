@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { variableRequerida } from './config/entorno';
+import { AdministracionModule } from './administracion/administracion.module';
 import { AuthModule } from './auth/auth.module';
 import { ContextoModule } from './contexto/contexto.module';
 import { PacientesModule } from './pacientes/pacientes.module';
@@ -37,6 +38,7 @@ import { SaludModule } from './salud/salud.module';
     AuthModule,
     SaludModule,
     PacientesModule,
+    AdministracionModule,
   ],
 })
 export class AppModule {}

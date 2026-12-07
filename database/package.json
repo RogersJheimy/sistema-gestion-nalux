@@ -8,7 +8,9 @@
     "migrar": "node scripts/db.mjs migrar",
     "revertir": "node scripts/db.mjs revertir",
     "estado": "node scripts/db.mjs estado",
-    "semilla": "node scripts/db.mjs semilla"
+    "semilla": "node scripts/db.mjs semilla",
+    "reiniciar:pruebas": "node scripts/db.mjs reiniciar --pruebas",
+    "estado:pruebas": "node scripts/db.mjs estado --pruebas"
   },
   "dependencies": {
     "dotenv": "^16.4.0",

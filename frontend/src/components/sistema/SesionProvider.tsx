@@ -28,6 +28,8 @@ type ContextoSesion = {
   menuReducido: boolean;
   alternarMenu: () => void;
   cerrarSesion: () => Promise<void>;
+  /** Vuelve a pedir GET /api/sesion (p. ej. tras cambiar las propias sucursales o el nombre de la óptica). */
+  recargarSesion: () => void;
 };
 
 const Contexto = createContext<ContextoSesion | null>(null);
@@ -145,6 +147,8 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     router.refresh();
   }, [router]);
 
+  const recargarSesion = useCallback(() => setIntento((n) => n + 1), []);
+
   const valor = useMemo<ContextoSesion | null>(
     () =>
       sesion && {
@@ -157,8 +161,9 @@ export function SesionProvider({ children }: { children: ReactNode }) {
         menuReducido,
         alternarMenu,
         cerrarSesion,
+        recargarSesion,
       },
-    [sesion, puede, sucursalId, cambiarSucursal, tema, cambiarTema, menuReducido, alternarMenu, cerrarSesion],
+    [sesion, puede, sucursalId, cambiarSucursal, tema, cambiarTema, menuReducido, alternarMenu, cerrarSesion, recargarSesion],
   );
 
   if (fallo)

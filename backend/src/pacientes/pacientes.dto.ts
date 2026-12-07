@@ -2,6 +2,7 @@ import { Transform } from 'class-transformer';
 import { IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, MaxLength } from 'class-validator';
 import { ConsultaPaginadaDto } from '../comun/paginacion';
 import { FORMATOS_EXPORTACION, FormatoExportacion } from '../comun/exportacion';
+import { limpiar, limpiarOpcional } from '../comun/limpieza';
 
 /*
  * DTO del módulo Pacientes. Los decoradores se evalúan de abajo hacia arriba (CLAUDE.md):
@@ -13,13 +14,6 @@ export type TipoPaciente = (typeof TIPOS_PACIENTE)[number];
 export const ESTADOS_FILTRO = ['activos', 'inactivos', 'todos'] as const;
 export type EstadoFiltro = (typeof ESTADOS_FILTRO)[number];
 
-/** Recorta y une espacios repetidos. */
-const limpiar = (v: unknown) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : v);
-/** Igual que limpiar, pero el texto vacío pasa a null (campo opcional sin dato). */
-const limpiarOpcional = (v: unknown) => {
-  const t = limpiar(v);
-  return t === '' ? null : t;
-};
 /** C.I.: sin espacios a los lados ni repetidos, en mayúsculas ("123456 lp" → "123456 LP"). */
 const limpiarCi = (v: unknown) => {
   const t = limpiarOpcional(v);

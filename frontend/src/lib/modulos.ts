@@ -86,10 +86,10 @@ export const MODULOS: Modulo[] = [
   {
     slug: "administracion",
     nombre: "Administración",
-    descripcion: "Usuarios, permisos, sucursales y configuración de la óptica.",
+    descripcion: "Usuarios, permisos, sucursales y campañas, configuración de la óptica y auditoría.",
     icono: "administracion",
-    permisos: ["usuarios.administrar", "sucursales.administrar", "configuracion.administrar"],
-    disponible: false,
+    permisos: ["usuarios.administrar", "sucursales.administrar", "configuracion.administrar", "auditoria.ver"],
+    disponible: true,
   },
 ];
 

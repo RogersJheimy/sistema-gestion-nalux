@@ -1,7 +1,7 @@
 /**
  * Login, sesión, bloqueo por intentos fallidos y aislamiento entre las dos ópticas de demostración.
  * Corre contra la base local con el rol nalux_app (el mismo que usa la API).
- * Requiere: pnpm db:migrar && pnpm db:semilla
+ * Corre en la base de pruebas (nalux_test): pnpm --filter backend test:e2e la rehace antes.
  *
  * Todas las peticiones llevan X-Forwarded-For con IPs de documentación (203.0.113.0/24),
  * así las pruebas no bloquean la IP local. Al empezar, se borran los intentos de esas IPs
@@ -11,13 +11,10 @@ import { Controller, Get, Req } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
-import { parse } from 'dotenv';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { Client } from 'pg';
 import request = require('supertest');
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
+import { conexionDueno } from './utilidades';
 import { RequierePermiso } from '../src/auth/decoradores';
 import { COOKIE_SESION, PeticionConSesion, TokenSesion } from '../src/auth/sesion';
 import { configurarApp } from '../src/configurar-app';
@@ -91,15 +88,7 @@ describe('Login y aislamiento entre ópticas', () => {
   }
 
   beforeAll(async () => {
-    const entorno = parse(readFileSync(join(__dirname, '..', '..', 'database', '.env')));
-    const dueno = new Client({
-      host: entorno.DB_HOST,
-      port: Number(entorno.DB_PORT),
-      database: entorno.DB_NAME,
-      user: entorno.DB_OWNER_USER,
-      password: entorno.DB_OWNER_PASSWORD,
-    });
-    await dueno.connect();
+    const dueno = await conexionDueno();
     await dueno.query(`DELETE FROM intentos_ingreso WHERE ip <<= '203.0.113.0/24'::inet OR clave = $1`, [`u:${USUARIO_BLOQUEO}`]);
     await dueno.end();
 
@@ -428,9 +417,10 @@ describe('Login y aislamiento entre ópticas', () => {
 
   it('sin contexto de organización la base no devuelve filas protegidas', async () => {
     const [r] = await dataSource.query(
-      'SELECT (SELECT count(*) FROM pacientes)::int AS pacientes, (SELECT count(*) FROM usuarios)::int AS usuarios, (SELECT count(*) FROM sesiones)::int AS sesiones',
+      'SELECT (SELECT count(*) FROM pacientes)::int AS pacientes, (SELECT count(*) FROM usuarios)::int AS usuarios, (SELECT count(*) FROM sesiones)::int AS sesiones, (SELECT count(*) FROM organizaciones)::int AS organizaciones',
     );
-    expect(r).toEqual({ pacientes: 0, usuarios: 0, sesiones: 0 });
+    // organizaciones también tiene RLS desde V005 (H4): sin contexto, nalux_app no ve ninguna óptica.
+    expect(r).toEqual({ pacientes: 0, usuarios: 0, sesiones: 0, organizaciones: 0 });
   });
 
   it('el rol de la API no puede leer, escribir ni borrar intentos_ingreso ni sesiones directamente fuera de lo permitido', async () => {

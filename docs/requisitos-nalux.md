@@ -236,6 +236,11 @@ Decisiones tomadas para H2 (pendientes de validar):
 | U4 | **Vendedor:** pacientes (afiliación), ventas y órdenes, su propia caja, cotizador; inventario sin costos | [C/?] (20:00, 21:39) |
 | U5 | **Personal clínico:** solo historias clínicas | [C/?] (20:00) |
 | U6 | Las colaboradoras llenan la afiliación de los pacientes para ahorrar tiempo | [C] (21:39) |
+| U7 | **Sin escalada de privilegios:** quien no es administrador general no puede otorgar permisos que él no tiene, ni crear, nombrar o modificar administradores generales, ni restablecer la contraseña de alguien que tenga permisos que él no tiene. Debe quedar al menos un administrador general activo, y nadie se desactiva ni se quita el administrador general a sí mismo | [R] (Roger, 06/12/2026) |
+| U8 | **Visor de auditoría** con permiso propio `auditoria.ver` (ninguna plantilla lo premarca) | [R] (Roger, 06/12/2026) |
+| U9 | **Logo de la óptica** guardado en la base: PNG, JPG o WebP de hasta 512 KB (SVG no, por seguridad) | [R] (Roger, 06/12/2026) |
+| U10 | **Sufijo de usuarios** en la configuración de la óptica (`norte` → `maria.norte`): si está definido, el sistema exige esa forma en los nombres de usuario nuevos o cambiados | [R] (Roger, 06/12/2026) |
+| U11 | **Contraseñas** de 8 a 128 caracteres; la administradora fija la inicial y puede restablecerla (cierra las sesiones abiertas de esa persona). No se obliga a cambiarla en el primer ingreso | [R] (Roger, 06/12/2026) |
 
 Propuesta de diseño: los roles son **plantillas** de permisos y, al crear el usuario, la administradora puede marcar o desmarcar módulos. Un permiso aparte, "ver costos", controla el precio de compra.
 
@@ -245,6 +250,11 @@ Preguntas:
 - [?] ¿Un usuario puede trabajar en varias sucursales?
 - [?] Una campaña que todavía no empezó (fecha de inicio futura): ¿se puede elegir ya como sucursal activa para preparar cosas? Hoy sí (solo se excluyen las terminadas, R7).
 - [?] Cuando un usuario trabaja en varias sucursales, ¿el sistema debe recordar la última sucursal elegida en cualquier equipo, o basta con que la recuerde cada equipo? Hoy la recuerda cada navegador.
+- [?] Datos de contacto de la óptica: hoy teléfono, WhatsApp, correo, dirección y sitio web. ¿Hace falta NIT, razón social u otros datos para las impresiones?
+- [?] ¿Todo usuario necesita correo? Hoy es obligatorio (el nombre de usuario es opcional).
+- [?] Fechas de las campañas: hoy son opcionales. ¿Se exige fecha de fin?
+- [?] ¿Quién debe ver la auditoría además de la dueña? Hoy, solo quien tenga `auditoria.ver` marcado (o el administrador general).
+- [?] Las tres plantillas (Administrador de sucursal, Vendedor, Clínico) siguen siendo propuesta: confirmar los roles reales y qué marca cada uno.
 
 ---
 

@@ -38,12 +38,15 @@ pnpm dev:backend             # http://localhost:4000/api/salud → "baseDatos": 
 pnpm db:migrar | db:estado | db:revertir | db:semilla
 pnpm typecheck
 pnpm build
-pnpm --filter backend test:e2e   # requiere db:migrar y db:semilla
+pnpm test:e2e                    # reinicia nalux_test (revierte, migra, siembra) y corre las pruebas e2e
+pnpm --filter backend test:e2e:solo   # solo las pruebas, sin reiniciar nalux_test
 ```
 
 **Regla para compilar (Roger, 06/12/2026):** antes de `pnpm build`, **detén los servidores de frontend y backend** (los del panel de vista previa: `preview_stop`, o los que estén en una terminal) y **vuelve a levantarlos al terminar** (`.claude/launch.json`: `backend` y `frontend`). Motivo: `pnpm build` sobrescribe `frontend/.next` y `backend/dist`; con `next dev` corriendo, después responde 500 "Cannot find module". Si los servidores los levantó otra sesión y no puedes detenerlos, avisa a Roger antes de compilar.
 
 Configuración: `database/.env` (usuario dueño `nalux`) y `backend/.env` (usuario `nalux_app`), copiados desde sus `.env.example`. PostgreSQL local instalado en Windows (sin Docker).
+
+**Base de pruebas `nalux_test` (H4):** las pruebas e2e nunca tocan `nalux_dev`. Se crea una vez como postgres: `psql -U postgres -f database/sql/01_crear_base_pruebas.sql`. Jest fija `DB_NAME=nalux_test` (`backend/test/entorno-pruebas.ts`); `db.mjs --pruebas` solo acepta bases que terminan en `_test` y es el único modo que permite `reiniciar`. Otro nombre: `DB_NAME_PRUEBAS` en el entorno.
 
 ## Verificar antes de cerrar una tarea
 
@@ -98,7 +101,13 @@ Hecho (06/12/2026): **H3, pacientes completo**. Decisiones de Roger (06/12/2026)
 - Frontend: `/sistema/pacientes` (filtros, enlace a la ficha, Nuevo y Exportar), `/nuevo`, `/[id]` (ficha con pestañas Datos, Historia clínica —solo con `clinica.ver`— y Órdenes y pagos —solo con `ventas.ver`—, ambas "Disponible cuando se active el módulo") y `/[id]/editar`. `components/pacientes/FormularioPaciente.tsx` (aviso de duplicados mientras se escribe y modal "Registrar de todos modos"). `lib/api.ts`: `ErrorApi.datos` (cuerpo del error) y `api.descargar()` para archivos. `TablaDatos` acepta `alBuscar`.
 - Pruebas: `backend/test/pacientes.e2e-spec.ts`; borra al final, con el usuario dueño, los pacientes que crea (las otras pruebas cuentan los de la semilla). Total e2e: 88.
 
-**Siguiente:** H4, administración.
+Hecho (06/12/2026): **H4, administración**. Decisiones de Roger (06/12/2026): U7–U11 en `docs/requisitos-nalux.md`.
+- V005: `roles_plantilla.activo`; logo en `organizaciones` (bytea ≤ 512 KB, PNG/JPEG/WebP); RLS de solo lectura en `organizaciones` y funciones SECURITY DEFINER `actualizar_organizacion_actual` y `guardar_logo_organizacion_actual` (solo la propia fila); permiso `auditoria.ver`; índice de auditoría por usuario.
+- Backend `src/administracion`: `/api/permisos`, `/api/usuarios` (CRUD, `/estado`, `/contrasena`), `/api/plantillas`, `/api/sucursales`, `/api/organizacion` (+ `/logo`), `/api/auditoria` (+ `/filtros`). Sin escalada (U7): quien no es administrador general solo otorga permisos que tiene y solo restablece la contraseña de usuarios cuyos permisos tiene él también. Desactivar o restablecer la contraseña cierra las sesiones de esa persona. Comunes nuevos: `comun/errores.ts` (`conUnicidad` → 409), `comun/limpieza.ts`, `comun/estado.dto.ts`.
+- Frontend `/sistema/administracion/*`: usuarios (plantilla que premarca casillas, casillas en gris que no se pueden otorgar), plantillas, sucursales y campañas, configuración con logo, auditoría con filtros. `api.subir()` para archivos; `recargarSesion()` en `useSesion()`.
+- Pruebas: `backend/test/administracion.e2e-spec.ts`; todas las e2e corren en `nalux_test`.
+
+**Siguiente:** H5, inventario con carga masiva y exportación (`docs/prompts-desarrollo.md`).
 
 ## Prioridades del negocio (reunión del 01/12/2026)
 

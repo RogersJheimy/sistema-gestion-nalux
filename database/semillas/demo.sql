@@ -5,7 +5,7 @@
 -- Se ejecuta con el usuario dueño (nalux): pnpm db:semilla
 -- Se puede ejecutar varias veces: no duplica filas (ON CONFLICT DO NOTHING).
 --
--- Requiere las migraciones V002 (columna nombre_usuario), V003 y V004.
+-- Requiere las migraciones V002 (columna nombre_usuario), V003, V004 y V005 (configuración y plantillas activas).
 -- Contraseña de desarrollo de TODOS los usuarios demo: Demo-2026!
 -- (guardada como hash argon2id; solo para desarrollo local).
 -- Ingreso por correo o por nombre de usuario, p. ej. admin@demo-norte.test o admin.norte.
@@ -13,10 +13,15 @@
 -- =====================================================================
 
 -- Ópticas -------------------------------------------------------------
-INSERT INTO organizaciones (id, nombre, slug) VALUES
-  ('a0000000-0000-4000-8000-000000000001', 'Óptica Demo Norte', 'demo-norte'),
-  ('b0000000-0000-4000-8000-000000000001', 'Óptica Demo Sur',   'demo-sur')
-ON CONFLICT (id) DO NOTHING;
+-- configuracion (H4): datos de contacto ficticios y el sufijo de los nombres de usuario
+-- (convención nombre.optica). Si la óptica ya existe, solo se agregan las claves que falten:
+-- lo que se cambió a mano en Configuración se conserva.
+INSERT INTO organizaciones (id, nombre, slug, configuracion) VALUES
+  ('a0000000-0000-4000-8000-000000000001', 'Óptica Demo Norte', 'demo-norte',
+   '{"sufijo_usuarios": "norte", "contacto": {"telefono": "2-2000001", "whatsapp": "+591 70000100", "correo": "contacto@demo-norte.test", "direccion": "Av. Ficticia 100, La Paz", "sitio_web": "https://demo-norte.test"}}'),
+  ('b0000000-0000-4000-8000-000000000001', 'Óptica Demo Sur',   'demo-sur',
+   '{"sufijo_usuarios": "sur", "contacto": {"telefono": "2-2000002", "whatsapp": null, "correo": "contacto@demo-sur.test", "direccion": "Calle Inventada 200, La Paz", "sitio_web": null}}')
+ON CONFLICT (id) DO UPDATE SET configuracion = EXCLUDED.configuracion || organizaciones.configuracion;
 
 -- Administradores generales (sin creado_por: son los primeros usuarios)
 -- Si ya existen (semilla anterior), se actualizan su contraseña y su nombre de usuario.
@@ -47,8 +52,16 @@ INSERT INTO roles_plantilla (id, organizacion_id, nombre, descripcion, creado_po
   ('a0000000-0000-4000-8000-0000000000c2', 'a0000000-0000-4000-8000-000000000001',
    'Vendedor', 'Pacientes, cotizador, ventas y su propia caja', 'a0000000-0000-4000-8000-0000000000a1'),
   ('a0000000-0000-4000-8000-0000000000c3', 'a0000000-0000-4000-8000-000000000001',
-   'Clínico', 'Pacientes e historias clínicas', 'a0000000-0000-4000-8000-0000000000a1')
+   'Clínico', 'Pacientes e historias clínicas', 'a0000000-0000-4000-8000-0000000000a1'),
+  -- Sur tiene su propia plantilla: sirve para probar que las plantillas no se cruzan entre ópticas (H4).
+  ('b0000000-0000-4000-8000-0000000000c1', 'b0000000-0000-4000-8000-000000000001',
+   'Vendedor', 'Pacientes y ventas', 'b0000000-0000-4000-8000-0000000000a1')
 ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO rol_plantilla_permisos (organizacion_id, rol_plantilla_id, permiso_codigo) VALUES
+  ('b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-0000000000c1', 'pacientes.ver'),
+  ('b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-0000000000c1', 'pacientes.crear')
+ON CONFLICT DO NOTHING;
 
 INSERT INTO rol_plantilla_permisos (organizacion_id, rol_plantilla_id, permiso_codigo)
 SELECT 'a0000000-0000-4000-8000-000000000001'::uuid, r.rol::uuid, p.codigo

@@ -11,7 +11,8 @@
     "db:migrar": "pnpm --filter database migrar",
     "db:revertir": "pnpm --filter database revertir",
     "db:estado": "pnpm --filter database estado",
-    "db:semilla": "pnpm --filter database semilla"
+    "db:semilla": "pnpm --filter database semilla",
+    "test:e2e": "pnpm --filter backend test:e2e"
   },
   "pnpm": {
     "onlyBuiltDependencies": ["@nestjs/core", "sharp"]

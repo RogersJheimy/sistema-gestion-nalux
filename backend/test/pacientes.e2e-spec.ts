@@ -1,7 +1,7 @@
 /**
  * H3 · Pacientes completo: CRUD, validación, permisos, duplicados, búsqueda sin tildes,
  * filtros, exportación, auditoría, contadores y aislamiento Norte/Sur.
- * Requiere: pnpm db:migrar && pnpm db:semilla
+ * Corre en la base de pruebas (nalux_test): pnpm --filter backend test:e2e la rehace antes.
  *
  * Los pacientes que crean estas pruebas se borran al final con el usuario dueño (nalux),
  * para que las demás pruebas (que cuentan pacientes de la semilla) sigan valiendo.
@@ -9,12 +9,10 @@
  */
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
-import { parse } from 'dotenv';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { Client } from 'pg';
 import request = require('supertest');
 import { AppModule } from '../src/app.module';
+import { conexionDueno } from './utilidades';
 import { COOKIE_SESION } from '../src/auth/sesion';
 import { siguienteContador } from '../src/comun/contadores';
 import { configurarApp } from '../src/configurar-app';
@@ -89,15 +87,7 @@ describe('H3 · Pacientes', () => {
   }
 
   beforeAll(async () => {
-    const entorno = parse(readFileSync(join(__dirname, '..', '..', 'database', '.env')));
-    dueno = new Client({
-      host: entorno.DB_HOST,
-      port: Number(entorno.DB_PORT),
-      database: entorno.DB_NAME,
-      user: entorno.DB_OWNER_USER,
-      password: entorno.DB_OWNER_PASSWORD,
-    });
-    await dueno.connect();
+    dueno = await conexionDueno();
     // bloqueo.norte (sin permisos) puede quedar bloqueado por la prueba de aislamiento: se limpia antes de usarlo.
     await dueno.query(`DELETE FROM intentos_ingreso WHERE ip <<= '203.0.113.0/24'::inet OR clave = $1`, [`u:${USUARIO_BLOQUEO}`]);
     await dueno.query(`DELETE FROM contadores WHERE clave = $1`, [CLAVE_CONTADOR]);

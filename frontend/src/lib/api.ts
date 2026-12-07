@@ -6,7 +6,7 @@
  * - cualquier otro error llega como ErrorApi, con el mensaje en español del backend,
  *   los errores por campo de la validación ({ campo, mensajes }) y el cuerpo completo (`datos`),
  *   por ejemplo los posibles duplicados de un 409 al registrar un paciente;
- * - `api.descargar` baja archivos (exportaciones) con las mismas reglas.
+ * - `api.descargar` baja archivos (exportaciones) y `api.subir` sube uno (multipart), con las mismas reglas.
  */
 
 export type ErrorCampo = { campo: string; mensajes: string[] };
@@ -138,6 +138,25 @@ async function descargar(ruta: string, consulta?: Consulta): Promise<void> {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/**
+ * Sube un archivo (multipart/form-data) en el campo indicado, p. ej. el logo de la óptica.
+ * El navegador pone el Content-Type con su separador; errores como ErrorApi.
+ */
+async function subir<T>(metodo: "POST" | "PUT", ruta: string, campo: string, archivo: Blob, nombre?: string): Promise<T> {
+  const formulario = new FormData();
+  formulario.append(campo, archivo, nombre);
+  const encabezados: Record<string, string> = { Accept: "application/json" };
+  if (sucursalActiva) encabezados["X-Sucursal-Id"] = sucursalActiva;
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(construirUrl(ruta), { method: metodo, headers: encabezados, body: formulario, credentials: "same-origin", cache: "no-store" });
+  } catch {
+    throw new ErrorApi(0, "No hay conexión con el servidor. Revisa tu conexión e inténtalo de nuevo.");
+  }
+  if (!respuesta.ok) throw await errorDeRespuesta(respuesta, true);
+  return (await respuesta.json().catch(() => null)) as T;
+}
+
 export const api = {
   get: <T>(ruta: string, opciones?: Omit<Opciones, "cuerpo">) => solicitar<T>("GET", ruta, opciones),
   post: <T>(ruta: string, cuerpo?: unknown, opciones?: Opciones) => solicitar<T>("POST", ruta, { ...opciones, cuerpo }),
@@ -145,6 +164,7 @@ export const api = {
   put: <T>(ruta: string, cuerpo?: unknown, opciones?: Opciones) => solicitar<T>("PUT", ruta, { ...opciones, cuerpo }),
   delete: <T>(ruta: string, opciones?: Opciones) => solicitar<T>("DELETE", ruta, opciones),
   descargar,
+  subir,
 };
 
 /** Mensaje legible de cualquier error (ErrorApi u otro). */
