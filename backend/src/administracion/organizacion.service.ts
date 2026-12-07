@@ -24,6 +24,8 @@ export interface DatosOrganizacion {
   nombre: string;
   slug: string;
   sufijoUsuarios: string | null;
+  /** Prefijo de los códigos internos del inventario (H5). */
+  prefijoCodigos: string | null;
   contacto: Contacto;
   logo: { tipo: TipoLogo; actualizadoEn: string } | null;
 }
@@ -69,6 +71,7 @@ export class OrganizacionService {
       nombre: fila.nombre,
       slug: fila.slug,
       sufijoUsuarios: texto(fila.configuracion.sufijo_usuarios),
+      prefijoCodigos: texto(fila.configuracion.prefijo_codigos),
       contacto: {
         telefono: texto(contacto.telefono),
         whatsapp: texto(contacto.whatsapp),
@@ -89,13 +92,16 @@ export class OrganizacionService {
       direccion: datos.contacto.direccion ?? null,
       sitio_web: datos.contacto.sitioWeb ?? null,
     };
-    const configuracion = { sufijo_usuarios: datos.sufijoUsuarios ?? null, contacto };
+    const configuracion: Record<string, unknown> = { sufijo_usuarios: datos.sufijoUsuarios ?? null, contacto };
+    // El prefijo solo cambia si se envía (clientes anteriores a H5 no lo conocen).
+    if (datos.prefijoCodigos !== undefined) configuracion.prefijo_codigos = datos.prefijoCodigos;
     await this.m.query('SELECT actualizar_organizacion_actual($1, $2::jsonb)', [datos.nombre, JSON.stringify(configuracion)]);
 
     const despues = await this.datos();
     const cambios: Record<string, { antes: unknown; despues: unknown }> = {};
     if (antes.nombre !== despues.nombre) cambios.nombre = { antes: antes.nombre, despues: despues.nombre };
     if (antes.sufijoUsuarios !== despues.sufijoUsuarios) cambios.sufijo_usuarios = { antes: antes.sufijoUsuarios, despues: despues.sufijoUsuarios };
+    if (antes.prefijoCodigos !== despues.prefijoCodigos) cambios.prefijo_codigos = { antes: antes.prefijoCodigos, despues: despues.prefijoCodigos };
     for (const clave of Object.keys(antes.contacto) as (keyof Contacto)[]) {
       if (antes.contacto[clave] !== despues.contacto[clave]) cambios[`contacto.${clave}`] = { antes: antes.contacto[clave], despues: despues.contacto[clave] };
     }

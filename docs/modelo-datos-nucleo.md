@@ -336,6 +336,16 @@ Además del filtro por organización, la API filtra por **sucursal** según `usu
 8. **Sucursal activa (H2):** el encabezado `X-Sucursal-Id` se valida en cada petición (`SucursalGuard`): uuid válido (si no, 400), sucursal activa y vigente del usuario (si no, 403 "No tienes acceso a esa sucursal"). Por RLS, una sucursal de otra óptica tampoco existe para la consulta. Las rutas con `@RequiereSucursal()` exigen el encabezado; las demás lo validan solo si viene.
 9. **Listados (H2):** todos usan `ConsultaPaginadaDto` y `paginar()` (`backend/src/comun/paginacion.ts`): `?pagina&tamano(≤100)&busqueda&orden&direccion` → `{ datos, total, pagina, tamano, paginas }`. El orden solo acepta columnas de una lista blanca y la búsqueda escapa `%` y `_`.
 
+### 3.14 Inventario (V006, H5)
+- **Catálogos por óptica** (nada fijo en la migración; los valores de ejemplo están solo en la semilla): `categorias` (`nombre`, `controla_stock`: false = "por pedido"), `catalogo_valores` (`catalogo` enum `tipo_catalogo`: tipo_montura, material, color, talla, marca) y `proveedores`. Nombres únicos por óptica sin tildes ni mayúsculas (índices sobre `sin_tildes(nombre)`). Se desactivan, no se borran.
+- `productos` (modelo): `codigo_modelo` único por óptica, `descripcion`, `categoria_id` y opcionales tipo de montura, material, marca y proveedor (FK compuestas `(organizacion_id, id)`).
+- `variantes` (lo que se cuenta y se vende): color y talla (`UNIQUE NULLS NOT DISTINCT` por producto), `codigo_interno` único por óptica (correlativo `contadores.codigo_interno` + prefijo `configuracion.prefijo_codigos`, o a mano), `codigo_barras` opcional único, `precio_compra`, `precio_venta`, `stock_minimo`, `activo`.
+- `stock` (PK `organizacion_id, variante_id, sucursal_id`; CHECK `cantidad >= 0`). **`nalux_app` solo tiene SELECT**: el stock lo cambia únicamente el trigger.
+- `movimientos_stock` (entrada, salida, ajuste, traspaso_salida, traspaso_entrada; `cantidad` con signo, `stock_resultante`, `motivo`, `traspaso_id` que une las dos filas de un traspaso, `usuario_id`). `nalux_app`: SELECT e INSERT (no se editan ni se borran).
+- Trigger `aplicar_movimiento_stock()` (BEFORE INSERT, SECURITY DEFINER): exige que la fila sea de `app_organizacion_actual()`, rechaza categorías por pedido (SQLSTATE `NX001`), crea la fila de stock en 0 si falta, suma la cantidad y guarda `stock_resultante`. Si el resultado es negativo, el CHECK aborta toda la transacción.
+- `bloquear_stock(variante, sucursal)` (SECURITY DEFINER): bloquea la fila de stock (`FOR UPDATE`) antes de una salida, ajuste o traspaso, para que dos salidas simultáneas no dejen stock negativo.
+- Auditoría: `crear`, `editar` (el cambio de precio de compra se marca sin montos), `desactivar`, `reactivar`, `exportar` sobre `producto`, `categoria`, `catalogo_valor`, `proveedor`, y `carga_masiva` sobre `inventario`. Los movimientos ya son su propio registro.
+
 ---
 
 ## 7. Preguntas que todavía afectan al núcleo

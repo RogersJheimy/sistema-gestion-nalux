@@ -5,7 +5,7 @@
 -- Se ejecuta con el usuario dueño (nalux): pnpm db:semilla
 -- Se puede ejecutar varias veces: no duplica filas (ON CONFLICT DO NOTHING).
 --
--- Requiere las migraciones V002 (columna nombre_usuario), V003, V004 y V005 (configuración y plantillas activas).
+-- Requiere las migraciones V002 (columna nombre_usuario), V003, V004, V005 (configuración y plantillas activas) y V006 (inventario).
 -- Contraseña de desarrollo de TODOS los usuarios demo: Demo-2026!
 -- (guardada como hash argon2id; solo para desarrollo local).
 -- Ingreso por correo o por nombre de usuario, p. ej. admin@demo-norte.test o admin.norte.
@@ -18,9 +18,9 @@
 -- lo que se cambió a mano en Configuración se conserva.
 INSERT INTO organizaciones (id, nombre, slug, configuracion) VALUES
   ('a0000000-0000-4000-8000-000000000001', 'Óptica Demo Norte', 'demo-norte',
-   '{"sufijo_usuarios": "norte", "contacto": {"telefono": "2-2000001", "whatsapp": "+591 70000100", "correo": "contacto@demo-norte.test", "direccion": "Av. Ficticia 100, La Paz", "sitio_web": "https://demo-norte.test"}}'),
+   '{"sufijo_usuarios": "norte", "prefijo_codigos": "NT-", "contacto": {"telefono": "2-2000001", "whatsapp": "+591 70000100", "correo": "contacto@demo-norte.test", "direccion": "Av. Ficticia 100, La Paz", "sitio_web": "https://demo-norte.test"}}'),
   ('b0000000-0000-4000-8000-000000000001', 'Óptica Demo Sur',   'demo-sur',
-   '{"sufijo_usuarios": "sur", "contacto": {"telefono": "2-2000002", "whatsapp": null, "correo": "contacto@demo-sur.test", "direccion": "Calle Inventada 200, La Paz", "sitio_web": null}}')
+   '{"sufijo_usuarios": "sur", "prefijo_codigos": "SR-", "contacto": {"telefono": "2-2000002", "whatsapp": null, "correo": "contacto@demo-sur.test", "direccion": "Calle Inventada 200, La Paz", "sitio_web": null}}')
 ON CONFLICT (id) DO UPDATE SET configuracion = EXCLUDED.configuracion || organizaciones.configuracion;
 
 -- Administradores generales (sin creado_por: son los primeros usuarios)
@@ -148,3 +148,94 @@ INSERT INTO pacientes (id, organizacion_id, tipo, nombres, apellidos, ci, fecha_
    'Rosa', 'Inactiva', '9000006', '1999-12-31', '70000006', NULL, 'Diseñadora',
    'a0000000-0000-4000-8000-0000000000b1', false, 'a0000000-0000-4000-8000-0000000000a1')
 ON CONFLICT (id) DO NOTHING;
+
+-- =====================================================================
+-- Inventario (H5). Catálogos de EJEMPLO: la lista real de NALUX está pendiente
+-- (tipos de montura, si los cristales llevan stock, gafas de sol y líquidos…).
+-- =====================================================================
+INSERT INTO categorias (id, organizacion_id, nombre, controla_stock) VALUES
+  ('a0000000-0000-4000-8000-000000000c01', 'a0000000-0000-4000-8000-000000000001', 'Monturas', true),
+  ('a0000000-0000-4000-8000-000000000c02', 'a0000000-0000-4000-8000-000000000001', 'Cristales', true),
+  ('a0000000-0000-4000-8000-000000000c03', 'a0000000-0000-4000-8000-000000000001', 'Accesorios', true),
+  -- Por pedido (I2): sin stock.
+  ('a0000000-0000-4000-8000-000000000c04', 'a0000000-0000-4000-8000-000000000001', 'Lentes de contacto', false),
+  ('b0000000-0000-4000-8000-000000000c01', 'b0000000-0000-4000-8000-000000000001', 'Monturas', true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO catalogo_valores (id, organizacion_id, catalogo, nombre) VALUES
+  ('a0000000-0000-4000-8000-000000000d01', 'a0000000-0000-4000-8000-000000000001', 'tipo_montura', 'Completa'),
+  ('a0000000-0000-4000-8000-000000000d02', 'a0000000-0000-4000-8000-000000000001', 'tipo_montura', 'Media montura'),
+  ('a0000000-0000-4000-8000-000000000d03', 'a0000000-0000-4000-8000-000000000001', 'tipo_montura', 'Flotante'),
+  ('a0000000-0000-4000-8000-000000000d11', 'a0000000-0000-4000-8000-000000000001', 'material', 'Acetato'),
+  ('a0000000-0000-4000-8000-000000000d12', 'a0000000-0000-4000-8000-000000000001', 'material', 'TR90'),
+  ('a0000000-0000-4000-8000-000000000d13', 'a0000000-0000-4000-8000-000000000001', 'material', 'Metálico'),
+  ('a0000000-0000-4000-8000-000000000d21', 'a0000000-0000-4000-8000-000000000001', 'color', 'Negro'),
+  ('a0000000-0000-4000-8000-000000000d22', 'a0000000-0000-4000-8000-000000000001', 'color', 'Carey'),
+  ('a0000000-0000-4000-8000-000000000d23', 'a0000000-0000-4000-8000-000000000001', 'color', 'Dorado'),
+  ('a0000000-0000-4000-8000-000000000d31', 'a0000000-0000-4000-8000-000000000001', 'talla', '52'),
+  ('a0000000-0000-4000-8000-000000000d32', 'a0000000-0000-4000-8000-000000000001', 'talla', '54'),
+  ('a0000000-0000-4000-8000-000000000d41', 'a0000000-0000-4000-8000-000000000001', 'marca', 'Marca Demo'),
+  ('b0000000-0000-4000-8000-000000000d21', 'b0000000-0000-4000-8000-000000000001', 'color', 'Negro')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO proveedores (id, organizacion_id, nombre, contacto, telefono) VALUES
+  ('a0000000-0000-4000-8000-000000000e01', 'a0000000-0000-4000-8000-000000000001', 'Distribuidora Ficticia', 'Ventas', '2-2000099')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO productos (id, organizacion_id, codigo_modelo, descripcion, categoria_id, tipo_montura_id, material_id, marca_id, proveedor_id, creado_por) VALUES
+  ('a0000000-0000-4000-8000-000000000f01', 'a0000000-0000-4000-8000-000000000001', 'DEMO-100', 'Montura demo clásica',
+   'a0000000-0000-4000-8000-000000000c01', 'a0000000-0000-4000-8000-000000000d01', 'a0000000-0000-4000-8000-000000000d11',
+   'a0000000-0000-4000-8000-000000000d41', 'a0000000-0000-4000-8000-000000000e01', 'a0000000-0000-4000-8000-0000000000a1'),
+  ('a0000000-0000-4000-8000-000000000f02', 'a0000000-0000-4000-8000-000000000001', 'DEMO-200', 'Montura demo liviana',
+   'a0000000-0000-4000-8000-000000000c01', 'a0000000-0000-4000-8000-000000000d03', 'a0000000-0000-4000-8000-000000000d12',
+   NULL, NULL, 'a0000000-0000-4000-8000-0000000000a1'),
+  ('a0000000-0000-4000-8000-000000000f03', 'a0000000-0000-4000-8000-000000000001', 'EST-01', 'Estuche demo rígido',
+   'a0000000-0000-4000-8000-000000000c03', NULL, NULL, NULL, 'a0000000-0000-4000-8000-000000000e01', 'a0000000-0000-4000-8000-0000000000a1'),
+  ('a0000000-0000-4000-8000-000000000f04', 'a0000000-0000-4000-8000-000000000001', 'LC-MENSUAL', 'Lente de contacto demo mensual',
+   'a0000000-0000-4000-8000-000000000c04', NULL, NULL, NULL, NULL, 'a0000000-0000-4000-8000-0000000000a1'),
+  ('b0000000-0000-4000-8000-000000000f01', 'b0000000-0000-4000-8000-000000000001', 'SUR-1', 'Montura demo de Sur',
+   'b0000000-0000-4000-8000-000000000c01', NULL, NULL, NULL, NULL, 'b0000000-0000-4000-8000-0000000000a1')
+ON CONFLICT (id) DO NOTHING;
+
+-- Precios ficticios en bolivianos. Stock mínimo para probar el filtro "stock bajo".
+INSERT INTO variantes (id, organizacion_id, producto_id, color_id, talla_id, codigo_interno, codigo_barras, precio_compra, precio_venta, stock_minimo) VALUES
+  ('a0000000-0000-4000-8000-000000000101', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000f01',
+   'a0000000-0000-4000-8000-000000000d21', 'a0000000-0000-4000-8000-000000000d31', 'NT-000001', '7790000000017', 120.00, 350.00, 2),
+  ('a0000000-0000-4000-8000-000000000102', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000f01',
+   'a0000000-0000-4000-8000-000000000d22', 'a0000000-0000-4000-8000-000000000d31', 'NT-000002', NULL, 120.00, 350.00, 2),
+  ('a0000000-0000-4000-8000-000000000103', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000f02',
+   'a0000000-0000-4000-8000-000000000d23', 'a0000000-0000-4000-8000-000000000d32', 'NT-000003', NULL, 95.50, 290.00, NULL),
+  ('a0000000-0000-4000-8000-000000000104', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000f03',
+   NULL, NULL, 'NT-000004', NULL, 8.00, 25.00, 5),
+  ('a0000000-0000-4000-8000-000000000105', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000f04',
+   NULL, NULL, 'NT-000005', NULL, 60.00, 150.00, NULL),
+  ('b0000000-0000-4000-8000-000000000101', 'b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000f01',
+   'b0000000-0000-4000-8000-000000000d21', NULL, 'SR-000001', NULL, 100.00, 300.00, NULL)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO contadores (organizacion_id, clave, valor) VALUES
+  ('a0000000-0000-4000-8000-000000000001', 'codigo_interno', 5),
+  ('b0000000-0000-4000-8000-000000000001', 'codigo_interno', 1)
+ON CONFLICT (organizacion_id, clave) DO UPDATE SET valor = GREATEST(contadores.valor, EXCLUDED.valor);
+
+-- Stock inicial como movimientos de entrada (el stock solo cambia con movimientos).
+-- El trigger exige el contexto de la óptica; solo se insertan si todavía no existen.
+SELECT set_config('app.organizacion_actual', 'a0000000-0000-4000-8000-000000000001', true);
+INSERT INTO movimientos_stock (id, organizacion_id, variante_id, sucursal_id, tipo, cantidad, motivo, usuario_id)
+SELECT m.id::uuid, 'a0000000-0000-4000-8000-000000000001', m.variante::uuid, m.sucursal::uuid, 'entrada', m.cantidad, 'Stock inicial (semilla)',
+       'a0000000-0000-4000-8000-0000000000a1'
+  FROM (VALUES
+    ('a0000000-0000-4000-8000-000000000201', 'a0000000-0000-4000-8000-000000000101', 'a0000000-0000-4000-8000-0000000000b1', 5),
+    ('a0000000-0000-4000-8000-000000000202', 'a0000000-0000-4000-8000-000000000102', 'a0000000-0000-4000-8000-0000000000b1', 1),
+    ('a0000000-0000-4000-8000-000000000203', 'a0000000-0000-4000-8000-000000000103', 'a0000000-0000-4000-8000-0000000000b1', 3),
+    ('a0000000-0000-4000-8000-000000000204', 'a0000000-0000-4000-8000-000000000101', 'a0000000-0000-4000-8000-0000000000b2', 2),
+    ('a0000000-0000-4000-8000-000000000205', 'a0000000-0000-4000-8000-000000000104', 'a0000000-0000-4000-8000-0000000000b1', 10)
+  ) AS m(id, variante, sucursal, cantidad)
+ WHERE NOT EXISTS (SELECT 1 FROM movimientos_stock x WHERE x.id = m.id::uuid);
+
+SELECT set_config('app.organizacion_actual', 'b0000000-0000-4000-8000-000000000001', true);
+INSERT INTO movimientos_stock (id, organizacion_id, variante_id, sucursal_id, tipo, cantidad, motivo, usuario_id)
+SELECT 'b0000000-0000-4000-8000-000000000201', 'b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000101',
+       'b0000000-0000-4000-8000-0000000000b1', 'entrada', 4, 'Stock inicial (semilla)', 'b0000000-0000-4000-8000-0000000000a1'
+ WHERE NOT EXISTS (SELECT 1 FROM movimientos_stock x WHERE x.id = 'b0000000-0000-4000-8000-000000000201');
+SELECT set_config('app.organizacion_actual', '', true);

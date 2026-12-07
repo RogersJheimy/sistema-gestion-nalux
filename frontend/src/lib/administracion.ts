@@ -66,6 +66,8 @@ export type DatosOrganizacion = {
   nombre: string;
   slug: string;
   sufijoUsuarios: string | null;
+  /** Prefijo de los códigos internos de inventario (ej. "NT-"). */
+  prefijoCodigos: string | null;
   contacto: { telefono: string | null; whatsapp: string | null; correo: string | null; direccion: string | null; sitioWeb: string | null };
   logo: { tipo: string; actualizadoEn: string } | null;
 };

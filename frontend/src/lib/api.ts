@@ -142,8 +142,17 @@ async function descargar(ruta: string, consulta?: Consulta): Promise<void> {
  * Sube un archivo (multipart/form-data) en el campo indicado, p. ej. el logo de la óptica.
  * El navegador pone el Content-Type con su separador; errores como ErrorApi.
  */
-async function subir<T>(metodo: "POST" | "PUT", ruta: string, campo: string, archivo: Blob, nombre?: string): Promise<T> {
+async function subir<T>(
+  metodo: "POST" | "PUT",
+  ruta: string,
+  campo: string,
+  archivo: Blob,
+  nombre?: string,
+  /** Otros campos de texto del formulario (p. ej. crearCatalogos en la carga masiva). */
+  extras?: Record<string, string>,
+): Promise<T> {
   const formulario = new FormData();
+  for (const [clave, valor] of Object.entries(extras ?? {})) formulario.append(clave, valor);
   formulario.append(campo, archivo, nombre);
   const encabezados: Record<string, string> = { Accept: "application/json" };
   if (sucursalActiva) encabezados["X-Sucursal-Id"] = sucursalActiva;

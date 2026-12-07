@@ -163,6 +163,27 @@ Mejoras:
 - [M] La plantilla de carga debería ser un archivo de Excel o CSV. Es lo que la dueña ya sabe usar.
 - [M] Registrar cada entrada, salida y ajuste como movimiento, para saber quién cambió el stock y cuándo.
 
+Decisiones de H5 (Roger, 06/12/2026), pendientes de validar con la dueña:
+
+| # | Decisión | Estado |
+|---|---|---|
+| I9 | **Sin stock negativo**: una salida o un traspaso mayor que el stock de la sucursal se rechaza con el disponible | [R] (Roger, 06/12/2026) |
+| I10 | **Stock mínimo opcional** por variante; el listado filtra "stock bajo" (stock ≤ mínimo) | [R] (Roger, 06/12/2026) |
+| I11 | **Carga masiva solo crea productos nuevos**: un código de modelo que ya existe es un error. El stock inicial entra como *entrada* en la sucursal activa. Todo o nada | [R] (Roger, 06/12/2026) |
+| I12 | **Código interno**: correlativo por óptica con prefijo opcional en la configuración (`NT-` → `NT-000123`); se puede escribir a mano. El código de barras del fabricante es otro campo, opcional | [R] (Roger, 06/12/2026) |
+| I13 | **Etiquetas Code128** del código interno, generadas en el navegador: hoja A4 o una por etiqueta (50 × 25 mm provisional) | [R] (Roger, 06/12/2026) |
+| I14 | **Stock por sucursal** (las campañas también tienen stock). El stock solo cambia con movimientos: entrada, salida, ajuste (se escribe lo contado) y traspaso | [R] (Roger, 06/12/2026) |
+| I15 | Las categorías son editables pero **no se eliminan, se desactivan** (regla de no borrar). Una categoría marca si "lleva stock"; las "por pedido" (lentes de contacto) no aceptan movimientos | [R] (Roger, 06/12/2026) |
+| I16 | Salida y ajuste piden **motivo** obligatorio; entrada y traspaso, opcional | [R] (decisión técnica, 06/12/2026) |
+
+Preguntas abiertas después de H5:
+- [?] ¿Los cristales tienen stock propio? Hoy la categoría "Cristales" de la semilla lleva stock; si se piden al laboratorio, basta con marcarla "por pedido".
+- [?] Confirmar que el stock se lleva por sucursal (así se implementó).
+- [?] Lista real de tipos de montura, materiales, colores y marcas (los de la semilla son de ejemplo y se editan en Catálogos).
+- [?] ¿Gafas de sol y líquidos son categorías propias? (se crean desde Catálogos sin cambiar el sistema).
+- [?] Tamaño de la etiqueta y tipo de impresora (A4 común o impresora de etiquetas).
+- [?] ¿Qué pasa con el stock que queda en una campaña terminada? Hoy no se puede elegir como sucursal activa, así que ese stock no se puede traspasar de vuelta (habría que permitir traspasos desde campañas terminadas o cerrarlas con un traspaso).
+
 ---
 
 ## 5. Ventas y órdenes

@@ -232,6 +232,13 @@ export class OrganizacionDto {
   @IsOptional()
   sufijoUsuarios?: string | null;
 
+  /** Prefijo de los códigos internos del inventario (D4 de H5), ej. "NT-". Si no se envía, no cambia. */
+  @Matches(/^[A-Z0-9-]{1,10}$/, { message: 'El prefijo debe tener de 1 a 10 letras mayúsculas, números o guiones' })
+  @IsString({ message: 'El prefijo debe ser texto' })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() || null : value))
+  @IsOptional()
+  prefijoCodigos?: string | null;
+
   @ValidateNested()
   @Type(() => ContactoDto)
   @IsNotEmpty({ message: 'Los datos de contacto son obligatorios (pueden ir vacíos)' })

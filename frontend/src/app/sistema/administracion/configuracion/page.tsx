@@ -14,6 +14,7 @@ import { fechaHora, type DatosOrganizacion } from "@/lib/administracion";
 type Datos = {
   nombre: string;
   sufijoUsuarios: string;
+  prefijoCodigos: string;
   telefono: string;
   whatsapp: string;
   correo: string;
@@ -28,6 +29,7 @@ function desdeOrganizacion(o: DatosOrganizacion): Datos {
   return {
     nombre: o.nombre,
     sufijoUsuarios: o.sufijoUsuarios ?? "",
+    prefijoCodigos: o.prefijoCodigos ?? "",
     telefono: o.contacto.telefono ?? "",
     whatsapp: o.contacto.whatsapp ?? "",
     correo: o.contacto.correo ?? "",
@@ -101,6 +103,9 @@ function FormularioOrganizacion({ organizacion, alGuardar }: { organizacion: Dat
       if (v.sufijoUsuarios.trim() && !/^[a-z0-9-]{2,20}$/.test(v.sufijoUsuarios.trim().toLowerCase())) {
         e.sufijoUsuarios = "De 2 a 20 letras minúsculas, números o guiones (sin punto)";
       }
+      if (v.prefijoCodigos.trim() && !/^[A-Z0-9-]{1,10}$/.test(v.prefijoCodigos.trim().toUpperCase())) {
+        e.prefijoCodigos = "Hasta 10 letras, números o guiones";
+      }
       if (v.telefono.trim() && !TELEFONO.test(v.telefono.trim())) e.telefono = "Solo números, espacios, \"+\" y \"-\"";
       if (v.whatsapp.trim() && !TELEFONO.test(v.whatsapp.trim())) e.whatsapp = "Solo números, espacios, \"+\" y \"-\"";
       if (v.correo.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.correo.trim())) e.correo = "Escribe un correo válido";
@@ -112,6 +117,7 @@ function FormularioOrganizacion({ organizacion, alGuardar }: { organizacion: Dat
       const r = await api.patch<DatosOrganizacion>("/organizacion", {
         nombre: v.nombre,
         sufijoUsuarios: vacio(v.sufijoUsuarios),
+        prefijoCodigos: vacio(v.prefijoCodigos.toUpperCase()),
         contacto: { telefono: vacio(v.telefono), whatsapp: vacio(v.whatsapp), correo: vacio(v.correo), direccion: vacio(v.direccion), sitioWeb: vacio(v.sitioWeb) },
       });
       avisos.mostrar({ tipo: "exito", mensaje: "Configuración guardada." });
@@ -131,6 +137,13 @@ function FormularioOrganizacion({ organizacion, alGuardar }: { organizacion: Dat
         ayuda={v.sufijoUsuarios.trim() ? `Los usuarios nuevos se llamarán nombre.${v.sufijoUsuarios.trim().toLowerCase()}` : "Vacío: no se exige ninguna forma."}
       >
         <input value={v.sufijoUsuarios} onChange={(e) => f.cambiar("sufijoUsuarios", e.target.value)} maxLength={20} />
+      </Campo>
+      <Campo
+        etiqueta="Prefijo de los códigos de inventario"
+        error={f.errores.prefijoCodigos}
+        ayuda={`Los productos nuevos tendrán códigos como ${v.prefijoCodigos.trim().toUpperCase()}000123. Los ya creados no cambian.`}
+      >
+        <input value={v.prefijoCodigos} onChange={(e) => f.cambiar("prefijoCodigos", e.target.value.toUpperCase())} maxLength={10} />
       </Campo>
       <Campo etiqueta="Teléfono" error={f.errores.telefono}>
         <input type="tel" value={v.telefono} onChange={(e) => f.cambiar("telefono", e.target.value)} maxLength={30} />

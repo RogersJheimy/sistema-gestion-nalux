@@ -48,8 +48,8 @@ export const MODULOS: Modulo[] = [
     nombre: "Inventario",
     descripcion: "Monturas, cristales, accesorios y movimientos de existencias.",
     icono: "inventario",
-    permisos: ["inventario.ver"],
-    disponible: false,
+    permisos: ["inventario.ver", "inventario.carga_masiva"],
+    disponible: true,
   },
   {
     slug: "ventas-ordenes",

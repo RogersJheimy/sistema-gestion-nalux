@@ -20,12 +20,18 @@ function confianzaProxy(): boolean | number | string {
 
 /** Mensajes de validación en español: { message: 'texto', errores: [{ campo, mensajes }] }. */
 function errorDeValidacion(errores: ValidationError[]): BadRequestException {
-  const lista = errores.map((e) => ({
-    campo: e.property,
-    mensajes: Object.entries(e.constraints ?? {}).map(([regla, texto]) =>
-      regla === 'whitelistValidation' ? `El campo "${e.property}" no está permitido` : texto,
-    ),
-  }));
+  // Los objetos anidados (p. ej. las variantes de un producto) traen sus errores en `children`:
+  // se aplanan con la ruta completa ("variantes.0.precioVenta") para mostrarlos junto a su campo.
+  const aplanar = (lista: ValidationError[], prefijo = ''): { campo: string; mensajes: string[] }[] =>
+    lista.flatMap((e) => {
+      const campo = prefijo + e.property;
+      const propios = Object.entries(e.constraints ?? {}).map(([regla, texto]) =>
+        regla === 'whitelistValidation' ? `El campo "${e.property}" no está permitido` : texto,
+      );
+      const hijos = aplanar(e.children ?? [], `${campo}.`);
+      return propios.length > 0 || hijos.length === 0 ? [{ campo, mensajes: propios }, ...hijos] : hijos;
+    });
+  const lista = aplanar(errores);
   const mensaje = lista.flatMap((e) => e.mensajes).join('. ') || 'Datos no válidos';
   return new BadRequestException({ statusCode: 400, error: 'Datos no válidos', message: mensaje, errores: lista });
 }

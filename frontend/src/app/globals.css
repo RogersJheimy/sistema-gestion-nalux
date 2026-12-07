@@ -576,3 +576,77 @@ html[data-tema="oscuro"] .sistema .btn-peligro { color: #1a0a08; }
   .campo-doble { grid-column: 1 / -1; }
   .barra-filtros input[type="date"] { width: 100%; }
 }
+
+/* ------------------------------------------------------------------
+   Inventario (H5)
+   ------------------------------------------------------------------ */
+.pila { display: flex; flex-direction: column; gap: 14px; }
+.pestana-enlace { display: inline-flex; align-items: center; text-decoration: none; }
+.pestana-enlace[aria-current="page"] { color: var(--texto); border-bottom-color: var(--dorado); font-weight: 600; }
+.pestanas-secundarias { margin-bottom: 0; }
+
+.lector-codigo { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; }
+.lector-fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.celda-producto { display: flex; flex-direction: column; gap: 2px; }
+.celda-producto .texto-suave { font-size: 13px; }
+.stock-bajo { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.cantidad-positiva { color: var(--exito); font-weight: 600; }
+.cantidad-negativa { color: var(--error); font-weight: 600; }
+.tabla tbody tr.fila-resaltada td { background: var(--dorado-fondo); }
+.lista-stock { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+
+.filtro-casilla { flex-direction: row !important; align-items: center; min-height: 40px; color: var(--texto) !important; }
+.campo-etiqueta { font-size: 14px; font-weight: 500; }
+.entrada-corta {
+  width: 80px; min-height: 36px; padding: 0 8px;
+  border: 1px solid var(--borde-control); border-radius: var(--radio);
+  background: var(--superficie); color: var(--texto); font: inherit;
+}
+
+.tabla-variantes { min-width: 900px; }
+.tabla-variantes td { padding: 8px 10px; vertical-align: top; }
+.tabla-variantes th { padding: 0 10px; }
+.tabla-variantes input, .tabla-variantes select {
+  width: 100%; min-width: 90px; min-height: 38px; padding: 0 8px;
+  border: 1px solid var(--borde-control); border-radius: var(--radio);
+  background: var(--superficie); color: var(--texto); font: inherit; font-size: 14px;
+}
+.tabla-variantes input[type="checkbox"] { width: 18px; min-width: 0; min-height: 0; }
+.tabla-variantes input:focus, .tabla-variantes select:focus { outline: 2px solid var(--foco); outline-offset: 1px; }
+.tabla-variantes .campo-error { display: block; margin-top: 4px; font-size: 12px; }
+
+.aviso-carga { padding: 12px 14px; border-radius: var(--radio); border-left: 4px solid var(--info); background: var(--info-fondo); font-size: 14px; }
+.aviso-carga ul { margin: 6px 0; padding-left: 20px; }
+.aviso-carga-exito { border-left-color: var(--exito); background: var(--exito-fondo); }
+.aviso-carga-atencion { border-left-color: var(--atencion); background: var(--atencion-fondo); }
+.aviso-carga-info { border-left-color: var(--info); background: var(--info-fondo); }
+
+/* Etiquetas: la vista previa siempre en blanco y negro, como saldrá impresa. */
+.zona-impresion { display: grid; grid-template-columns: repeat(auto-fill, minmax(62mm, 1fr)); gap: 4mm; }
+.etiqueta-producto {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1mm;
+  padding: 2mm; min-height: 30mm; overflow: hidden;
+  background: #ffffff; color: #000000; border: 1px dashed #999999; border-radius: 4px;
+  font-family: var(--font-ui), sans-serif; text-align: center; break-inside: avoid;
+}
+.etiqueta-optica { font-size: 8pt; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.etiqueta-descripcion { font-size: 8pt; line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.etiqueta-precio { font-size: 10pt; font-weight: 700; }
+.codigo-barras { max-width: 100%; height: auto; }
+.codigo-barras-texto { font: 600 12pt monospace; }
+.etiquetas-individual { grid-template-columns: repeat(auto-fill, var(--etiqueta-ancho)); }
+.etiquetas-individual .etiqueta-producto { width: var(--etiqueta-ancho); height: var(--etiqueta-alto); min-height: 0; padding: 1mm; gap: 0.5mm; }
+.etiquetas-individual .etiqueta-optica { display: none; }
+
+@media print {
+  body * { visibility: hidden; }
+  .zona-impresion, .zona-impresion * { visibility: visible; }
+  .zona-impresion { position: absolute; left: 0; top: 0; width: 100%; }
+  .no-imprimir { display: none !important; }
+  .etiquetas-hoja { grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+  .etiquetas-hoja .etiqueta-producto { border: 1px dashed #bbbbbb; }
+  .etiquetas-individual { display: block; }
+  .etiquetas-individual .etiqueta-producto { border: 0; border-radius: 0; break-after: page; }
+}
+.sin-corte { white-space: nowrap; }

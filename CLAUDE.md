@@ -107,7 +107,16 @@ Hecho (06/12/2026): **H4, administración**. Decisiones de Roger (06/12/2026): U
 - Frontend `/sistema/administracion/*`: usuarios (plantilla que premarca casillas, casillas en gris que no se pueden otorgar), plantillas, sucursales y campañas, configuración con logo, auditoría con filtros. `api.subir()` para archivos; `recargarSesion()` en `useSesion()`.
 - Pruebas: `backend/test/administracion.e2e-spec.ts`; todas las e2e corren en `nalux_test`.
 
-**Siguiente:** H5, inventario con carga masiva y exportación (`docs/prompts-desarrollo.md`).
+Hecho (06/12/2026): **H5, inventario**. Decisiones de Roger (06/12/2026): I9–I16 en `docs/requisitos-nalux.md`; modelo en `docs/modelo-datos-nucleo.md` 3.14.
+- V006: catálogos por óptica (`categorias` con `controla_stock`, `catalogo_valores` con enum `tipo_catalogo`, `proveedores`), `productos` (modelo) y `variantes` (color/talla, `codigo_interno`, `codigo_barras`, precios, `stock_minimo`), `stock` por variante y sucursal (CHECK ≥ 0) y `movimientos_stock`. **El stock solo cambia con un INSERT en `movimientos_stock`**: el trigger `aplicar_movimiento_stock()` actualiza `stock` (nalux_app solo tiene SELECT sobre `stock`; sobre movimientos, SELECT e INSERT). `bloquear_stock()` bloquea la fila antes de salidas, ajustes y traspasos. Categoría "por pedido" → SQLSTATE `NX001`.
+- Código interno: `contadores.codigo_interno` + `configuracion.prefijo_codigos` de la óptica (`NT-`/`SR-` en la semilla; se edita en Configuración). Sin stock negativo; ajuste = cantidad contada; traspaso = dos filas con el mismo `traspaso_id`.
+- Backend `src/inventario`: `/api/inventario` (listado por variante, `exportar`, `opciones` —incluye sucursales de la óptica—, `codigo/:codigo` para el lector), `productos` (POST/PATCH con TODAS las variantes; no se quitan, se desactivan), `movimientos` (POST con `@RequiereSucursal`), `categorias`, `valores`, `proveedores`, `carga/plantilla|validar|confirmar` (2 MB, 2.000 filas, todo o nada). `comun/permisos.ts`: `tienePermiso()` (usar en lugar de `sesion.permisos.includes`, el administrador general no trae la lista).
+- **Costos**: sin `inventario.ver_costos` la API no envía ni acepta `precio_compra` (403 si se envía), y la exportación y la plantilla no tienen esa columna. La auditoría no guarda montos de costo.
+- Validación: los errores de objetos anidados llegan aplanados (`campo: "variantes.0.precioVenta"`).
+- Frontend `/sistema/inventario`: listado con filtros y lector de códigos, nuevo/editar con tabla de variantes, ficha con stock por sucursal y movimientos, `movimientos`, `catalogos`, `carga` y `etiquetas` (Code128 con jsbarcode; hoja A4 o una por etiqueta de 50 × 25 mm, provisional). `api.subir()` acepta campos extra.
+- Pruebas: `backend/test/inventario.e2e-spec.ts`. Total e2e: 165.
+
+**Siguiente:** H6, consulta clínica v1 (`docs/prompts-desarrollo.md`).
 
 ## Prioridades del negocio (reunión del 01/12/2026)
 
