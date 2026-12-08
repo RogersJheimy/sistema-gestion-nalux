@@ -247,6 +247,45 @@ Preguntas:
 - [?] ¿Emiten factura? ¿Desde otro sistema?
 - [?] Devoluciones y anulaciones: ¿quién las autoriza?
 
+Decisiones de H8, parte A (Roger, 08/12/2026), pendientes de validar con la dueña:
+
+| # | Decisión | Estado |
+|---|---|---|
+| V7 | **Precio fijo**: el producto se vende al precio de venta de su variante y el cristal al de la tarifa vigente del material para la medida de cada ojo; los pone el servidor. Solo el **servicio** lleva precio escrito a mano. **Sin descuentos** hasta que la dueña defina la política | [R] (Roger, 08/12/2026, opción A) |
+| V8 | El cristal se vende en **una línea por ojo** con su tarifa; el **total de la venta es la suma de sus líneas** (no depende de la "regla del total" del cotizador, que sigue pendiente) | [R] (Roger, 08/12/2026) |
+| V9 | **Anticipo y saldo**: una venta puede registrarse sin pago o con uno o varios pagos (en distintos medios); después se cobran los pagos que hagan falta. **Nunca más que el total** (lo impide también la base). **Sin anticipo mínimo** | [R] (Roger, 08/12/2026) |
+| V10 | **Medios de pago**: catálogo editable por óptica (Administración → Medios de pago, permiso `ventas.administrar`); se desactivan, no se borran | [R] (Roger, 08/12/2026) |
+| V11 | **Anulación** (`ventas.anular`, motivo obligatorio): se anula la **venta entera**; el stock vuelve a la sucursal de la venta y cada pago recibe una **reversión** (monto negativo) en la sucursal donde se cobró. No se anulan pagos sueltos. Nada se borra | [R] (Roger, 08/12/2026) |
+| V12 | **Número de venta**: correlativo por óptica con prefijo opcional en Configuración (`VT-` → `VT-000123`) | [R] (Roger, 08/12/2026) |
+| V13 | La venta y cada pago se registran en la **sucursal activa**. Quien no es administrador general ve y cobra solo las ventas de sus sucursales | [R] (Roger, 08/12/2026) |
+| V14 | "Convertir en venta" lleva el cristal cotizado (y el paciente, si se usó su medida) a una venta nueva; **la cotización no se guarda** | [R] (Roger, 08/12/2026) |
+
+Preguntas abiertas después de H8, parte A:
+- [?] ¿Hay anticipo mínimo? ¿Qué pasa con el anticipo si el cliente cancela o no recoge el trabajo (se devuelve, se retiene, hay plazo)?
+- [?] ¿Emiten factura? ¿Desde este sistema u otro? (hoy no se emite nada)
+- [?] ¿Hay descuentos o precios especiales? ¿Quién los autoriza?
+- [?] ¿Se aceptan devoluciones parciales (un producto de la venta) o solo anular la venta completa?
+- [?] ¿Quién autoriza las anulaciones? Hoy, quien tenga `ventas.anular` (la plantilla Vendedor lo trae marcado).
+- [?] Lista real de medios de pago (los de la semilla son de ejemplo).
+
+Decisiones de H8, parte B (Roger, 08/12/2026), pendientes de validar con la dueña:
+
+| # | Decisión | Estado |
+|---|---|---|
+| V15 | **Orden de trabajo** (B1): se crea **sola** al registrar una venta que lleva cristales, en la misma transacción, con los datos del laboratorio escritos en la misma pantalla (laboratorio, montura, fecha prometida, indicaciones; texto libre, todos opcionales). Una orden por venta; una venta sin cristales no tiene orden. Numeración propia por óptica con prefijo opcional en Configuración | [R] (Roger, 08/12/2026) |
+| V16 | **Etapas** (B2): catálogo editable y ordenado por óptica (Administración → Etapas de la orden, `ventas.administrar`), **sin reglas de transición**: se pasa a cualquier etapa activa (también hacia atrás) y cada cambio queda en el **historial** con quién, cuándo y una nota opcional. La orden nueva empieza en la primera etapa activa (sin etapas, empieza sin etapa). Una etapa puede marcarse **"cierra la orden"** para separar pendientes de terminadas. Se desactivan, no se borran | [R] (Roger, 08/12/2026) |
+| V17 | **Orden imprimible** (B3): vista del navegador en A5, **provisional**; el formato vive en un solo componente para cambiarlo cuando llegue la foto de la orden actual (V5) | [R] (Roger, 08/12/2026) |
+| V18 | **Medida usada** (B4): la graduación se **copia** en la orden al crearla. Si el cristal salió de una medida del paciente, se copia la medida completa (con ADD y DIP); si se escribió a mano, esfera, cilindro y eje de las líneas, más ADD y DIP escritos en la sección de la orden. **No se edita después**: un error se corrige anulando la venta. Quien tiene `ventas.ver` ve esos números | [R] (Roger, 08/12/2026) |
+| V19 | La orden de una **venta anulada** queda en solo lectura (ni etapa ni datos del laboratorio; lo impide también la base) | [R] (Roger, 08/12/2026) |
+| V20 | Pestaña **"Órdenes y pagos"** del paciente (P3): cada venta con fecha, tipo de lente (clasificación del material), material, medida de la orden, total, pagado, saldo y etapa. Exige `ventas.ver` y `pacientes.ver`; respeta las sucursales del usuario | [R] (Roger, 08/12/2026) |
+
+Preguntas abiertas después de H8, parte B:
+- [?] Nombres reales de las etapas y cuál "cierra la orden" (las de la semilla son de ejemplo).
+- [?] Formato real de la orden impresa (foto pendiente, V5) y qué datos agrega la dueña.
+- [?] ¿Se avisa al paciente cuando su trabajo está listo (WhatsApp, llamada)? Hoy no se envía nada.
+- [?] ¿Qué pasa con los trabajos que el cliente no recoge (plazo, anticipo)?
+- [?] ¿Se registra el laboratorio como catálogo (lista fija) o basta texto libre?
+
 ---
 
 ## 6. Caja
@@ -368,7 +407,7 @@ Preguntas:
 ## 13. Pendientes de la dueña
 
 1. Lista de evaluaciones principales de la consulta (C4).
-2. Foto de la orden que entregan hoy (V5).
+2. Foto de la orden que entregan hoy (V5) y nombres de las etapas de un trabajo (V16).
 3. **Tabla de precios del cotizador** por material y rango de medidas (Q).
 4. Logo con "ÓPTICA" (D5).
 5. Respuesta a las preguntas [?].

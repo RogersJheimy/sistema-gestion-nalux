@@ -73,6 +73,8 @@ export type DatosOrganizacion = {
   clinica: { presionIntraocular: boolean };
   /** Regla del total del cotizador (H7). null = sin regla: solo precios por ojo. */
   cotizador: { reglaTotal: "suma_ojos" | null };
+  /** Prefijo del número de venta (H8). */
+  ventas: { prefijoNumero: string | null; prefijoOrden: string | null };
   logo: { tipo: string; actualizadoEn: string } | null;
 };
 

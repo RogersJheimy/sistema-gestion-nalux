@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { NavCotizador } from "@/components/cotizador/NavCotizador";
 import { SinAcceso } from "@/components/sistema/SinAcceso";
@@ -20,6 +21,7 @@ import {
 } from "@/lib/cotizador";
 import { bolivianos } from "@/lib/inventario";
 import type { PacienteListado } from "@/lib/pacientes";
+import { CLAVE_DESDE_COTIZADOR, PERMISO_REGISTRAR, type CristalDesdeCotizador } from "@/lib/ventas";
 
 type Ojo = { esfera: string; cilindro: string; eje: string };
 const OJO_VACIO: Ojo = { esfera: "", cilindro: "", eje: "" };
@@ -65,6 +67,7 @@ function Encabezado() {
 
 function Cotizar() {
   const { puede } = useSesion();
+  const router = useRouter();
   const idMaterial = useId();
   const [config, setConfig] = useState<ConfiguracionCotizador | null>(null);
   const [material, setMaterial] = useState<MaterialListado | null>(null);
@@ -153,6 +156,20 @@ function Cotizar() {
     }
   }
 
+  /** "Convertir en venta": deja el cristal cotizado (y el paciente, si se usó su medida) para la venta nueva. No guarda la cotización. */
+  function convertirEnVenta() {
+    if (!material || !resultado) return;
+    const datos: CristalDesdeCotizador = {
+      material: { id: material.id, codigo: material.codigo, nombre: material.nombre },
+      od: resultado.od ? od : OJO_VACIO,
+      oi: resultado.oi ? oi : OJO_VACIO,
+      paciente: medida ? { id: medida.paciente.id, nombre: `${medida.paciente.apellidos}, ${medida.paciente.nombres}` } : null,
+      medidaId: medida?.medida?.id ?? null,
+    };
+    window.sessionStorage.setItem(CLAVE_DESDE_COTIZADOR, JSON.stringify(datos));
+    router.push("/sistema/ventas-ordenes/nueva");
+  }
+
   function limpiar() {
     setOd(OJO_VACIO);
     setOi(OJO_VACIO);
@@ -195,7 +212,7 @@ function Cotizar() {
               <input
                 id={idMaterial}
                 type="search"
-                className="buscador"
+               
                 placeholder="Ej. 101 o «antirreflejo»"
                 value={busqueda}
                 autoFocus
@@ -317,7 +334,7 @@ function Cotizar() {
         </section>
       </form>
 
-      {resultado && <Resultado cotizacion={resultado} />}
+      {resultado && <Resultado cotizacion={resultado} alConvertir={puede(PERMISO_REGISTRAR) ? convertirEnVenta : null} />}
       {!resultado && config && !config.reglaTotal && (
         <p className="texto-suave" style={{ fontSize: 13 }}>
           {config.avisoTotal}
@@ -327,7 +344,8 @@ function Cotizar() {
   );
 }
 
-function Resultado({ cotizacion }: { cotizacion: Cotizacion }) {
+function Resultado({ cotizacion, alConvertir }: { cotizacion: Cotizacion; alConvertir: (() => void) | null }) {
+  const sinTarifa = [cotizacion.od, cotizacion.oi].some((o) => o && o.precio === null);
   return (
     <section className="tarjeta pila" aria-labelledby="titulo-resultado" aria-live="polite">
       <h2 id="titulo-resultado" className="subtitulo-formulario">
@@ -366,14 +384,16 @@ function Resultado({ cotizacion }: { cotizacion: Cotizacion }) {
           {cotizacion.avisoTotal}
         </p>
       )}
-      <div className="botones-fila">
-        <button type="button" className="btn btn-borde" disabled title="Disponible con Ventas (H8)">
-          Convertir en venta
-        </button>
-        <span className="texto-suave" style={{ fontSize: 13, alignSelf: "center" }}>
-          Disponible con el módulo de Ventas (H8).
-        </span>
-      </div>
+      {alConvertir && (
+        <div className="botones-fila">
+          <button type="button" className="btn btn-principal" onClick={alConvertir} disabled={sinTarifa}>
+            Convertir en venta
+          </button>
+          <span className="texto-suave" style={{ fontSize: 13, alignSelf: "center" }}>
+            {sinTarifa ? "Falta la tarifa de algún ojo: no se puede vender así." : "Abre una venta nueva con este cristal; la cotización no se guarda."}
+          </span>
+        </div>
+      )}
     </section>
   );
 }
@@ -456,7 +476,7 @@ function UsarMedida({ alElegir }: { alElegir: (p: PacienteListado, m: MedidaPara
       <div className="botones-fila" style={{ alignItems: "center" }}>
         <input
           type="search"
-          className="buscador"
+         
           aria-label="Buscar paciente"
           placeholder="Nombre, apellido o C.I. (al menos 2 letras)"
           value={busqueda}

@@ -9,6 +9,7 @@ import { useAvisos } from "@/components/ui/Avisos";
 import { EstadoCarga, EstadoError, EstadoVacio } from "@/components/ui/Estados";
 import { Insignia } from "@/components/ui/Insignia";
 import { ModalConfirmacion } from "@/components/ui/ModalConfirmacion";
+import { OrdenesPagosPaciente } from "@/components/ventas/OrdenesPagosPaciente";
 import { api, ErrorApi, mensajeDeError } from "@/lib/api";
 import { fechaCorta, NOMBRE_TIPO, textoEdad, type PacienteFicha } from "@/lib/pacientes";
 
@@ -21,7 +22,7 @@ function fechaHora(iso: string): string {
 /**
  * Ficha del paciente: encabezado con sus datos y edad, y pestañas.
  * "Historia clínica" (solo con clinica.ver; consultas y medidas, H6) y "Órdenes y pagos"
- * (solo con ventas.ver; se llenará en H8).
+ * (solo con ventas.ver; ventas, órdenes de trabajo y pagos, H8).
  */
 export default function FichaPacientePage() {
   const { id } = useParams<{ id: string }>();
@@ -157,13 +158,7 @@ export default function FichaPacientePage() {
           </dl>
         )}
         {pestana === "clinica" && <HistoriaClinica pacienteId={p.id} pacienteActivo={p.activo} pacienteExterno={p.tipo === "externo"} />}
-        {pestana === "ordenes" && (
-          <EstadoVacio
-            icono="ventas"
-            titulo="Disponible cuando se active el módulo"
-            descripcion="Aquí aparecerán las visitas con el lente encargado, la medida, el material y lo que pagó."
-          />
-        )}
+        {pestana === "ordenes" && <OrdenesPagosPaciente pacienteId={p.id} pacienteActivo={p.activo} />}
       </section>
 
       <ModalConfirmacion

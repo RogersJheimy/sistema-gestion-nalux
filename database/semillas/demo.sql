@@ -340,3 +340,77 @@ VALUES ('a0000000-0000-4000-8000-000000000331', 'a0000000-0000-4000-8000-0000000
         '2026-11-28 11:00-04', '2026-11-27', 'Consultorio de ejemplo (ficticio)', 1.50, -0.75, 90, 1.25, NULL, NULL, 61.0,
         'a0000000-0000-4000-8000-0000000000a1')
 ON CONFLICT (id) DO NOTHING;
+
+-- =====================================================================
+-- Ventas (H8). Medios de pago de EJEMPLO: la lista real está pendiente de NALUX
+-- (se edita en Administración → Medios de pago). Una venta de ejemplo de Norte
+-- solo con cristales (no mueve stock) y un anticipo, para ver el listado y el saldo.
+-- =====================================================================
+INSERT INTO medios_pago (id, organizacion_id, nombre) VALUES
+  ('a0000000-0000-4000-8000-000000000401', 'a0000000-0000-4000-8000-000000000001', 'Efectivo (ejemplo)'),
+  ('a0000000-0000-4000-8000-000000000402', 'a0000000-0000-4000-8000-000000000001', 'QR (ejemplo)'),
+  ('a0000000-0000-4000-8000-000000000403', 'a0000000-0000-4000-8000-000000000001', 'Tarjeta (ejemplo)'),
+  ('b0000000-0000-4000-8000-000000000401', 'b0000000-0000-4000-8000-000000000001', 'Efectivo (ejemplo)')
+ON CONFLICT (id) DO NOTHING;
+
+DO $$
+DECLARE
+  org   constant uuid := 'a0000000-0000-4000-8000-000000000001';
+  venta constant uuid := 'a0000000-0000-4000-8000-000000000411';
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM ventas WHERE id = venta) THEN
+    PERFORM set_config('app.organizacion_actual', org::text, true);
+    INSERT INTO contadores (organizacion_id, clave, valor) VALUES (org, 'nro_venta', 1)
+    ON CONFLICT (organizacion_id, clave) DO UPDATE SET valor = GREATEST(contadores.valor, EXCLUDED.valor);
+    INSERT INTO ventas (id, organizacion_id, numero, sucursal_id, paciente_id, vendedor_id, total, creado_en)
+    VALUES (venta, org, '000001', 'a0000000-0000-4000-8000-0000000000b1', 'a0000000-0000-4000-8000-0000000000d1',
+            'a0000000-0000-4000-8000-0000000000a2', 200.00, '2026-12-01 10:30-04');
+    INSERT INTO venta_lineas (organizacion_id, venta_id, orden, tipo, material_id, tarifa_id, ojo, esfera, cilindro, eje, descripcion, cantidad, precio_unitario) VALUES
+      (org, venta, 1, 'cristal', 'a0000000-0000-4000-8000-000000000301', 'a0000000-0000-4000-8000-000000000311', 'OD', -1.00, -0.50, 180,
+       'Cristal 101 · Material Demo Blanco · OD', 1, 100.00),
+      (org, venta, 2, 'cristal', 'a0000000-0000-4000-8000-000000000301', 'a0000000-0000-4000-8000-000000000311', 'OI', -1.25, NULL, NULL,
+       'Cristal 101 · Material Demo Blanco · OI', 1, 100.00);
+    INSERT INTO pagos (organizacion_id, venta_id, sucursal_id, usuario_id, medio_pago_id, monto, creado_en)
+    VALUES (org, venta, 'a0000000-0000-4000-8000-0000000000b1', 'a0000000-0000-4000-8000-0000000000a2',
+            'a0000000-0000-4000-8000-000000000401', 100.00, '2026-12-01 10:31-04');
+    PERFORM set_config('app.organizacion_actual', '', true);
+  END IF;
+END
+$$;
+
+-- =====================================================================
+-- Órdenes de trabajo (H8). Etapas de EJEMPLO: las reales están pendientes de
+-- NALUX (se editan en Administración → Etapas de orden). La venta de ejemplo de
+-- Norte tiene su orden en la primera etapa.
+-- =====================================================================
+INSERT INTO etapas_orden (id, organizacion_id, nombre, posicion, cierra_orden) VALUES
+  ('a0000000-0000-4000-8000-000000000421', 'a0000000-0000-4000-8000-000000000001', 'Encargado (ejemplo)', 1, false),
+  ('a0000000-0000-4000-8000-000000000422', 'a0000000-0000-4000-8000-000000000001', 'En laboratorio (ejemplo)', 2, false),
+  ('a0000000-0000-4000-8000-000000000423', 'a0000000-0000-4000-8000-000000000001', 'Listo para entregar (ejemplo)', 3, false),
+  ('a0000000-0000-4000-8000-000000000424', 'a0000000-0000-4000-8000-000000000001', 'Entregado (ejemplo)', 4, true),
+  ('b0000000-0000-4000-8000-000000000421', 'b0000000-0000-4000-8000-000000000001', 'Recibido (ejemplo)', 1, false),
+  ('b0000000-0000-4000-8000-000000000422', 'b0000000-0000-4000-8000-000000000001', 'Entregado (ejemplo)', 2, true)
+ON CONFLICT (id) DO NOTHING;
+
+DO $$
+DECLARE
+  org   constant uuid := 'a0000000-0000-4000-8000-000000000001';
+  orden constant uuid := 'a0000000-0000-4000-8000-000000000431';
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM ordenes_trabajo WHERE id = orden) THEN
+    PERFORM set_config('app.organizacion_actual', org::text, true);
+    INSERT INTO contadores (organizacion_id, clave, valor) VALUES (org, 'nro_orden', 1)
+    ON CONFLICT (organizacion_id, clave) DO UPDATE SET valor = GREATEST(contadores.valor, EXCLUDED.valor);
+    INSERT INTO ordenes_trabajo (id, organizacion_id, numero, venta_id, sucursal_id, paciente_id,
+                                 esfera_od, cilindro_od, eje_od, esfera_oi, dip_total,
+                                 laboratorio, montura, indicaciones, fecha_prometida, creado_por, creado_en)
+    VALUES (orden, org, '000001', 'a0000000-0000-4000-8000-000000000411', 'a0000000-0000-4000-8000-0000000000b1',
+            'a0000000-0000-4000-8000-0000000000d1', -1.00, -0.50, 180, -1.25, 62.0,
+            'Laboratorio de ejemplo (ficticio)', 'Montura propia del cliente', 'Indicaciones de ejemplo', '2026-12-10',
+            'a0000000-0000-4000-8000-0000000000a2', '2026-12-01 10:30-04');
+    INSERT INTO orden_etapas_historial (organizacion_id, orden_id, etapa_id, usuario_id, nota, creado_en)
+    VALUES (org, orden, 'a0000000-0000-4000-8000-000000000421', 'a0000000-0000-4000-8000-0000000000a2', 'Orden creada', '2026-12-01 10:30-04');
+    PERFORM set_config('app.organizacion_actual', '', true);
+  END IF;
+END
+$$;

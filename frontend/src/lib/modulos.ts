@@ -57,7 +57,7 @@ export const MODULOS: Modulo[] = [
     descripcion: "Ventas, anticipos, órdenes de laboratorio y seguimiento hasta la entrega.",
     icono: "ventas",
     permisos: ["ventas.ver"],
-    disponible: false,
+    disponible: true,
   },
   {
     slug: "caja",
@@ -88,7 +88,7 @@ export const MODULOS: Modulo[] = [
     nombre: "Administración",
     descripcion: "Usuarios, permisos, sucursales y campañas, configuración de la óptica y auditoría.",
     icono: "administracion",
-    permisos: ["usuarios.administrar", "sucursales.administrar", "configuracion.administrar", "auditoria.ver"],
+    permisos: ["usuarios.administrar", "sucursales.administrar", "configuracion.administrar", "auditoria.ver", "ventas.administrar"],
     disponible: true,
   },
 ];

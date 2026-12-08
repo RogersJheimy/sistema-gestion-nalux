@@ -372,6 +372,26 @@ Decisiones Q11–Q18 de `docs/requisitos-nalux.md` (pendientes de validar con la
 - Regla del total en `organizaciones.configuracion.cotizador.regla_total` (`null` por defecto; única opción: `suma_ojos`).
 - Auditoría: `crear`, `editar`, `desactivar`, `reactivar` (entidades `material_cristal`, `tarifa_cristal`, `clasificacion_cristal`), `carga_masiva` (entidad `cotizador`), `usar_medida` (entidad `paciente`), `registrar_receta_externa` (entidad `paciente`, sin valores) y `anular_medida` (entidad `medida`).
 
+### 3.17 Ventas y pagos (V009, H8 parte A)
+Decisiones V7–V14 de `docs/requisitos-nalux.md` (pendientes de validar con la dueña). Tablas con `organizacion_id`, RLS y FK compuestas. La migración no trae medios de pago: los de ejemplo están solo en `semillas/demo.sql`.
+- `medios_pago`: catálogo editable, nombre único por óptica sin tildes, `activo`.
+- `ventas`: `numero` único por óptica (contador `nro_venta` + `configuracion.ventas.prefijo_numero`), `sucursal_id`, `paciente_id` opcional, `vendedor_id` (usuario de la sesión), `total numeric(12,2)`, `estado` (`vigente`/`anulada`) con `motivo_anulacion`, `anulada_en` y `anulada_por` (CHECK de coherencia). Trigger `proteger_venta_anulada()`: una anulada no cambia (SQLSTATE `NX003`).
+- `venta_lineas`: `tipo` (`tipo_linea_venta`: `producto`, `por_pedido`, `cristal`, `servicio`), `variante_id` (producto y por pedido), `material_id` + `tarifa_id` + `ojo` (OD/OI) + `esfera`/`cilindro`/`eje` copiados + `medida_id` opcional (cristal, una línea por ojo), `descripcion`, `cantidad`, `precio_unitario`, `subtotal` (columna generada). Restricciones diferidas `tg_ventas_total` y `tg_venta_lineas_total` (`comprobar_total_venta()`): la venta tiene al menos una línea y su total es la suma de sus subtotales (`NX005`); como `nalux_app` no puede cambiar el total, una línea agregada después tampoco pasa.
+- `pagos`: `tipo` (`tipo_pago`: `pago` > 0, `reversion` < 0 con `pago_revertido_id`, único), `sucursal_id` (donde se cobró: la caja de H9), `usuario_id`, `medio_pago_id`, `monto`, `creado_en` con `clock_timestamp()` (orden real dentro de una transacción). Trigger `validar_pago()` (SECURITY DEFINER): bloquea la venta, rechaza pagar una anulada (`NX003`), pagar más que el total (`NX004`) y una reversión que no sea el monto exacto de un pago de la misma venta.
+- `movimientos_stock` (cambia): `venta_id` opcional. Vender = `salida` con la venta; anular = `entrada` con la venta en la sucursal de la venta.
+- `nalux_app`: SELECT, INSERT y UPDATE en `medios_pago`; en `ventas` SELECT, INSERT y `UPDATE (estado, motivo_anulacion, anulada_en, anulada_por)`; en `venta_lineas` y `pagos` solo SELECT e INSERT; nunca DELETE.
+- Permiso nuevo `ventas.administrar` (catálogo de medios de pago). Ninguna plantilla lo marca.
+- H9 (caja): cada fila de `pagos` (ingreso si es `pago`, egreso si es `reversion`) generará su movimiento de caja en la misma transacción.
+- Auditoría: `crear`, `registrar_pago` y `anular` (entidad `venta`; montos, sin datos del paciente); `crear`, `editar`, `desactivar`, `reactivar` (entidad `medio_pago`).
+
+### 3.18 Órdenes de trabajo (V010, H8 parte B)
+Decisiones V15–V20 de `docs/requisitos-nalux.md` (pendientes de validar con la dueña). Tablas con `organizacion_id`, RLS y FK compuestas. La migración no trae etapas: las de ejemplo están solo en `semillas/demo.sql`.
+- `etapas_orden`: catálogo editable, `nombre` único por óptica sin tildes, `posicion` (orden de la lista), `cierra_orden`, `activo`.
+- `ordenes_trabajo`: `numero` único por óptica (contador `nro_orden` + `configuracion.ventas.prefijo_orden`), `venta_id` **único** (una orden por venta), `sucursal_id` y `paciente_id` copiados de la venta, `medida_id` opcional, graduación copiada (`esfera`/`cilindro`/`eje`/`add`/`dip` por ojo y `dip_total`, sin rangos), datos del laboratorio (`laboratorio`, `montura`, `indicaciones`, `fecha_prometida`), `etapa_actual_id` y `etapa_actualizada_en`, `creado_por`. Trigger `proteger_orden_anulada()`: los datos del laboratorio de una venta anulada no cambian (`NX003`).
+- `orden_etapas_historial`: solo se inserta (`orden_id`, `etapa_id`, `usuario_id`, `nota`, `creado_en` con `clock_timestamp()`). Trigger `registrar_etapa_orden()` (SECURITY DEFINER): bloquea la orden, rechaza una venta anulada (`NX003`) y una etapa inactiva (`NX006`) y actualiza la etapa actual de la orden.
+- `nalux_app`: SELECT, INSERT y UPDATE en `etapas_orden`; en `ordenes_trabajo` SELECT, INSERT y `UPDATE (laboratorio, montura, indicaciones, fecha_prometida)` (la graduación y la etapa actual no se tocan desde la API); en el historial SELECT e INSERT; nunca DELETE.
+- Auditoría: `crear`, `editar` (cambios de los datos del laboratorio), `cambiar_etapa` (entidad `orden`); `crear`, `editar`, `desactivar`, `reactivar`, `mover` (entidad `etapa_orden`); `ver_ordenes_pagos` (entidad `paciente`, al abrir la pestaña, porque muestra la graduación).
+
 ---
 
 ## 7. Preguntas que todavía afectan al núcleo

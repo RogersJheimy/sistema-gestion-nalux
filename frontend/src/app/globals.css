@@ -695,3 +695,30 @@ html[data-tema="oscuro"] .sistema .btn-peligro { color: #1a0a08; }
 .lista-fotos li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .pie-meta { display: block; margin-top: 4px; font-size: 13px; color: var(--texto-suave); }
 .barra-pasos { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+
+/* ------------------------------------------------------------------
+   Órdenes de trabajo (H8, parte B). Formato impreso PROVISIONAL (A5).
+   ------------------------------------------------------------------ */
+.plantilla-orden {
+  width: 148mm; max-width: 100%; min-height: 200mm; margin: 0 auto; padding: 8mm;
+  background: #ffffff; color: #000000; border: 1px solid #cccccc;
+  font: 400 10pt var(--font-ui), sans-serif; display: flex; flex-direction: column; gap: 4mm;
+}
+.plantilla-orden p { margin: 0; }
+.plantilla-orden-cabecera { display: flex; justify-content: space-between; gap: 4mm; padding-bottom: 3mm; border-bottom: 2px solid #000000; }
+.plantilla-orden-optica { font: 600 13pt var(--font-titulo, serif), serif; letter-spacing: 0.04em; text-transform: uppercase; }
+.plantilla-orden-titulo { font-weight: 700; font-size: 11pt; }
+.plantilla-orden-datos { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 4mm; margin: 0; }
+.plantilla-orden-datos dt, .plantilla-orden-etiqueta { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.04em; color: #555555; }
+.plantilla-orden-datos dd { margin: 0; font-weight: 500; }
+.plantilla-orden-tabla { width: 100%; border-collapse: collapse; text-align: center; }
+.plantilla-orden-tabla th, .plantilla-orden-tabla td { border: 1px solid #000000; padding: 1.5mm; }
+.plantilla-orden-pie > * { white-space: nowrap; }
+.plantilla-orden-pie { display: flex; justify-content: space-between; margin-top: auto; padding-top: 3mm; border-top: 1px solid #000000; }
+.plantilla-orden-nota { font-size: 7pt; color: #777777; text-align: right; }
+@media print {
+  .plantilla-orden { border: 0; padding: 0; width: auto; min-height: 0; }
+}
+
+.lista-historial { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.lista-historial li { padding: 8px 12px; border-left: 3px solid var(--dorado); background: var(--superficie-suave); border-radius: 0 var(--radio) var(--radio) 0; }

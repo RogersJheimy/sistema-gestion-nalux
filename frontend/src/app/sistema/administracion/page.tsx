@@ -32,6 +32,18 @@ const SECCIONES: Seccion[] = [
     permisos: ["configuracion.administrar"],
   },
   {
+    href: "/sistema/administracion/medios-pago",
+    titulo: "Medios de pago",
+    descripcion: "Formas de cobro que se eligen al registrar un pago (efectivo, QR…). Se desactivan, no se borran.",
+    permisos: ["ventas.administrar"],
+  },
+  {
+    href: "/sistema/administracion/etapas-orden",
+    titulo: "Etapas de la orden",
+    descripcion: "Etapas por las que pasa una orden de trabajo, en orden. Se desactivan, no se borran.",
+    permisos: ["ventas.administrar"],
+  },
+  {
     href: "/sistema/administracion/auditoria",
     titulo: "Auditoría",
     descripcion: "Quién hizo qué y cuándo: ingresos, cambios de datos, permisos y exportaciones.",

@@ -45,6 +45,18 @@ export function configuracionCotizador(configuracion: Record<string, unknown> | 
   return { reglaTotal: (REGLAS_TOTAL as readonly unknown[]).includes(regla) ? (regla as ReglaTotal) : null };
 }
 
+/** Configuración de ventas (H8): prefijos opcionales del número de venta ("V-" → "V-000123") y de la orden de trabajo. */
+export interface ConfiguracionVentas {
+  prefijoNumero: string | null;
+  prefijoOrden: string | null;
+}
+
+export function configuracionVentas(configuracion: Record<string, unknown> | null | undefined): ConfiguracionVentas {
+  const ventas = (configuracion?.ventas ?? {}) as Record<string, unknown>;
+  const texto = (x: unknown) => (typeof x === 'string' && x !== '' ? x : null);
+  return { prefijoNumero: texto(ventas.prefijo_numero), prefijoOrden: texto(ventas.prefijo_orden) };
+}
+
 export interface DatosOrganizacion {
   id: string;
   nombre: string;
@@ -56,6 +68,7 @@ export interface DatosOrganizacion {
   /** Configuración clínica (H6): secciones opcionales de la consulta. */
   clinica: ConfiguracionClinica;
   cotizador: ConfiguracionCotizador;
+  ventas: ConfiguracionVentas;
   logo: { tipo: TipoLogo; actualizadoEn: string } | null;
 }
 
@@ -110,6 +123,7 @@ export class OrganizacionService {
       },
       clinica: configuracionClinica(fila.configuracion),
       cotizador: configuracionCotizador(fila.configuracion),
+      ventas: configuracionVentas(fila.configuracion),
       logo: fila.logo_tipo && fila.logo_actualizado_en ? { tipo: fila.logo_tipo, actualizadoEn: new Date(fila.logo_actualizado_en).toISOString() } : null,
     };
   }
@@ -130,6 +144,14 @@ export class OrganizacionService {
     if (datos.clinica !== undefined) configuracion.clinica = { presion_intraocular: datos.clinica.presionIntraocular };
     // Y con la regla del total del cotizador (H7).
     if (datos.cotizador !== undefined) configuracion.cotizador = { regla_total: datos.cotizador.reglaTotal ?? null };
+    // Y con el prefijo del número de venta (H8).
+    if (datos.ventas !== undefined) {
+      // Si no viene el prefijo de la orden, se conserva el actual.
+      configuracion.ventas = {
+        prefijo_numero: datos.ventas.prefijoNumero ?? null,
+        prefijo_orden: datos.ventas.prefijoOrden !== undefined ? (datos.ventas.prefijoOrden ?? null) : antes.ventas.prefijoOrden,
+      };
+    }
     await this.m.query('SELECT actualizar_organizacion_actual($1, $2::jsonb)', [datos.nombre, JSON.stringify(configuracion)]);
 
     const despues = await this.datos();
@@ -142,6 +164,12 @@ export class OrganizacionService {
     }
     if (antes.cotizador.reglaTotal !== despues.cotizador.reglaTotal) {
       cambios['cotizador.regla_total'] = { antes: antes.cotizador.reglaTotal, despues: despues.cotizador.reglaTotal };
+    }
+    if (antes.ventas.prefijoNumero !== despues.ventas.prefijoNumero) {
+      cambios['ventas.prefijo_numero'] = { antes: antes.ventas.prefijoNumero, despues: despues.ventas.prefijoNumero };
+    }
+    if (antes.ventas.prefijoOrden !== despues.ventas.prefijoOrden) {
+      cambios['ventas.prefijo_orden'] = { antes: antes.ventas.prefijoOrden, despues: despues.ventas.prefijoOrden };
     }
     for (const clave of Object.keys(antes.contacto) as (keyof Contacto)[]) {
       if (antes.contacto[clave] !== despues.contacto[clave]) cambios[`contacto.${clave}`] = { antes: antes.contacto[clave], despues: despues.contacto[clave] };

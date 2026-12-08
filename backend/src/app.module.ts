@@ -10,6 +10,7 @@ import { AuthModule } from './auth/auth.module';
 import { ContextoModule } from './contexto/contexto.module';
 import { PacientesModule } from './pacientes/pacientes.module';
 import { SaludModule } from './salud/salud.module';
+import { VentasModule } from './ventas/ventas.module';
 
 /**
  * Módulo raíz.
@@ -45,6 +46,7 @@ import { SaludModule } from './salud/salud.module';
     InventarioModule,
     ClinicaModule,
     CotizadorModule,
+    VentasModule,
   ],
 })
 export class AppModule {}

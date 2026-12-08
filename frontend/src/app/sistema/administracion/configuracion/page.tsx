@@ -22,6 +22,8 @@ type Datos = {
   sitioWeb: string;
   presionIntraocular: boolean;
   reglaTotal: "" | "suma_ojos";
+  prefijoVentas: string;
+  prefijoOrdenes: string;
 };
 
 const LOGO_MAX = 512 * 1024;
@@ -39,6 +41,8 @@ function desdeOrganizacion(o: DatosOrganizacion): Datos {
     sitioWeb: o.contacto.sitioWeb ?? "",
     presionIntraocular: o.clinica.presionIntraocular,
     reglaTotal: o.cotizador.reglaTotal ?? "",
+    prefijoVentas: o.ventas.prefijoNumero ?? "",
+    prefijoOrdenes: o.ventas.prefijoOrden ?? "",
   };
 }
 
@@ -110,6 +114,12 @@ function FormularioOrganizacion({ organizacion, alGuardar }: { organizacion: Dat
       if (v.prefijoCodigos.trim() && !/^[A-Z0-9-]{1,10}$/.test(v.prefijoCodigos.trim().toUpperCase())) {
         e.prefijoCodigos = "Hasta 10 letras, números o guiones";
       }
+      if (v.prefijoVentas.trim() && !/^[A-Z0-9-]{1,10}$/.test(v.prefijoVentas.trim().toUpperCase())) {
+        e.prefijoVentas = "Hasta 10 letras, números o guiones";
+      }
+      if (v.prefijoOrdenes.trim() && !/^[A-Z0-9-]{1,10}$/.test(v.prefijoOrdenes.trim().toUpperCase())) {
+        e.prefijoOrdenes = "Hasta 10 letras, números o guiones";
+      }
       if (v.telefono.trim() && !TELEFONO.test(v.telefono.trim())) e.telefono = "Solo números, espacios, \"+\" y \"-\"";
       if (v.whatsapp.trim() && !TELEFONO.test(v.whatsapp.trim())) e.whatsapp = "Solo números, espacios, \"+\" y \"-\"";
       if (v.correo.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.correo.trim())) e.correo = "Escribe un correo válido";
@@ -125,6 +135,7 @@ function FormularioOrganizacion({ organizacion, alGuardar }: { organizacion: Dat
         contacto: { telefono: vacio(v.telefono), whatsapp: vacio(v.whatsapp), correo: vacio(v.correo), direccion: vacio(v.direccion), sitioWeb: vacio(v.sitioWeb) },
         clinica: { presionIntraocular: v.presionIntraocular },
         cotizador: { reglaTotal: v.reglaTotal || null },
+        ventas: { prefijoNumero: vacio(v.prefijoVentas.toUpperCase()), prefijoOrden: vacio(v.prefijoOrdenes.toUpperCase()) },
       });
       avisos.mostrar({ tipo: "exito", mensaje: "Configuración guardada." });
       alGuardar(r);
@@ -193,6 +204,23 @@ function FormularioOrganizacion({ organizacion, alGuardar }: { organizacion: Dat
             <option value="">Sin regla (pendiente de definir)</option>
             <option value="suma_ojos">Suma de ambos ojos</option>
           </select>
+        </Campo>
+      </fieldset>
+      <fieldset className="campo-ancho" style={{ border: 0, padding: 0, margin: 0 }}>
+        <legend className="subtitulo-formulario">Ventas</legend>
+        <Campo
+          etiqueta="Prefijo del número de venta"
+          error={f.errores.prefijoVentas}
+          ayuda={`Las ventas nuevas se numerarán como ${v.prefijoVentas.trim().toUpperCase()}000123. Las ya registradas no cambian.`}
+        >
+          <input value={v.prefijoVentas} onChange={(e) => f.cambiar("prefijoVentas", e.target.value.toUpperCase())} maxLength={10} />
+        </Campo>
+        <Campo
+          etiqueta="Prefijo del número de orden de trabajo"
+          error={f.errores.prefijoOrdenes}
+          ayuda={`Las órdenes nuevas se numerarán como ${v.prefijoOrdenes.trim().toUpperCase()}000123. Las ya registradas no cambian.`}
+        >
+          <input value={v.prefijoOrdenes} onChange={(e) => f.cambiar("prefijoOrdenes", e.target.value.toUpperCase())} maxLength={10} />
         </Campo>
       </fieldset>
       <div className="formulario-pie">

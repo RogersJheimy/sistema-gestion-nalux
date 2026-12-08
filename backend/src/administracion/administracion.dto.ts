@@ -223,6 +223,22 @@ export class ConfiguracionClinicaDto {
   presionIntraocular: boolean;
 }
 
+export class ConfiguracionVentasDto {
+  /** Prefijo del número de venta (H8), ej. "V-". null o vacío = sin prefijo. */
+  @Matches(/^[A-Z0-9-]{1,10}$/, { message: 'El prefijo debe tener de 1 a 10 letras mayúsculas, números o guiones' })
+  @IsString({ message: 'El prefijo debe ser texto' })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() || null : value))
+  @IsOptional()
+  prefijoNumero?: string | null;
+
+  /** Prefijo del número de la orden de trabajo (H8, parte B), ej. "OT-". */
+  @Matches(/^[A-Z0-9-]{1,10}$/, { message: 'El prefijo debe tener de 1 a 10 letras mayúsculas, números o guiones' })
+  @IsString({ message: 'El prefijo debe ser texto' })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() || null : value))
+  @IsOptional()
+  prefijoOrden?: string | null;
+}
+
 export class ConfiguracionCotizadorDto {
   /** null = sin regla del total (por defecto). */
   @IsIn(['suma_ojos'], { message: 'La regla del total no es válida' })
@@ -267,6 +283,12 @@ export class OrganizacionDto {
   @Type(() => ConfiguracionCotizadorDto)
   @IsOptional()
   cotizador?: ConfiguracionCotizadorDto;
+
+  /** Configuración de ventas (H8). Si no se envía, no cambia. */
+  @ValidateNested()
+  @Type(() => ConfiguracionVentasDto)
+  @IsOptional()
+  ventas?: ConfiguracionVentasDto;
 }
 
 // ---------------------------------------------------------------------------

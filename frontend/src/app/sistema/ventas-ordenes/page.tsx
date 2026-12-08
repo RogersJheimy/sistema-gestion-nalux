@@ -1,0 +1,142 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useSesion } from "@/components/sistema/SesionProvider";
+import { Insignia } from "@/components/ui/Insignia";
+import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
+import { NavVentas } from "@/components/ventas/NavVentas";
+import { bolivianos } from "@/lib/inventario";
+import { fechaHora, PERMISO_REGISTRAR, type VentaListado } from "@/lib/ventas";
+
+const COLUMNAS: Columna<VentaListado>[] = [
+  {
+    clave: "numero",
+    titulo: "Número",
+    ordenable: true,
+    celda: (v) => (
+      <Link href={`/sistema/ventas-ordenes/${v.id}`} className="enlace-fila sin-corte">
+        {v.numero}
+      </Link>
+    ),
+  },
+  { clave: "fecha", titulo: "Fecha", ordenable: true, celda: (v) => <span className="sin-corte">{fechaHora(v.creado_en)}</span> },
+  { clave: "paciente", titulo: "Paciente", ordenable: true, celda: (v) => v.paciente ?? <span className="texto-suave">Sin paciente</span> },
+  { clave: "sucursal", titulo: "Sucursal", celda: (v) => v.sucursal },
+  { clave: "vendedor", titulo: "Vendedor", celda: (v) => v.vendedor },
+  { clave: "total", titulo: "Total", ordenable: true, alinear: "derecha", celda: (v) => bolivianos(v.total) },
+  { clave: "pagado", titulo: "Pagado", alinear: "derecha", celda: (v) => bolivianos(v.pagado) },
+  {
+    clave: "saldo",
+    titulo: "Saldo",
+    ordenable: true,
+    alinear: "derecha",
+    celda: (v) => (v.estado === "anulada" ? "—" : v.saldo > 0 ? <strong>{bolivianos(v.saldo)}</strong> : bolivianos(0)),
+  },
+  {
+    clave: "estado",
+    titulo: "Estado",
+    celda: (v) =>
+      v.estado === "anulada" ? (
+        <Insignia tono="error">Anulada</Insignia>
+      ) : v.saldo > 0 ? (
+        <Insignia tono="atencion">Con saldo</Insignia>
+      ) : (
+        <Insignia tono="exito">Pagada</Insignia>
+      ),
+  },
+];
+
+/**
+ * Ventas de la óptica (H8). Quien no es administrador general ve solo las de sus sucursales.
+ * Las anuladas siguen en la lista (nada se borra).
+ */
+export default function VentasPage() {
+  const { puede, sesion } = useSesion();
+  const [estado, setEstado] = useState<"" | "vigentes" | "anuladas">("");
+  const [saldo, setSaldo] = useState<"" | "con_saldo" | "pagadas">("");
+  const [sucursalId, setSucursalId] = useState("");
+  const [desde, setDesde] = useState("");
+  const [hasta, setHasta] = useState("");
+
+  const filtros = {
+    estado: estado || undefined,
+    saldo: saldo || undefined,
+    sucursalId: sucursalId || undefined,
+    desde: desde || undefined,
+    hasta: hasta || undefined,
+  };
+
+  return (
+    <>
+      <div className="pagina-encabezado">
+        <div>
+          <h1>Ventas y órdenes</h1>
+          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+            Ventas con su anticipo y saldo. Una venta no se borra: se anula con un motivo y se devuelven el stock y los pagos.
+          </p>
+        </div>
+        {puede(PERMISO_REGISTRAR) && (
+          <Link href="/sistema/ventas-ordenes/nueva" className="btn btn-principal">
+            Nueva venta
+          </Link>
+        )}
+      </div>
+      <NavVentas />
+
+      <div className="barra-filtros" role="group" aria-label="Filtros del listado">
+        <label>
+          <span>Estado</span>
+          <select value={estado} onChange={(e) => setEstado(e.target.value as typeof estado)}>
+            <option value="">Todas</option>
+            <option value="vigentes">Vigentes</option>
+            <option value="anuladas">Anuladas</option>
+          </select>
+        </label>
+        <label>
+          <span>Saldo</span>
+          <select value={saldo} onChange={(e) => setSaldo(e.target.value as typeof saldo)}>
+            <option value="">Todas</option>
+            <option value="con_saldo">Con saldo pendiente</option>
+            <option value="pagadas">Pagadas</option>
+          </select>
+        </label>
+        {sesion.sucursales.length > 1 && (
+          <label>
+            <span>Sucursal</span>
+            <select value={sucursalId} onChange={(e) => setSucursalId(e.target.value)}>
+              <option value="">Todas</option>
+              {sesion.sucursales.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label>
+          <span>Desde</span>
+          <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
+        </label>
+        <label>
+          <span>Hasta</span>
+          <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
+        </label>
+      </div>
+
+      <TablaDatos<VentaListado>
+        ruta="/ventas"
+        etiqueta="Ventas"
+        columnas={COLUMNAS}
+        claveFila={(v) => v.id}
+        buscador="Número de venta o nombre del paciente"
+        ordenInicial={{ columna: "fecha", direccion: "desc" }}
+        filtros={filtros}
+        vacio={{
+          titulo: "No hay ventas con estos filtros",
+          descripcion: puede(PERMISO_REGISTRAR) ? "Registra una con «Nueva venta» o desde el cotizador." : undefined,
+        }}
+      />
+    </>
+  );
+}

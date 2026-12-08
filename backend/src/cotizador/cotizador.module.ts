@@ -8,5 +8,7 @@ import { MaterialesService } from './materiales.service';
 @Module({
   controllers: [CotizadorController],
   providers: [CotizadorService, MaterialesService, CargaCotizadorService],
+  // Ventas (H8) usa el mismo cálculo de precio de los cristales.
+  exports: [CotizadorService],
 })
 export class CotizadorModule {}
