@@ -56,7 +56,7 @@ export default function MediosPagoPage() {
         <div>
           <h1>Medios de pago</h1>
           <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
-            Formas de cobro que se eligen al registrar un anticipo o un pago. La caja (próximamente) los usará para separar los ingresos.
+            Formas de cobro que se eligen al registrar un anticipo o un pago. La caja los usa para separar los ingresos y egresos.
           </p>
         </div>
       </div>

@@ -414,3 +414,21 @@ BEGIN
   END IF;
 END
 $$;
+
+-- =====================================================================
+-- Caja (H9). Tipos de egreso de EJEMPLO: la lista real está pendiente de NALUX.
+-- El ingreso del anticipo de la venta 000001 lo crea el trigger de pagos (V011).
+-- =====================================================================
+INSERT INTO tipos_egreso (id, organizacion_id, nombre) VALUES
+  ('a0000000-0000-4000-8000-000000000441', 'a0000000-0000-4000-8000-000000000001', 'Gastos menores (ejemplo)'),
+  ('a0000000-0000-4000-8000-000000000442', 'a0000000-0000-4000-8000-000000000001', 'Compra de insumos (ejemplo)'),
+  ('b0000000-0000-4000-8000-000000000441', 'b0000000-0000-4000-8000-000000000001', 'Gastos menores (ejemplo)')
+ON CONFLICT (id) DO NOTHING;
+
+-- Un egreso manual de Norte (Central, administradora, efectivo).
+INSERT INTO movimientos_caja (id, organizacion_id, sucursal_id, usuario_id, tipo, origen, monto, medio_pago_id,
+                              tipo_egreso_id, descripcion, comprobante_numero, creado_en)
+VALUES ('a0000000-0000-4000-8000-000000000451', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000000b1',
+        'a0000000-0000-4000-8000-0000000000a1', 'egreso', 'egreso_manual', 20.00, 'a0000000-0000-4000-8000-000000000401',
+        'a0000000-0000-4000-8000-000000000441', 'Artículos de limpieza (ejemplo)', 'REC-001', '2026-12-01 12:00-04')
+ON CONFLICT (id) DO NOTHING;

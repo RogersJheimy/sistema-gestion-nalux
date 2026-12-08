@@ -296,12 +296,18 @@ Preguntas abiertas después de H8, parte B:
 | K2 | Suma todo: anticipos, saldos, ventas directas, pedidos | [C] (16:58) |
 | K3 | Cada vendedor ve **su propia caja** | [C] (20:00) |
 | K4 | Total por sucursal y detalle de quién realizó cada movimiento | [C] (16:58) |
+| K5 | El egreso que genera **anular una venta** (reverso de cada pago) queda a nombre de **quien anula**, en la sucursal donde se cobró ese pago | [R] Roger, 08/12/2026 |
+| K6 | Un egreso manual mal registrado **se anula con motivo** (no se borra ni se edita) y deja de sumar. Los movimientos de una venta no se anulan en caja: se anula la venta | [R] Roger, 08/12/2026 |
+| K7 | Comprobante de un egreso: **número** (texto) opcional y **archivo** opcional (JPG, PNG, WebP o PDF, hasta 5 MB), guardado como las fotos de la consulta | [R] Roger, 08/12/2026 |
 
-Preguntas:
-- [?] ¿Hay apertura y cierre de caja? ¿Por día, por turno o por usuario?
-- [?] ¿Qué egresos se registran (gastos menores, pagos a proveedores, compras de pedidos)?
-- [?] ¿Cómo se hace hoy el arqueo y qué se hace con las diferencias?
-- [?] ¿El administrador de sucursal ve la caja de su sucursal? (ver la sección 8)
+Implementado en H9 (08/12/2026): cada pago genera su ingreso y cada reversión su egreso en la misma transacción (trigger de la base); "Mi caja" (`caja.ver_propia`) y "Caja de la sucursal" (`caja.ver_sucursal`) con totales por medio, por usuario y por sucursal; egresos manuales con tipo de un catálogo editable (`caja.administrar`). Los tipos de egreso de la semilla son de ejemplo.
+
+Preguntas (apertura, cierre y arqueo **no implementados** hasta que la dueña responda):
+- [?] ¿Hay apertura y cierre de caja? ¿Por día, por turno o por usuario? ¿Con monto inicial (fondo de cambio)?
+- [?] ¿Se puede cobrar una venta sin una caja abierta?
+- [?] ¿Qué egresos se registran (gastos menores, pagos a proveedores, compras de pedidos)? Hoy el catálogo es editable.
+- [?] ¿Cómo se hace hoy el arqueo? ¿Solo del efectivo o de cada medio de pago? ¿Quién revisa y qué se hace con las diferencias?
+- [?] ¿El administrador de sucursal ve la caja de su sucursal? (ver la sección 8). Hoy depende de la casilla `caja.ver_sucursal`.
 
 ---
 

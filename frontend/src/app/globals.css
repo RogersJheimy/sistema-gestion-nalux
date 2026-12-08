@@ -382,7 +382,7 @@ html[data-tema="oscuro"] .sistema .btn-peligro { color: #1a0a08; }
 }
 .buscador input:focus { outline: 2px solid var(--foco); outline-offset: 1px; }
 
-.tabla-caja { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio-tarjeta); overflow-x: auto; }
+.tabla-caja { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio-tarjeta); overflow-x: auto; position: relative; }
 .tabla { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; transition: opacity 0.15s; }
 .tabla-actualizando { opacity: 0.55; }
 .tabla th { background: var(--negro); color: var(--dorado); text-align: left; padding: 0 20px; height: 48px; font-weight: 600; white-space: nowrap; }
@@ -722,3 +722,14 @@ html[data-tema="oscuro"] .sistema .btn-peligro { color: #1a0a08; }
 
 .lista-historial { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .lista-historial li { padding: 8px 12px; border-left: 3px solid var(--dorado); background: var(--superficie-suave); border-radius: 0 var(--radio) var(--radio) 0; }
+
+/* Caja (H9): cifras del resumen y tablas de totales. */
+.grilla-cifras { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.cifra { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; font-size: 13px; }
+.cifra strong { font-size: 22px; color: var(--texto); font-variant-numeric: tabular-nums; }
+.cifra-destacada { border-color: var(--dorado); }
+.envoltura-totales { overflow-x: auto; }
+.tabla-totales { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tabla-totales th, .tabla-totales td { padding: 6px 4px; border-bottom: 1px solid var(--linea); text-align: right; white-space: nowrap; }
+.tabla-totales th[scope="row"], .tabla-totales thead th:first-child { text-align: left; font-weight: 500; white-space: normal; }
+.tabla-totales thead th { font-size: 12px; font-weight: 500; color: var(--texto-suave); }

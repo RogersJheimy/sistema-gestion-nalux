@@ -11,6 +11,7 @@ import { ContextoModule } from './contexto/contexto.module';
 import { PacientesModule } from './pacientes/pacientes.module';
 import { SaludModule } from './salud/salud.module';
 import { VentasModule } from './ventas/ventas.module';
+import { CajaModule } from './caja/caja.module';
 
 /**
  * Módulo raíz.
@@ -47,6 +48,7 @@ import { VentasModule } from './ventas/ventas.module';
     ClinicaModule,
     CotizadorModule,
     VentasModule,
+    CajaModule,
   ],
 })
 export class AppModule {}

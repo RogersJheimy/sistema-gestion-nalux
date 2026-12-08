@@ -65,7 +65,7 @@ export const MODULOS: Modulo[] = [
     descripcion: "Ingresos y egresos de caja por sucursal y por usuario.",
     icono: "caja",
     permisos: ["caja.ver_propia", "caja.ver_sucursal"],
-    disponible: false,
+    disponible: true,
   },
   {
     slug: "reportes",
@@ -88,7 +88,7 @@ export const MODULOS: Modulo[] = [
     nombre: "Administración",
     descripcion: "Usuarios, permisos, sucursales y campañas, configuración de la óptica y auditoría.",
     icono: "administracion",
-    permisos: ["usuarios.administrar", "sucursales.administrar", "configuracion.administrar", "auditoria.ver", "ventas.administrar"],
+    permisos: ["usuarios.administrar", "sucursales.administrar", "configuracion.administrar", "auditoria.ver", "ventas.administrar", "caja.administrar"],
     disponible: true,
   },
 ];

@@ -152,6 +152,8 @@ describe('H8 · Ventas y pagos', () => {
         await dueno.query('UPDATE stock SET cantidad = cantidad - $3 WHERE variante_id = $1 AND sucursal_id = $2', [n.variante_id, n.sucursal_id, n.neto]);
       }
       await dueno.query('DELETE FROM movimientos_stock WHERE venta_id = ANY($1::uuid[])', [ventas]);
+      // Cada pago tiene su movimiento de caja (H9).
+      await dueno.query('DELETE FROM movimientos_caja WHERE venta_id = ANY($1::uuid[]) OR creado_en >= $2', [ventas, inicio]);
       await dueno.query('DELETE FROM pagos WHERE venta_id = ANY($1::uuid[]) AND pago_revertido_id IS NOT NULL', [ventas]);
       await dueno.query('DELETE FROM pagos WHERE venta_id = ANY($1::uuid[])', [ventas]);
       await dueno.query('DELETE FROM pagos WHERE creado_en >= $1 AND pago_revertido_id IS NOT NULL', [inicio]);

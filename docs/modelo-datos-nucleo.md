@@ -392,6 +392,17 @@ Decisiones V15–V20 de `docs/requisitos-nalux.md` (pendientes de validar con la
 - `nalux_app`: SELECT, INSERT y UPDATE en `etapas_orden`; en `ordenes_trabajo` SELECT, INSERT y `UPDATE (laboratorio, montura, indicaciones, fecha_prometida)` (la graduación y la etapa actual no se tocan desde la API); en el historial SELECT e INSERT; nunca DELETE.
 - Auditoría: `crear`, `editar` (cambios de los datos del laboratorio), `cambiar_etapa` (entidad `orden`); `crear`, `editar`, `desactivar`, `reactivar`, `mover` (entidad `etapa_orden`); `ver_ordenes_pagos` (entidad `paciente`, al abrir la pestaña, porque muestra la graduación).
 
+### 3.19 Caja (V011, H9)
+Decisiones K1–K7 de `docs/requisitos-nalux.md`. Tablas con `organizacion_id`, RLS y FK compuestas. La migración no trae tipos de egreso: los de ejemplo están solo en `semillas/demo.sql`.
+- `tipos_egreso`: catálogo editable, `nombre` único por óptica sin tildes, `activo`.
+- `movimientos_caja`: `sucursal_id`, `usuario_id`, `tipo` (`ingreso`/`egreso`), `origen` (`pago`, `reversion`, `egreso_manual`), `monto` siempre positivo (el signo lo da el tipo), `medio_pago_id`; `pago_id` (único) y `venta_id` para los de una venta; `tipo_egreso_id`, `descripcion`, `comprobante_numero` y archivo (`comprobante_ruta`, `comprobante_tipo`, `comprobante_nombre`, en `ARCHIVOS_DIR/<organización>/caja/`) para los manuales; `motivo_anulacion`, `anulado_en`, `anulado_por` (solo egresos manuales, K6); `creado_en` con `clock_timestamp()`. Una restricción CHECK exige los campos de cada origen.
+- Trigger `registrar_pago_en_caja()` (AFTER INSERT ON `pagos`, SECURITY DEFINER): cada pago genera su ingreso y cada reversión su egreso, con la sucursal, el usuario y el medio de la fila de `pagos` (K5). Así ningún camino de la API puede olvidarlo, y si el pago falla no queda movimiento. La migración pasó a caja los pagos que ya existían.
+- Trigger `proteger_movimiento_caja()`: un movimiento de origen `pago` o `reversion` insertado fuera del trigger anterior → `NX007`; cambiar un movimiento ya anulado o de una venta → `NX008`.
+- Permiso nuevo `caja.administrar` (catálogo de tipos de egreso). Los de V001: `caja.ver_propia`, `caja.ver_sucursal`, `caja.registrar_egreso`.
+- `nalux_app`: SELECT, INSERT y UPDATE en `tipos_egreso`; en `movimientos_caja` SELECT, INSERT y `UPDATE (motivo_anulacion, anulado_en, anulado_por)`; nunca DELETE.
+- Auditoría: `registrar_egreso`, `anular_egreso` (entidad `movimiento_caja`); `exportar` (entidad `caja`); `crear`, `editar`, `desactivar`, `reactivar` (entidad `tipo_egreso`). Los ingresos de los pagos quedan auditados por la venta (`registrar_pago`, `anular`).
+- **Pendiente (sin implementar):** apertura, cierre y arqueo. Diseño propuesto: `sesiones_caja` (sucursal, usuario, abierta en/por, monto inicial, cerrada en/por, observación), `arqueos_caja` (por sesión y medio: esperado, contado, diferencia) y, después, `movimientos_caja.sesion_caja_id`. Depende de las preguntas de la sección 6 de los requisitos.
+
 ---
 
 ## 7. Preguntas que todavía afectan al núcleo

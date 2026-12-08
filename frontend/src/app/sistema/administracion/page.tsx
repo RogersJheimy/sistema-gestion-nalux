@@ -44,6 +44,12 @@ const SECCIONES: Seccion[] = [
     permisos: ["ventas.administrar"],
   },
   {
+    href: "/sistema/administracion/tipos-egreso",
+    titulo: "Tipos de egreso",
+    descripcion: "Conceptos de los egresos de caja (gastos menores, insumos…). Se desactivan, no se borran.",
+    permisos: ["caja.administrar"],
+  },
+  {
     href: "/sistema/administracion/auditoria",
     titulo: "Auditoría",
     descripcion: "Quién hizo qué y cuándo: ingresos, cambios de datos, permisos y exportaciones.",
