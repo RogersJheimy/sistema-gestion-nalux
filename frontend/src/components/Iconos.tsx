@@ -146,6 +146,7 @@ const TRAZOS = {
   flechaArriba: <path d="M12 19V5M6 11l6-6 6 6" />,
   flechaAbajo: <path d="M12 5v14M6 13l6 6 6-6" />,
   ordenar: <path d="M8 9l4-4 4 4M8 15l4 4 4-4" />,
+  filtro: <path d="M4 5h16M7 12h10M10 19h4" />,
   anterior: <path d="M15 6l-6 6 6 6" />,
   siguiente: <path d="M9 6l6 6-6 6" />,
 } as const;

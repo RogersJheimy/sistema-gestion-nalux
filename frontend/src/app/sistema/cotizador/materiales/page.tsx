@@ -61,7 +61,7 @@ export default function MaterialesPage() {
       <div className="pagina-encabezado">
         <div>
           <h1>Materiales y precios</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Cada material tiene su tabla de precios por rangos de esfera y cilindro. Abre un material para ver o editar sus tarifas.
           </p>
         </div>
@@ -80,46 +80,47 @@ export default function MaterialesPage() {
         </div>
       )}
 
-      <div className="barra-filtros" role="group" aria-label="Filtros">
-        <label>
-          <span>Tipo de lente</span>
-          <select value={tipoLenteId} onChange={(e) => setTipoLenteId(e.target.value)}>
-            <option value="">Todos</option>
-            {opciones.tipo_lente.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.nombre}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Tratamiento</span>
-          <select value={tratamientoId} onChange={(e) => setTratamientoId(e.target.value)}>
-            <option value="">Todos</option>
-            {opciones.tratamiento.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.nombre}
-              </option>
-            ))}
-          </select>
-        </label>
-        {administrar && (
-          <label>
-            <span>Estado</span>
-            <select value={estado} onChange={(e) => setEstado(e.target.value as EstadoFiltro)}>
-              <option value="activos">Activos</option>
-              <option value="inactivos">Inactivos</option>
-              <option value="todos">Todos</option>
-            </select>
-          </label>
-        )}
-        <label className="casilla" style={{ alignSelf: "end" }}>
-          <input type="checkbox" checked={sinTarifas} onChange={(e) => setSinTarifas(e.target.checked)} />
-          Solo sin precios vigentes
-        </label>
-      </div>
-
       <TablaDatos<MaterialListado>
+        panelFiltros={
+          <div className="barra-filtros" role="group" aria-label="Filtros">
+            <label>
+              <span>Tipo de lente</span>
+              <select value={tipoLenteId} onChange={(e) => setTipoLenteId(e.target.value)}>
+                <option value="">Todos</option>
+                {opciones.tipo_lente.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.nombre}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Tratamiento</span>
+              <select value={tratamientoId} onChange={(e) => setTratamientoId(e.target.value)}>
+                <option value="">Todos</option>
+                {opciones.tratamiento.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.nombre}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {administrar && (
+              <label>
+                <span>Estado</span>
+                <select value={estado} onChange={(e) => setEstado(e.target.value as EstadoFiltro)}>
+                  <option value="activos">Activos</option>
+                  <option value="inactivos">Inactivos</option>
+                  <option value="todos">Todos</option>
+                </select>
+              </label>
+            )}
+            <label className="casilla self-fin">
+              <input type="checkbox" checked={sinTarifas} onChange={(e) => setSinTarifas(e.target.checked)} />
+              Solo sin precios vigentes
+            </label>
+          </div>
+        }
         ruta="/cotizador/materiales"
         etiqueta="Materiales"
         columnas={columnas}

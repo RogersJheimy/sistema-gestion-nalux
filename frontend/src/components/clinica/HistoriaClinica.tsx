@@ -57,8 +57,8 @@ export function HistoriaClinica({
 
   return (
     <div className="pila">
-      <div className="pagina-encabezado" style={{ margin: 0 }}>
-        <h2 className="subtitulo-formulario" style={{ margin: 0 }}>
+      <div className="pagina-encabezado m-0">
+        <h2 className="subtitulo-formulario m-0">
           Consultas
         </h2>
         {nueva}
@@ -98,8 +98,8 @@ export function HistoriaClinica({
         </div>
       )}
 
-      <div className="pagina-encabezado" style={{ margin: "8px 0 0" }}>
-        <h2 className="subtitulo-formulario" style={{ margin: 0 }}>
+      <div className="pagina-encabezado mt-2 mb-0">
+        <h2 className="subtitulo-formulario m-0">
           Medidas
         </h2>
         {registrar && !registrando && (
@@ -108,7 +108,7 @@ export function HistoriaClinica({
           </button>
         )}
       </div>
-      <p className="texto-suave" style={{ margin: 0, fontSize: 14 }}>
+      <p className="texto-suave m-0 fs-md">
         Refracciones finales de las consultas cerradas y recetas externas. El cotizador usa la más reciente.
         {pacienteExterno && registrar && " Paciente externo: registra aquí la receta que trajo."}
       </p>
@@ -193,7 +193,7 @@ export function HistoriaClinica({
           avisos.mostrar({ tipo: "exito", mensaje: "Receta externa anulada." });
         }}
       >
-        <p style={{ margin: 0 }}>
+        <p className="m-0">
           Dejará de aparecer en la historia y el cotizador ya no la usará. No se borra: queda registrada como anulada. Si tenía un error, regístrala de
           nuevo.
         </p>

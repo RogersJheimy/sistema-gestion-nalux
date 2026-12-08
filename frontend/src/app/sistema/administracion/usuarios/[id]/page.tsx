@@ -161,7 +161,7 @@ export default function UsuarioPage() {
           setNuevaContrasena("");
         }}
       >
-        <p style={{ marginTop: 0 }}>
+        <p className="mt-0">
           Escribe la nueva contraseña de {u.nombre_completo} (al menos 8 caracteres) y entrégasela en privado.
           {esUnoMismo ? " Se cerrarán tus otras sesiones abiertas." : " Se cerrarán sus sesiones abiertas."}
         </p>

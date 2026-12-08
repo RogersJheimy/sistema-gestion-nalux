@@ -49,7 +49,7 @@ export default function SucursalesPage() {
             ← Administración
           </Link>
           <h1>Sucursales y campañas</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Una campaña funciona como otra sucursal; cuando termina, deja de poder elegirse para trabajar.
           </p>
         </div>

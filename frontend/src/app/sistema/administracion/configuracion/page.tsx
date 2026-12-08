@@ -309,7 +309,7 @@ function Logo({ organizacion, alCambiar }: { organizacion: DatosOrganizacion; al
       </div>
       <div className="logo-acciones">
         <h2 className="subtitulo-formulario">Logo</h2>
-        <p className="texto-suave" style={{ margin: 0, fontSize: 14 }}>
+        <p className="texto-suave m-0 fs-md">
           PNG, JPG o WebP de hasta 512 KB. Se usará en las impresiones (recetas, órdenes).
           {logo ? ` Actualizado: ${fechaHora(logo.actualizadoEn)}.` : ""}
         </p>
@@ -319,6 +319,8 @@ function Logo({ organizacion, alCambiar }: { organizacion: DatosOrganizacion; al
           accept="image/png,image/jpeg,image/webp"
           className="solo-lector"
           id="archivo-logo"
+          aria-label="Archivo del logo"
+          tabIndex={-1}
           onChange={(e) => elegir(e.target.files?.[0])}
         />
         <div className="botones-fila">

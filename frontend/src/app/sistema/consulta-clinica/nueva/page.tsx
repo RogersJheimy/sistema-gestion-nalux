@@ -84,7 +84,7 @@ function NuevaConsulta() {
             ← Consulta clínica
           </Link>
           <h1>Nueva consulta</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Se registra en {sucursalActiva ? <strong>{sucursalActiva.nombre}</strong> : "la sucursal activa"}. Los antecedentes y la última refracción
             final del paciente se copian para que solo actualices lo que cambió.
           </p>
@@ -97,7 +97,7 @@ function NuevaConsulta() {
             Paciente <span className="obligatorio" aria-hidden="true">*</span>
           </span>
           {paciente ? (
-            <div className="botones-fila" style={{ alignItems: "center" }}>
+            <div className="botones-fila items-centro">
               <strong>
                 {paciente.apellidos}, {paciente.nombres}
               </strong>
@@ -124,7 +124,7 @@ function NuevaConsulta() {
                 aria-invalid={errorPaciente ? true : undefined}
               />
               {resultados && (
-                <ul className="lista-notas" aria-label="Pacientes encontrados" style={{ marginTop: 8 }}>
+                <ul className="lista-notas mt-2" aria-label="Pacientes encontrados">
                   {resultados.length === 0 && <li className="texto-suave">Sin resultados. Revisa el nombre o regístralo en Pacientes.</li>}
                   {resultados.map((p) => (
                     <li key={p.id}>

@@ -63,7 +63,7 @@ export default function PacientesPage() {
       <div className="pagina-encabezado">
         <div>
           <h1>Pacientes</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Pacientes de la óptica, compartidos entre sus sucursales.
           </p>
         </div>
@@ -74,39 +74,40 @@ export default function PacientesPage() {
         )}
       </div>
 
-      <div className="barra-filtros" role="group" aria-label="Filtros del listado">
-        <label>
-          <span>Tipo</span>
-          <select value={tipo} onChange={(e) => setTipo(e.target.value as TipoPaciente | "")}>
-            <option value="">Todos</option>
-            <option value="propio">Propios</option>
-            <option value="externo">Externos</option>
-          </select>
-        </label>
-        <label>
-          <span>Registrado en</span>
-          <select value={sucursalId} onChange={(e) => setSucursalId(e.target.value)}>
-            <option value="">Todas las sucursales</option>
-            {sucursales.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nombre}
-                {s.tipo === "campana" ? " (campaña)" : ""}
-                {!s.activo ? " (inactiva)" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Estado</span>
-          <select value={estado} onChange={(e) => setEstado(e.target.value as EstadoFiltro)}>
-            <option value="activos">Activos</option>
-            <option value="inactivos">Inactivos</option>
-            <option value="todos">Todos</option>
-          </select>
-        </label>
-      </div>
-
       <TablaDatos<PacienteListado>
+        panelFiltros={
+          <div className="barra-filtros" role="group" aria-label="Filtros del listado">
+            <label>
+              <span>Tipo</span>
+              <select value={tipo} onChange={(e) => setTipo(e.target.value as TipoPaciente | "")}>
+                <option value="">Todos</option>
+                <option value="propio">Propios</option>
+                <option value="externo">Externos</option>
+              </select>
+            </label>
+            <label>
+              <span>Registrado en</span>
+              <select value={sucursalId} onChange={(e) => setSucursalId(e.target.value)}>
+                <option value="">Todas las sucursales</option>
+                {sucursales.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.nombre}
+                    {s.tipo === "campana" ? " (campaña)" : ""}
+                    {!s.activo ? " (inactiva)" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Estado</span>
+              <select value={estado} onChange={(e) => setEstado(e.target.value as EstadoFiltro)}>
+                <option value="activos">Activos</option>
+                <option value="inactivos">Inactivos</option>
+                <option value="todos">Todos</option>
+              </select>
+            </label>
+          </div>
+        }
         ruta="/pacientes"
         etiqueta="Pacientes"
         columnas={COLUMNAS}
@@ -115,6 +116,7 @@ export default function PacientesPage() {
         alBuscar={setBusqueda}
         ordenInicial={{ columna: "apellidos", direccion: "asc" }}
         filtros={filtros}
+        filtrosActivos={[tipo, sucursalId, estado !== "activos"].filter(Boolean).length}
         vacio={{
           titulo: estado === "inactivos" ? "No hay pacientes inactivos" : "No hay pacientes con estos filtros",
           descripcion: puede("pacientes.crear") ? "Registra uno con «Nuevo paciente»." : undefined,

@@ -81,7 +81,7 @@ function Ficha() {
               <Insignia tono="error">Anulada</Insignia>
             )}
           </h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             {fechaHora(venta.creado_en)} · {venta.sucursal.nombre} · vendió {venta.vendedor.nombre}
           </p>
         </div>
@@ -144,13 +144,13 @@ function Ficha() {
               <tr>
                 <th scope="col">Detalle</th>
                 <th scope="col">Tipo</th>
-                <th scope="col" style={{ textAlign: "right" }}>
+                <th scope="col" className="num">
                   Cantidad
                 </th>
-                <th scope="col" style={{ textAlign: "right" }}>
+                <th scope="col" className="num">
                   Precio
                 </th>
-                <th scope="col" style={{ textAlign: "right" }}>
+                <th scope="col" className="num">
                   Subtotal
                 </th>
               </tr>
@@ -161,16 +161,16 @@ function Ficha() {
                   <td>
                     {l.descripcion}
                     {l.tipo === "cristal" && (
-                      <div className="texto-suave" style={{ fontSize: 13 }}>
+                      <div className="texto-suave fs-sm">
                         {medidaTexto(l.esfera, l.cilindro, l.eje)}
                         {l.medida_id && " · medida del paciente"}
                       </div>
                     )}
                   </td>
                   <td>{l.tipo === "por_pedido" ? <Insignia tono="info">Por pedido</Insignia> : NOMBRE_TIPO_LINEA[l.tipo]}</td>
-                  <td style={{ textAlign: "right" }}>{l.cantidad}</td>
-                  <td style={{ textAlign: "right" }}>{bolivianos(l.precio_unitario)}</td>
-                  <td style={{ textAlign: "right", fontWeight: 600 }}>{bolivianos(l.subtotal)}</td>
+                  <td className="num">{l.cantidad}</td>
+                  <td className="num">{bolivianos(l.precio_unitario)}</td>
+                  <td className="num fw-600">{bolivianos(l.subtotal)}</td>
                 </tr>
               ))}
             </tbody>
@@ -179,7 +179,7 @@ function Ficha() {
                 <th scope="row" colSpan={4}>
                   Total
                 </th>
-                <td style={{ textAlign: "right", fontWeight: 700 }}>{bolivianos(venta.total)}</td>
+                <td className="num fw-700">{bolivianos(venta.total)}</td>
               </tr>
             </tfoot>
           </table>
@@ -193,7 +193,7 @@ function Ficha() {
           Pagos
         </h2>
         {venta.pagos.length === 0 ? (
-          <p className="texto-suave" style={{ margin: 0 }}>
+          <p className="texto-suave m-0">
             Todavía no hay pagos.
           </p>
         ) : (
@@ -206,7 +206,7 @@ function Ficha() {
                   <th scope="col">Medio</th>
                   <th scope="col">Sucursal</th>
                   <th scope="col">Registró</th>
-                  <th scope="col" style={{ textAlign: "right" }}>
+                  <th scope="col" className="num">
                     Monto
                   </th>
                 </tr>
@@ -219,7 +219,7 @@ function Ficha() {
                     <td>{p.medio_pago}</td>
                     <td>{p.sucursal}</td>
                     <td>{p.usuario}</td>
-                    <td style={{ textAlign: "right", fontWeight: 600 }}>{bolivianos(p.monto)}</td>
+                    <td className="num fw-600">{bolivianos(p.monto)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -248,7 +248,7 @@ function Ficha() {
         }}
       >
         <div className="pila">
-          <p style={{ margin: 0 }}>
+          <p className="m-0">
             No se puede deshacer. La venta queda registrada como anulada:
             {productosConStock > 0 ? ` se devuelven ${productosConStock} unidad(es) al stock de ${venta.sucursal.nombre}` : " no hay productos con stock que devolver"}
             {pagosActivos.length > 0
@@ -311,7 +311,7 @@ function RegistrarPago({ venta, alGuardar }: { venta: FichaVenta; alGuardar: (v:
 
   return (
     <form className="pila" onSubmit={enviar} noValidate style={{ borderTop: "1px solid var(--borde, #e5e5e5)", paddingTop: 12 }}>
-      <h3 className="subtitulo-formulario" style={{ margin: 0 }}>
+      <h3 className="subtitulo-formulario m-0">
         Registrar pago {sucursalActiva ? `en ${sucursalActiva.nombre}` : ""}
       </h3>
       <div className="formulario-grilla">

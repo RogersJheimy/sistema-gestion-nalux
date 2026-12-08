@@ -18,7 +18,7 @@ function ojoTexto(esfera: number | null, cilindro: number | null, ejeValor: numb
 
 function MedidaCorta({ g }: { g: Graduacion }) {
   return (
-    <span className="sin-corte" style={{ fontSize: 13 }}>
+    <span className="sin-corte fs-sm">
       OD {ojoTexto(g.esfera_od, g.cilindro_od, g.eje_od, g.add_od)}
       <br />
       OI {ojoTexto(g.esfera_oi, g.cilindro_oi, g.eje_oi, g.add_oi)}
@@ -66,8 +66,8 @@ export function OrdenesPagosPaciente({ pacienteId, pacienteActivo }: { pacienteI
 
   return (
     <div className="pila">
-      <div className="pagina-encabezado" style={{ margin: 0 }}>
-        <p style={{ margin: 0 }}>
+      <div className="pagina-encabezado m-0">
+        <p className="m-0">
           {filas.length} venta(s) · saldo pendiente <strong>{bolivianos(saldo)}</strong>
         </p>
         {nueva}
@@ -81,13 +81,13 @@ export function OrdenesPagosPaciente({ pacienteId, pacienteActivo }: { pacienteI
               <th scope="col">Tipo de lente</th>
               <th scope="col">Material</th>
               <th scope="col">Medida</th>
-              <th scope="col" style={{ textAlign: "right" }}>
+              <th scope="col" className="num">
                 Total
               </th>
-              <th scope="col" style={{ textAlign: "right" }}>
+              <th scope="col" className="num">
                 Pagado
               </th>
-              <th scope="col" style={{ textAlign: "right" }}>
+              <th scope="col" className="num">
                 Saldo
               </th>
               <th scope="col">Orden</th>
@@ -102,7 +102,7 @@ export function OrdenesPagosPaciente({ pacienteId, pacienteActivo }: { pacienteI
                     {f.venta_numero}
                   </Link>
                   {f.otros.length > 0 && (
-                    <div className="texto-suave" style={{ fontSize: 13 }}>
+                    <div className="texto-suave fs-sm">
                       {f.otros.join(" · ")}
                     </div>
                   )}
@@ -110,9 +110,9 @@ export function OrdenesPagosPaciente({ pacienteId, pacienteActivo }: { pacienteI
                 <td>{f.tipos_lente.length ? f.tipos_lente.join(", ") : <span className="texto-suave">—</span>}</td>
                 <td>{f.materiales.length ? f.materiales.join(", ") : <span className="texto-suave">—</span>}</td>
                 <td>{f.graduacion ? <MedidaCorta g={f.graduacion} /> : <span className="texto-suave">—</span>}</td>
-                <td style={{ textAlign: "right" }}>{bolivianos(f.total)}</td>
-                <td style={{ textAlign: "right" }}>{bolivianos(f.pagado)}</td>
-                <td style={{ textAlign: "right" }}>{f.estado === "anulada" ? "—" : f.saldo > 0 ? <strong>{bolivianos(f.saldo)}</strong> : bolivianos(0)}</td>
+                <td className="num">{bolivianos(f.total)}</td>
+                <td className="num">{bolivianos(f.pagado)}</td>
+                <td className="num">{f.estado === "anulada" ? "—" : f.saldo > 0 ? <strong>{bolivianos(f.saldo)}</strong> : bolivianos(0)}</td>
                 <td>
                   {f.estado === "anulada" ? (
                     <Insignia tono="error">Venta anulada</Insignia>

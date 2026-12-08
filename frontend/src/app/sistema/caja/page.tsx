@@ -106,9 +106,9 @@ export default function CajaPage() {
           ) : (
             <strong>{m.tipo_egreso}</strong>
           )}
-          {m.descripcion && <div className="texto-suave" style={{ fontSize: 13 }}>{m.descripcion}</div>}
+          {m.descripcion && <div className="texto-suave fs-sm">{m.descripcion}</div>}
           {m.anulado && (
-            <div className="texto-suave" style={{ fontSize: 13 }}>
+            <div className="texto-suave fs-sm">
               Anulado por {m.anulado_por}: {m.motivo_anulacion}
             </div>
           )}
@@ -178,7 +178,7 @@ export default function CajaPage() {
       <div className="pagina-encabezado">
         <div>
           <h1>Caja</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Cada pago de una venta entra solo como ingreso; al anular una venta, sus pagos salen como egreso. Los egresos manuales se anulan con un
             motivo, no se borran.
           </p>
@@ -321,7 +321,7 @@ export default function CajaPage() {
         }}
       >
         <div className="pila">
-          <p style={{ margin: 0 }}>
+          <p className="m-0">
             {anulando && `${anulando.tipo_egreso} por ${bolivianos(anulando.monto)}. `}
             No se puede deshacer: el egreso queda registrado como anulado y deja de sumar en la caja.
           </p>
@@ -371,7 +371,7 @@ function TablaTotales({ titulo, filas }: { titulo: string; filas: TotalesAgrupad
     <div className="tarjeta">
       <h2 className="subtitulo-formulario">{titulo}</h2>
       {filas.length === 0 ? (
-        <p className="texto-suave" style={{ margin: 0, fontSize: 14 }}>
+        <p className="texto-suave m-0 fs-md">
           Sin movimientos.
         </p>
       ) : (

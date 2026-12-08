@@ -77,61 +77,63 @@ export default function AuditoriaPage() {
             ← Administración
           </Link>
           <h1>Auditoría</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Registro de lo que se hace en el sistema. No se puede editar ni borrar.
           </p>
         </div>
       </div>
-      <div className="barra-filtros" role="group" aria-label="Filtros de la auditoría">
-        <label>
-          <span>Usuario</span>
-          <select value={usuarioId} onChange={(e) => setUsuarioId(e.target.value)}>
-            <option value="">Todos</option>
-            {opciones.usuarios.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.nombre_completo}
-                {!u.activo ? " (inactivo)" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Sobre</span>
-          <select value={tipoEntidad} onChange={(e) => setTipoEntidad(e.target.value)}>
-            <option value="">Todo</option>
-            {opciones.entidades.map((e) => (
-              <option key={e} value={e}>
-                {entidad(e)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Acción</span>
-          <select value={tipoAccion} onChange={(e) => setTipoAccion(e.target.value)}>
-            <option value="">Todas</option>
-            {opciones.acciones.map((a) => (
-              <option key={a} value={a}>
-                {accion(a)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Desde</span>
-          <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
-        </label>
-        <label>
-          <span>Hasta</span>
-          <input type="date" value={hasta} min={desde || undefined} onChange={(e) => setHasta(e.target.value)} />
-        </label>
-        {entidadId && (
-          <button type="button" className="btn btn-borde btn-compacto" onClick={() => setEntidadId("")}>
-            Quitar filtro de registro
-          </button>
-        )}
-      </div>
       <TablaDatos<RegistroAuditoria>
+        panelFiltros={
+          <div className="barra-filtros" role="group" aria-label="Filtros de la auditoría">
+            <label>
+              <span>Usuario</span>
+              <select value={usuarioId} onChange={(e) => setUsuarioId(e.target.value)}>
+                <option value="">Todos</option>
+                {opciones.usuarios.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.nombre_completo}
+                    {!u.activo ? " (inactivo)" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Sobre</span>
+              <select value={tipoEntidad} onChange={(e) => setTipoEntidad(e.target.value)}>
+                <option value="">Todo</option>
+                {opciones.entidades.map((e) => (
+                  <option key={e} value={e}>
+                    {entidad(e)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Acción</span>
+              <select value={tipoAccion} onChange={(e) => setTipoAccion(e.target.value)}>
+                <option value="">Todas</option>
+                {opciones.acciones.map((a) => (
+                  <option key={a} value={a}>
+                    {accion(a)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Desde</span>
+              <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
+            </label>
+            <label>
+              <span>Hasta</span>
+              <input type="date" value={hasta} min={desde || undefined} onChange={(e) => setHasta(e.target.value)} />
+            </label>
+            {entidadId && (
+              <button type="button" className="btn btn-borde btn-compacto" onClick={() => setEntidadId("")}>
+                Quitar filtro de registro
+              </button>
+            )}
+          </div>
+        }
         ruta="/auditoria"
         etiqueta="Registro de auditoría"
         columnas={COLUMNAS}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import { Icono } from "@/components/Iconos";
 import { api, mensajeDeError, type Pagina } from "@/lib/api";
 import { EstadoCarga, EstadoError, EstadoVacio } from "./Estados";
+import { FiltrosPlegables } from "./FiltrosPlegables";
 
 /**
  * Tabla de un listado del backend con paginación, orden y búsqueda EN EL SERVIDOR.
@@ -36,6 +37,10 @@ type Props<T> = {
   vacio?: { titulo: string; descripcion?: string };
   /** Botones a la derecha del buscador (exportar, nuevo…). */
   acciones?: ReactNode;
+  /** Controles de filtro (debajo del buscador; plegados en el celular). */
+  panelFiltros?: ReactNode;
+  /** Cuántos filtros difieren de los valores por defecto (se muestra en el botón del celular). */
+  filtrosActivos?: number;
   /** Cambiar este número vuelve a pedir los datos (ej. después de guardar). */
   recargar?: number;
   etiqueta: string;
@@ -54,6 +59,8 @@ export function TablaDatos<T>({
   filtros,
   vacio = { titulo: "No hay registros" },
   acciones,
+  panelFiltros,
+  filtrosActivos,
   recargar = 0,
   etiqueta,
 }: Props<T>) {
@@ -137,6 +144,7 @@ export function TablaDatos<T>({
           {acciones && <div className="tabla-acciones">{acciones}</div>}
         </div>
       )}
+      {panelFiltros && <FiltrosPlegables activos={filtrosActivos}>{panelFiltros}</FiltrosPlegables>}
 
       <div className="tabla-caja" aria-busy={cargando}>
         {error ? (

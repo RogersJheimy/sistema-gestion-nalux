@@ -52,7 +52,7 @@ export default function ConsultasPage() {
       <div className="pagina-encabezado">
         <div>
           <h1>Consulta clínica</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Consultas de la óptica. Un borrador lo completa quien lo abrió; una consulta cerrada ya no se edita, solo admite notas.
           </p>
         </div>
@@ -63,30 +63,31 @@ export default function ConsultasPage() {
         )}
       </div>
 
-      <div className="barra-filtros" role="group" aria-label="Filtros del listado">
-        <label>
-          <span>Estado</span>
-          <select value={estado} onChange={(e) => setEstado(e.target.value as EstadoConsulta | "")}>
-            <option value="">Todos</option>
-            <option value="borrador">Borradores</option>
-            <option value="cerrada">Cerradas</option>
-          </select>
-        </label>
-        <label>
-          <span>Desde</span>
-          <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
-        </label>
-        <label>
-          <span>Hasta</span>
-          <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
-        </label>
-        <label className="casilla filtro-casilla">
-          <input type="checkbox" checked={mias} onChange={(e) => setMias(e.target.checked)} />
-          <span>Solo mis consultas</span>
-        </label>
-      </div>
-
       <TablaDatos<ConsultaListado>
+        panelFiltros={
+          <div className="barra-filtros" role="group" aria-label="Filtros del listado">
+            <label>
+              <span>Estado</span>
+              <select value={estado} onChange={(e) => setEstado(e.target.value as EstadoConsulta | "")}>
+                <option value="">Todos</option>
+                <option value="borrador">Borradores</option>
+                <option value="cerrada">Cerradas</option>
+              </select>
+            </label>
+            <label>
+              <span>Desde</span>
+              <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
+            </label>
+            <label>
+              <span>Hasta</span>
+              <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
+            </label>
+            <label className="casilla filtro-casilla">
+              <input type="checkbox" checked={mias} onChange={(e) => setMias(e.target.checked)} />
+              <span>Solo mis consultas</span>
+            </label>
+          </div>
+        }
         ruta="/consultas"
         etiqueta="Consultas"
         columnas={COLUMNAS}
@@ -94,6 +95,7 @@ export default function ConsultasPage() {
         buscador="Nombre, apellido o C.I. del paciente"
         ordenInicial={{ columna: "fecha_hora", direccion: "desc" }}
         filtros={filtros}
+        filtrosActivos={Object.values(filtros).filter(Boolean).length}
         vacio={{
           titulo: "No hay consultas con estos filtros",
           descripcion: puede("clinica.registrar") ? "Abre una con «Nueva consulta» o desde la ficha del paciente." : undefined,

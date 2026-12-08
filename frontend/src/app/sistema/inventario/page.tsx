@@ -109,7 +109,7 @@ export default function InventarioPage() {
           <h1>Inventario</h1>
           <NavInventario />
           <div className="tarjeta">
-            <p style={{ margin: 0 }}>
+            <p className="m-0">
               Tienes permiso solo para la <Link href="/sistema/inventario/carga">carga masiva</Link> de productos.
             </p>
           </div>
@@ -145,7 +145,7 @@ export default function InventarioPage() {
       <div className="pagina-encabezado">
         <div>
           <h1>Inventario</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Productos y sus variantes, con el stock de cada sucursal. El stock solo cambia con movimientos.
           </p>
         </div>
@@ -160,52 +160,53 @@ export default function InventarioPage() {
 
       <LectorCodigo alEncontrar={(r) => router.push(`/sistema/inventario/productos/${r.productoId}?variante=${r.varianteId}`)} />
 
-      <div className="barra-filtros" role="group" aria-label="Filtros del listado">
-        <label>
-          <span>Categoría</span>
-          <select value={filtro.categoriaId} onChange={cambiar("categoriaId")}>
-            <option value="">Todas</option>
-            {(opciones?.categorias ?? []).map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.nombre}
-                {!c.controla_stock ? " (por pedido)" : ""}
-                {!c.activo ? " (inactiva)" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-        {selectorValores("tipoMonturaId", "Tipo de montura", opciones?.valores.tipo_montura)}
-        {selectorValores("materialId", "Material", opciones?.valores.material)}
-        {selectorValores("colorId", "Color", opciones?.valores.color)}
-        {selectorValores("marcaId", "Marca", opciones?.valores.marca)}
-        <label>
-          <span>Stock de</span>
-          <select value={filtro.sucursalId} onChange={cambiar("sucursalId")}>
-            <option value="">Todas las sucursales</option>
-            {(opciones?.sucursales ?? []).map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nombre}
-                {s.tipo === "campana" ? " (campaña)" : ""}
-                {!s.activo ? " (inactiva)" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Estado</span>
-          <select value={estado} onChange={(e) => setEstado(e.target.value as EstadoFiltro)}>
-            <option value="activos">Activos</option>
-            <option value="inactivos">Inactivos</option>
-            <option value="todos">Todos</option>
-          </select>
-        </label>
-        <label className="casilla filtro-casilla">
-          <input type="checkbox" checked={stockBajo} onChange={(e) => setStockBajo(e.target.checked)} />
-          Solo stock bajo
-        </label>
-      </div>
-
       <TablaDatos<VarianteListado>
+        panelFiltros={
+          <div className="barra-filtros" role="group" aria-label="Filtros del listado">
+            <label>
+              <span>Categoría</span>
+              <select value={filtro.categoriaId} onChange={cambiar("categoriaId")}>
+                <option value="">Todas</option>
+                {(opciones?.categorias ?? []).map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nombre}
+                    {!c.controla_stock ? " (por pedido)" : ""}
+                    {!c.activo ? " (inactiva)" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {selectorValores("tipoMonturaId", "Tipo de montura", opciones?.valores.tipo_montura)}
+            {selectorValores("materialId", "Material", opciones?.valores.material)}
+            {selectorValores("colorId", "Color", opciones?.valores.color)}
+            {selectorValores("marcaId", "Marca", opciones?.valores.marca)}
+            <label>
+              <span>Stock de</span>
+              <select value={filtro.sucursalId} onChange={cambiar("sucursalId")}>
+                <option value="">Todas las sucursales</option>
+                {(opciones?.sucursales ?? []).map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.nombre}
+                    {s.tipo === "campana" ? " (campaña)" : ""}
+                    {!s.activo ? " (inactiva)" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Estado</span>
+              <select value={estado} onChange={(e) => setEstado(e.target.value as EstadoFiltro)}>
+                <option value="activos">Activos</option>
+                <option value="inactivos">Inactivos</option>
+                <option value="todos">Todos</option>
+              </select>
+            </label>
+            <label className="casilla filtro-casilla">
+              <input type="checkbox" checked={stockBajo} onChange={(e) => setStockBajo(e.target.checked)} />
+              Solo stock bajo
+            </label>
+          </div>
+        }
         ruta="/inventario"
         etiqueta="Inventario"
         columnas={cols}
@@ -214,6 +215,7 @@ export default function InventarioPage() {
         alBuscar={setBusqueda}
         ordenInicial={{ columna: "codigo_modelo", direccion: "asc" }}
         filtros={filtros}
+        filtrosActivos={Object.values({ ...filtros, estado: estado !== "activos" }).filter(Boolean).length}
         vacio={{
           titulo: stockBajo ? "Ningún producto tiene stock bajo" : "No hay productos con estos filtros",
           descripcion: puede("inventario.editar") ? "Registra uno con «Nuevo producto» o usa la carga masiva." : undefined,

@@ -39,12 +39,10 @@ export default function LoginPage() {
           width={300}
           height={300}
           priority
-          style={{ maxWidth: "80%", height: "auto" }}
+          className="ingreso-logo"
         />
-        <p className="marca" style={{ margin: 0, fontSize: 18, color: "var(--dorado)" }}>
-          Sistema de gestión
-        </p>
-        <p style={{ margin: 0, maxWidth: 360, fontSize: 14, lineHeight: 1.6, color: "var(--texto-sobre-negro)" }}>
+        <p className="marca ingreso-titulo">Sistema de gestión</p>
+        <p className="ingreso-lema">
           Pacientes, consultas, cotizaciones, inventario, ventas, caja y web en un solo lugar.
         </p>
       </div>
@@ -53,8 +51,8 @@ export default function LoginPage() {
         {/* method="post": si el JavaScript no cargara, el navegador nunca debe poner la contraseña en la URL (GET). */}
         <form className="tarjeta" onSubmit={enviar} method="post">
           <div>
-            <h1 style={{ margin: 0, fontSize: 26, fontWeight: 600 }}>Iniciar sesión</h1>
-            <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+            <h1 className="ingreso-encabezado">Iniciar sesión</h1>
+            <p className="texto-suave subtitulo-pagina">
               Ingresa con el usuario que te asignó la administración.
             </p>
           </div>
@@ -74,10 +72,7 @@ export default function LoginPage() {
           <button type="submit" className="btn btn-principal" disabled={enviando}>
             {enviando ? "Ingresando…" : "Ingresar"}
           </button>
-          <p
-            className="texto-suave"
-            style={{ margin: 0, paddingTop: 14, borderTop: "1px solid var(--linea)", fontSize: 12, textAlign: "center" }}
-          >
+          <p className="texto-suave ingreso-pie">
             Versión de demostración · sin datos reales
           </p>
         </form>

@@ -174,7 +174,7 @@ export default function FichaPacientePage() {
           avisos.mostrar({ tipo: "exito", mensaje: actualizado.activo ? "Paciente reactivado." : "Paciente desactivado." });
         }}
       >
-        <p style={{ margin: 0 }}>
+        <p className="m-0">
           {p.activo
             ? "No se borra: deja de aparecer en el listado de activos, pero conserva su ficha e historial. Puedes reactivarlo cuando quieras."
             : "Volverá a aparecer en el listado de pacientes activos."}

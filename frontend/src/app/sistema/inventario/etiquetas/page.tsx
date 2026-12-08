@@ -105,7 +105,7 @@ function Etiquetas() {
       <div className="pagina-encabezado no-imprimir">
         <div>
           <h1>Etiquetas</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Código de barras del código interno (Code128), listo para imprimir y pegar en el producto.
           </p>
         </div>

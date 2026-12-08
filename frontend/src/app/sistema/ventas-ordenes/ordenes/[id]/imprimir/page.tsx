@@ -47,7 +47,7 @@ function Imprimir() {
             ← Venta {orden.venta.numero}
           </Link>
           <h1>Imprimir orden {orden.numero}</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Formato provisional en A5. Se reemplazará por el de la óptica.
           </p>
         </div>

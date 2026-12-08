@@ -72,7 +72,7 @@ export default function ClasificacionesPage() {
       <div className="pagina-encabezado">
         <div>
           <h1>Clasificaciones</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Tipos de lente y tratamientos para agrupar y filtrar los materiales. Son de tu óptica y opcionales en cada material.
           </p>
         </div>
@@ -158,7 +158,7 @@ export default function ClasificacionesPage() {
           setRecargar((n) => n + 1);
         }}
       >
-        <p style={{ margin: 0 }}>
+        <p className="m-0">
           {cambiando?.activo
             ? `Ya no se ofrecerá al registrar materiales. Los ${cambiando.cantidad_materiales} material(es) que la usan la conservan.`
             : "Volverá a ofrecerse al registrar materiales."}

@@ -94,7 +94,7 @@ export function VistaConsulta({ ficha, alCambiar }: { ficha: FichaConsulta; alCa
             </div>
           ))}
         {ficha.valores.length === 0 && (
-          <p className="texto-suave" style={{ margin: 0 }}>
+          <p className="texto-suave m-0">
             Sin evaluaciones registradas.
           </p>
         )}
@@ -108,7 +108,7 @@ export function VistaConsulta({ ficha, alCambiar }: { ficha: FichaConsulta; alCa
           </div>
         ))}
         {!TIPOS_REFRACCION.some(({ clave }) => hayRefraccion(ficha.refracciones[clave])) && (
-          <p className="texto-suave" style={{ margin: 0 }}>
+          <p className="texto-suave m-0">
             Sin refracción registrada.
           </p>
         )}
@@ -134,7 +134,7 @@ export function VistaConsulta({ ficha, alCambiar }: { ficha: FichaConsulta; alCa
       {cerrada && (
         <Bloque titulo="Notas posteriores">
           {ficha.notas.length === 0 ? (
-            <p className="texto-suave" style={{ margin: 0 }}>
+            <p className="texto-suave m-0">
               Sin notas. La consulta cerrada no se edita: las aclaraciones se agregan como nota.
             </p>
           ) : (
@@ -154,7 +154,7 @@ export function VistaConsulta({ ficha, alCambiar }: { ficha: FichaConsulta; alCa
               <label htmlFor={`nota-${ficha.id}`}>Nueva nota</label>
               <textarea id={`nota-${ficha.id}`} value={nota} maxLength={4000} onChange={(e) => setNota(e.target.value)} aria-invalid={errorNota ? true : undefined} />
               {errorNota && <span className="campo-error">{errorNota}</span>}
-              <div className="botones-fila" style={{ marginTop: 8 }}>
+              <div className="botones-fila mt-2">
                 <button type="button" className="btn btn-borde" onClick={agregarNota} disabled={enviando}>
                   {enviando ? "Agregando…" : "Agregar nota"}
                 </button>
@@ -212,7 +212,7 @@ export function TablaRefraccion({ r, final }: { r: Refraccion; final: boolean })
         </table>
       </div>
       {final && r.dip_total !== null && (
-        <p style={{ margin: "8px 0 0" }}>
+        <p className="mt-2 mb-0">
           <strong>DIP total:</strong> {r.dip_total.toFixed(1)} mm
         </p>
       )}

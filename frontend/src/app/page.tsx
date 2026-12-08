@@ -127,7 +127,7 @@ export default function WebInstitucional() {
       <section className="seccion seccion-marfil" id="ubicacion">
         <div className="web-contenedor" style={{ display: "flex", flexWrap: "wrap", gap: 32 }}>
           <div style={{ flex: "1 1 320px", display: "flex", flexDirection: "column", gap: 14 }}>
-            <h2 className="marca" style={{ margin: 0 }}>
+            <h2 className="marca m-0">
               Visítanos
             </h2>
             <p className="texto-suave" style={{ margin: 0, fontSize: 16 }}>[Dirección de la óptica]</p>

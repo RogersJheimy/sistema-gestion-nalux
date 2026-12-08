@@ -39,7 +39,7 @@ export default function PlantillasPage() {
             ← Administración
           </Link>
           <h1>Plantillas de rol</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Cambiar una plantilla no cambia a los usuarios ya creados: sus permisos se guardan en cada usuario.
           </p>
         </div>

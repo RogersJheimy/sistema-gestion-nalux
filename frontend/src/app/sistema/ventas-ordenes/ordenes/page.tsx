@@ -70,59 +70,60 @@ export default function OrdenesPage() {
       <div className="pagina-encabezado">
         <div>
           <h1>Ventas y órdenes</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Cada venta con cristales genera su orden de trabajo. Abre la orden para cambiar su etapa o imprimirla.
           </p>
         </div>
       </div>
       <NavVentas />
 
-      <div className="barra-filtros" role="group" aria-label="Filtros del listado">
-        <label>
-          <span>Estado</span>
-          <select value={estado} onChange={(e) => setEstado(e.target.value as typeof estado)}>
-            <option value="pendientes">Pendientes</option>
-            <option value="cerradas">Cerradas</option>
-            <option value="anuladas">De ventas anuladas</option>
-            <option value="todas">Todas</option>
-          </select>
-        </label>
-        <label>
-          <span>Etapa</span>
-          <select value={etapaId} onChange={(e) => setEtapaId(e.target.value)}>
-            <option value="">Todas</option>
-            {etapas.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.nombre}
-                {e.activo ? "" : " (inactiva)"}
-              </option>
-            ))}
-          </select>
-        </label>
-        {sesion.sucursales.length > 1 && (
-          <label>
-            <span>Sucursal</span>
-            <select value={sucursalId} onChange={(e) => setSucursalId(e.target.value)}>
-              <option value="">Todas</option>
-              {sesion.sucursales.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.nombre}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label>
-          <span>Desde</span>
-          <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
-        </label>
-        <label>
-          <span>Hasta</span>
-          <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
-        </label>
-      </div>
-
       <TablaDatos<OrdenListado>
+        panelFiltros={
+          <div className="barra-filtros" role="group" aria-label="Filtros del listado">
+            <label>
+              <span>Estado</span>
+              <select value={estado} onChange={(e) => setEstado(e.target.value as typeof estado)}>
+                <option value="pendientes">Pendientes</option>
+                <option value="cerradas">Cerradas</option>
+                <option value="anuladas">De ventas anuladas</option>
+                <option value="todas">Todas</option>
+              </select>
+            </label>
+            <label>
+              <span>Etapa</span>
+              <select value={etapaId} onChange={(e) => setEtapaId(e.target.value)}>
+                <option value="">Todas</option>
+                {etapas.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.nombre}
+                    {e.activo ? "" : " (inactiva)"}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {sesion.sucursales.length > 1 && (
+              <label>
+                <span>Sucursal</span>
+                <select value={sucursalId} onChange={(e) => setSucursalId(e.target.value)}>
+                  <option value="">Todas</option>
+                  {sesion.sucursales.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.nombre}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label>
+              <span>Desde</span>
+              <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
+            </label>
+            <label>
+              <span>Hasta</span>
+              <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
+            </label>
+          </div>
+        }
         ruta="/ordenes"
         etiqueta="Órdenes de trabajo"
         columnas={COLUMNAS}

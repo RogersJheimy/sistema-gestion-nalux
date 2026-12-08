@@ -113,7 +113,7 @@ export default function CargaMasivaPage() {
       <div className="pagina-encabezado">
         <div>
           <h1>Carga masiva de productos</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Registra muchos productos nuevos desde un Excel. Se guarda todo o nada: con un solo error no se guarda ninguna fila.
           </p>
         </div>
@@ -124,7 +124,7 @@ export default function CargaMasivaPage() {
         <h2 id="paso-1" className="subtitulo-formulario">
           1. Descarga la plantilla
         </h2>
-        <p style={{ margin: 0, fontSize: 14 }}>
+        <p className="m-0 fs-md">
           Trae una hoja de ejemplo, las instrucciones de cada columna y los valores válidos de tus catálogos.
           {!costos && " No incluye el precio de compra: no tienes permiso para ver costos."} Una fila por variante: las filas con el mismo
           código de modelo forman un solo producto.
@@ -161,7 +161,7 @@ export default function CargaMasivaPage() {
           />
           Crear los valores que falten: categorías, colores, marcas y demás que no existan (las categorías nuevas llevan stock)
         </label>
-        <p className="texto-suave" style={{ margin: 0, fontSize: 14 }}>
+        <p className="texto-suave m-0 fs-md">
           El stock inicial entra en {sucursalActiva ? <strong>{sucursalActiva.nombre}</strong> : "la sucursal activa (elige una arriba)"}.
         </p>
         <div>
@@ -213,7 +213,7 @@ export default function CargaMasivaPage() {
 
           {resultado.totalErrores > 0 ? (
             <>
-              <p className="mensaje-error" role="alert" style={{ margin: 0 }}>
+              <p className="mensaje-error m-0" role="alert">
                 El archivo tiene {resultado.totalErrores} error(es). Corrígelos en el Excel y vuelve a subirlo: no se guardó nada.
                 {resultado.totalErrores > resultado.errores.length && ` Se muestran los primeros ${resultado.errores.length}.`}
               </p>
@@ -240,18 +240,18 @@ export default function CargaMasivaPage() {
               </div>
             </>
           ) : resultado.filas === 0 ? (
-            <p className="mensaje-error" style={{ margin: 0 }}>
+            <p className="mensaje-error m-0">
               El archivo no tiene filas para cargar.
             </p>
           ) : (
-            <p className="aviso-carga aviso-carga-exito" style={{ margin: 0 }}>
+            <p className="aviso-carga aviso-carga-exito m-0">
               Sin errores. Revisa la vista previa y confirma para guardar.
             </p>
           )}
 
           {resultado.muestra.length > 0 && (
             <>
-              <h3 className="subtitulo-formulario" style={{ fontSize: 15 }}>
+              <h3 className="subtitulo-formulario fs-base">
                 Vista previa {resultado.filas > resultado.muestra.length ? `(primeras ${resultado.muestra.length} de ${resultado.filas} filas)` : ""}
               </h3>
               <div className="tabla-caja">
@@ -312,7 +312,7 @@ export default function CargaMasivaPage() {
         alConfirmar={guardar}
       >
         {resultado && (
-          <p style={{ margin: 0 }}>
+          <p className="m-0">
             Se registrarán {resultado.productos} producto(s) con {resultado.variantes} variante(s)
             {resultado.stockInicial > 0 ? ` y entrarán ${resultado.stockInicial} unidad(es) en ${sucursalActiva?.nombre ?? "la sucursal activa"}` : ""}.
             {crearCatalogos && nuevos.length > 0 ? " También se crearán los valores de catálogo nuevos." : ""}

@@ -101,7 +101,7 @@ export default function CatalogosPage() {
       <div className="pagina-encabezado">
         <div>
           <h1>Catálogos de inventario</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Los valores que se eligen al registrar productos. Un valor desactivado deja de ofrecerse, pero los productos que lo usan lo conservan.
           </p>
         </div>
@@ -189,7 +189,7 @@ export default function CatalogosPage() {
           setRecargar((n) => n + 1);
         }}
       >
-        <p style={{ margin: 0 }}>
+        <p className="m-0">
           {cambiando?.activo
             ? `Ya no se ofrecerá al registrar productos. Los ${cambiando.cantidad_productos} producto(s) que lo usan lo conservan.`
             : "Volverá a ofrecerse al registrar productos."}

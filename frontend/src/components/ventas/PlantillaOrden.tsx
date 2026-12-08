@@ -18,7 +18,7 @@ export function PlantillaOrden({ orden, optica }: { orden: FichaOrden; optica: s
           <p className="plantilla-orden-optica">{optica}</p>
           <p>{orden.sucursal.nombre}</p>
         </div>
-        <div style={{ textAlign: "right" }}>
+        <div className="num">
           <p className="plantilla-orden-titulo">Orden de trabajo Nº {orden.numero}</p>
           <p>
             {fechaHora(orden.creado_en)} · Venta {orden.venta.numero}
@@ -90,7 +90,7 @@ export function PlantillaOrden({ orden, optica }: { orden: FichaOrden; optica: s
       {orden.indicaciones && (
         <div>
           <p className="plantilla-orden-etiqueta">Indicaciones</p>
-          <p style={{ whiteSpace: "pre-wrap" }}>{orden.indicaciones}</p>
+          <p className="pre-linea">{orden.indicaciones}</p>
         </div>
       )}
 

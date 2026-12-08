@@ -153,7 +153,7 @@ export function FormularioTarifa({
       <Campo etiqueta="Vigente hasta" error={f.errores.vigenteHasta} ayuda="Vacío = sin fecha de fin">
         <input type="date" value={v.vigenteHasta} onChange={(e) => f.cambiar("vigenteHasta", e.target.value)} />
       </Campo>
-      <p className="texto-suave campo-ancho" style={{ margin: 0, fontSize: 13 }}>
+      <p className="texto-suave campo-ancho m-0 fs-sm">
         Los rangos incluyen sus bordes: «-2.00 a 2.00» y «2.00 a 4.00» se solapan en 2.00. Dos tarifas activas del mismo material no pueden solaparse en
         esfera, cilindro y vigencia a la vez.
       </p>

@@ -36,47 +36,49 @@ export default function MovimientosPage() {
       <div className="pagina-encabezado">
         <div>
           <h1>Movimientos de inventario</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Entradas, salidas, ajustes y traspasos. No se editan ni se borran: un error se corrige con otro movimiento.
           </p>
         </div>
       </div>
       <NavInventario />
-      <div className="barra-filtros" role="group" aria-label="Filtros del listado">
-        <label>
-          <span>Tipo</span>
-          <select value={tipo} onChange={(e) => setTipo(e.target.value as TipoMovimiento | "")}>
-            <option value="">Todos</option>
-            {(Object.keys(NOMBRE_MOVIMIENTO) as TipoMovimiento[]).map((t) => (
-              <option key={t} value={t}>
-                {NOMBRE_MOVIMIENTO[t]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Sucursal</span>
-          <select value={sucursalId} onChange={(e) => setSucursalId(e.target.value)}>
-            <option value="">Todas</option>
-            {sucursales.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nombre}
-                {s.tipo === "campana" ? " (campaña)" : ""}
-                {!s.activo ? " (inactiva)" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Desde</span>
-          <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
-        </label>
-        <label>
-          <span>Hasta</span>
-          <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
-        </label>
-      </div>
       <TablaDatos<Movimiento>
+        panelFiltros={
+          <div className="barra-filtros" role="group" aria-label="Filtros del listado">
+            <label>
+              <span>Tipo</span>
+              <select value={tipo} onChange={(e) => setTipo(e.target.value as TipoMovimiento | "")}>
+                <option value="">Todos</option>
+                {(Object.keys(NOMBRE_MOVIMIENTO) as TipoMovimiento[]).map((t) => (
+                  <option key={t} value={t}>
+                    {NOMBRE_MOVIMIENTO[t]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Sucursal</span>
+              <select value={sucursalId} onChange={(e) => setSucursalId(e.target.value)}>
+                <option value="">Todas</option>
+                {sucursales.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.nombre}
+                    {s.tipo === "campana" ? " (campaña)" : ""}
+                    {!s.activo ? " (inactiva)" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Desde</span>
+              <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
+            </label>
+            <label>
+              <span>Hasta</span>
+              <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
+            </label>
+          </div>
+        }
         ruta="/inventario/movimientos"
         etiqueta="Movimientos de inventario"
         columnas={COLUMNAS}

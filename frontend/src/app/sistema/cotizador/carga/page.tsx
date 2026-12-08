@@ -117,7 +117,7 @@ export default function CargaCotizadorPage() {
       <div className="pagina-encabezado">
         <div>
           <h1>Carga masiva del cotizador</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Materiales y tabla de precios desde un Excel. Se guarda todo o nada: con un solo error no se guarda ninguna fila.
           </p>
         </div>
@@ -128,7 +128,7 @@ export default function CargaCotizadorPage() {
         <h2 id="paso-1" className="subtitulo-formulario">
           1. Descarga la plantilla
         </h2>
-        <p style={{ margin: 0, fontSize: 14 }}>
+        <p className="m-0 fs-md">
           Trae las hojas «Materiales» y «Tarifas», un ejemplo, las instrucciones y las clasificaciones válidas. Un código existente actualiza el
           material; para cada material de la hoja «Tarifas», sus tarifas actuales se reemplazan por las del archivo.
         </p>
@@ -200,7 +200,7 @@ export default function CargaCotizadorPage() {
           </dl>
 
           {resultado.materialesConTarifas > 0 && (
-            <p className="aviso-carga aviso-carga-atencion" style={{ margin: 0 }}>
+            <p className="aviso-carga aviso-carga-atencion m-0">
               {reemplazo(resultado)}
             </p>
           )}
@@ -221,7 +221,7 @@ export default function CargaCotizadorPage() {
 
           {resultado.totalErrores > 0 ? (
             <>
-              <p className="mensaje-error" role="alert" style={{ margin: 0 }}>
+              <p className="mensaje-error m-0" role="alert">
                 El archivo tiene {resultado.totalErrores} error(es). Corrígelos en el Excel y vuelve a subirlo: no se guardó nada.
                 {resultado.totalErrores > resultado.errores.length && ` Se muestran los primeros ${resultado.errores.length}.`}
               </p>
@@ -250,18 +250,18 @@ export default function CargaCotizadorPage() {
               </div>
             </>
           ) : filas === 0 ? (
-            <p className="mensaje-error" style={{ margin: 0 }}>
+            <p className="mensaje-error m-0">
               El archivo no tiene filas para cargar.
             </p>
           ) : (
-            <p className="aviso-carga aviso-carga-exito" style={{ margin: 0 }}>
+            <p className="aviso-carga aviso-carga-exito m-0">
               Sin errores. Revisa la vista previa y confirma para guardar.
             </p>
           )}
 
           {resultado.muestraMateriales.length > 0 && (
             <>
-              <h3 className="subtitulo-formulario" style={{ fontSize: 15 }}>
+              <h3 className="subtitulo-formulario fs-base">
                 Materiales {resultado.materiales > resultado.muestraMateriales.length ? `(primeros ${resultado.muestraMateriales.length} de ${resultado.materiales})` : ""}
               </h3>
               <div className="tabla-caja">
@@ -293,7 +293,7 @@ export default function CargaCotizadorPage() {
 
           {resultado.muestraTarifas.length > 0 && (
             <>
-              <h3 className="subtitulo-formulario" style={{ fontSize: 15 }}>
+              <h3 className="subtitulo-formulario fs-base">
                 Tarifas {resultado.tarifas > resultado.muestraTarifas.length ? `(primeras ${resultado.muestraTarifas.length} de ${resultado.tarifas})` : ""}
               </h3>
               <div className="tabla-caja">
@@ -304,7 +304,7 @@ export default function CargaCotizadorPage() {
                       <th scope="col">Material</th>
                       <th scope="col">Esfera</th>
                       <th scope="col">Cilindro</th>
-                      <th scope="col" style={{ textAlign: "right" }}>
+                      <th scope="col" className="num">
                         Precio
                       </th>
                       <th scope="col">Vigencia</th>
@@ -317,7 +317,7 @@ export default function CargaCotizadorPage() {
                         <td>{t.codigo}</td>
                         <td>{rangoDioptrias(t.esfera_desde, t.esfera_hasta)}</td>
                         <td>{rangoDioptrias(t.cilindro_desde, t.cilindro_hasta)}</td>
-                        <td style={{ textAlign: "right" }}>{bolivianos(t.precio)}</td>
+                        <td className="num">{bolivianos(t.precio)}</td>
                         <td>
                           {t.vigente_desde}
                           {t.vigente_hasta ? ` a ${t.vigente_hasta}` : " en adelante"}
@@ -352,11 +352,11 @@ export default function CargaCotizadorPage() {
       >
         {resultado && (
           <>
-            <p style={{ margin: 0 }}>
+            <p className="m-0">
               Se crearán {resultado.materialesNuevos} material(es) y se actualizarán {resultado.materialesActualizados}.
               {crearClasificaciones && nuevas.length > 0 ? " También se crearán las clasificaciones nuevas." : ""}
             </p>
-            <p style={{ margin: "8px 0 0" }}>{reemplazo(resultado)}</p>
+            <p className="mt-2 mb-0">{reemplazo(resultado)}</p>
           </>
         )}
       </ModalConfirmacion>

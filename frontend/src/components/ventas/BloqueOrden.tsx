@@ -85,8 +85,8 @@ export function BloqueOrden({ ordenId }: { ordenId: string }) {
 
   return (
     <section id="orden" className="tarjeta pila" aria-labelledby="orden-titulo">
-      <div className="pagina-encabezado" style={{ margin: 0 }}>
-        <h2 id="orden-titulo" className="subtitulo-formulario" style={{ margin: 0 }}>
+      <div className="pagina-encabezado m-0">
+        <h2 id="orden-titulo" className="subtitulo-formulario m-0">
           Orden de trabajo {orden.numero}{" "}
           {orden.venta.estado === "anulada" ? (
             <Insignia tono="error">Venta anulada</Insignia>
@@ -133,13 +133,13 @@ export function BloqueOrden({ ordenId }: { ordenId: string }) {
           </div>
           <div className="dato">
             <dt>Indicaciones</dt>
-            <dd style={{ whiteSpace: "pre-wrap" }}>{orden.indicaciones ?? <span className="texto-suave">—</span>}</dd>
+            <dd className="pre-linea">{orden.indicaciones ?? <span className="texto-suave">—</span>}</dd>
           </div>
         </dl>
       )}
 
       <div>
-        <h3 className="subtitulo-formulario" style={{ fontSize: 15 }}>
+        <h3 className="subtitulo-formulario fs-base">
           Graduación{" "}
           <span className="texto-suave" style={{ fontWeight: 400, fontSize: 13 }}>
             {orden.medida
@@ -153,11 +153,11 @@ export function BloqueOrden({ ordenId }: { ordenId: string }) {
       {editable && <CambiarEtapa orden={orden} alCambiar={setOrden} />}
 
       <div>
-        <h3 className="subtitulo-formulario" style={{ fontSize: 15 }}>
+        <h3 className="subtitulo-formulario fs-base">
           Historial de etapas
         </h3>
         {orden.historial.length === 0 ? (
-          <p className="texto-suave" style={{ margin: 0 }}>
+          <p className="texto-suave m-0">
             Sin etapas todavía (no hay etapas activas en Administración).
           </p>
         ) : (

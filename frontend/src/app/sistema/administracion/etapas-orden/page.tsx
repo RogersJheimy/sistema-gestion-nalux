@@ -59,7 +59,7 @@ function Etapas() {
       <div className="pagina-encabezado">
         <div>
           <h1>Etapas de la orden</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Las órdenes nuevas empiezan en la primera etapa activa. Marca «Cierra la orden» en la etapa final (por ejemplo, la entrega) para separar las
             pendientes de las terminadas.
           </p>
@@ -99,7 +99,7 @@ function Etapas() {
                 <th scope="col">Orden</th>
                 <th scope="col">Nombre</th>
                 <th scope="col">Cierra la orden</th>
-                <th scope="col" style={{ textAlign: "right" }}>
+                <th scope="col" className="num">
                   Órdenes en esta etapa
                 </th>
                 <th scope="col">Estado</th>
@@ -135,7 +135,7 @@ function Etapas() {
                     <strong>{e.nombre}</strong>
                   </td>
                   <td>{e.cierra_orden ? <Insignia tono="exito">Sí</Insignia> : <span className="texto-suave">No</span>}</td>
-                  <td style={{ textAlign: "right" }}>{e.cantidad_ordenes}</td>
+                  <td className="num">{e.cantidad_ordenes}</td>
                   <td>
                     <Insignia tono={e.activo ? "exito" : "neutro"}>{e.activo ? "Activa" : "Inactiva"}</Insignia>
                   </td>
@@ -170,7 +170,7 @@ function Etapas() {
           cargar();
         }}
       >
-        <p style={{ margin: 0 }}>
+        <p className="m-0">
           {cambiando?.activo
             ? `Ya no se podrá elegir al cambiar la etapa de una orden. Las ${cambiando.cantidad_ordenes} orden(es) que están en ella no cambian.`
             : "Volverá a poder elegirse."}
@@ -200,7 +200,7 @@ function FormularioEtapa({ fila, alGuardar, alCancelar }: { fila: EtapaOrden | n
       <Campo etiqueta="Nombre" error={f.errores.nombre} requerido>
         <input value={f.valores.nombre} onChange={(e) => f.cambiar("nombre", e.target.value)} maxLength={60} autoFocus />
       </Campo>
-      <label className="casilla" style={{ alignSelf: "end" }}>
+      <label className="casilla self-fin">
         <input type="checkbox" checked={f.valores.cierraOrden} onChange={(e) => f.cambiar("cierraOrden", e.target.checked)} />
         <span>Cierra la orden (la orden deja de estar pendiente)</span>
       </label>

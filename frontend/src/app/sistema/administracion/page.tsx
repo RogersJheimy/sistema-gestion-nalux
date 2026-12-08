@@ -67,7 +67,7 @@ export default function AdministracionPage() {
     <>
       <div>
         <h1>Administración</h1>
-        <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+        <p className="texto-suave subtitulo-pagina">
           Usuarios, permisos, sucursales y configuración de tu óptica.
         </p>
       </div>

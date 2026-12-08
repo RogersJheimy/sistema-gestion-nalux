@@ -20,13 +20,13 @@ export default async function ModuloEnPreparacion({
     <>
       <div>
         <h1>{datos.nombre}</h1>
-        <p className="texto-suave" style={{ margin: "6px 0 0" }}>
+        <p className="texto-suave subtitulo-pagina">
           {datos.descripcion}
         </p>
       </div>
       <div className="tarjeta" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <strong>Módulo en preparación</strong>
-        <p className="texto-suave" style={{ margin: 0 }}>
+        <p className="texto-suave m-0">
           Se construirá cuando NALUX confirme los campos, cálculos, estados y reportes de este
           proceso.
         </p>

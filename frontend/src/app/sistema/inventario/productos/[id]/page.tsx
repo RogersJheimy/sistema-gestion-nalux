@@ -279,7 +279,7 @@ export default function FichaProductoPage() {
           avisos.mostrar({ tipo: "exito", mensaje: actualizado.activo ? "Producto reactivado." : "Producto desactivado." });
         }}
       >
-        <p style={{ margin: 0 }}>
+        <p className="m-0">
           {p.activo
             ? "No se borra: deja de aparecer en el listado de activos y no se le puede dar entrada. Conserva su stock y sus movimientos."
             : "Volverá a aparecer en el listado de productos activos."}

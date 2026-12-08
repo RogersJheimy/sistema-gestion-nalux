@@ -50,7 +50,7 @@ export function Fotos({ ficha, alCambiar }: { ficha: FichaConsulta; alCambiar: (
     <div className="seccion-clinica">
       <h3>Fotos</h3>
       {ficha.adjuntos.length === 0 ? (
-        <p className="texto-suave" style={{ margin: 0 }}>
+        <p className="texto-suave m-0">
           Sin fotos.
         </p>
       ) : (
@@ -114,7 +114,7 @@ export function Fotos({ ficha, alCambiar }: { ficha: FichaConsulta; alCambiar: (
           avisos.mostrar({ tipo: "exito", mensaje: "Foto quitada." });
         }}
       >
-        <p style={{ margin: 0 }}>Deja de aparecer en la consulta. El archivo se conserva en el servidor.</p>
+        <p className="m-0">Deja de aparecer en la consulta. El archivo se conserva en el servidor.</p>
       </ModalConfirmacion>
     </div>
   );

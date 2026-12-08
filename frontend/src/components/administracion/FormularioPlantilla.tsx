@@ -57,7 +57,7 @@ export function FormularioPlantilla({ plantilla, alGuardar, alCancelar }: Props)
           </p>
         )}
         {plantilla && (
-          <p className="texto-suave" style={{ margin: 0, fontSize: 14 }}>
+          <p className="texto-suave m-0 fs-md">
             Los cambios solo se usarán al crear usuarios nuevos; los usuarios ya creados conservan sus permisos.
           </p>
         )}

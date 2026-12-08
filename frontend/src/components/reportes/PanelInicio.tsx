@@ -61,10 +61,10 @@ export function PanelInicio() {
   return (
     <section className="pila" aria-label={`Indicadores de ${datos.sucursal.nombre}`}>
       <div className="encabezado-indicadores">
-        <h2 className="subtitulo-formulario" style={{ margin: 0 }}>
+        <h2 className="subtitulo-formulario m-0">
           Hoy en {datos.sucursal.nombre}
         </h2>
-        <span className="texto-suave" style={{ fontSize: 13 }} aria-live="polite">
+        <span className="texto-suave fs-sm" aria-live="polite">
           {error ? `Sin conexión: datos de las ${hora(datos.generadoEn)}` : `Actualizado a las ${hora(datos.generadoEn)}`}
         </span>
       </div>

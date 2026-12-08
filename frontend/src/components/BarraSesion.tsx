@@ -62,7 +62,7 @@ export function BarraSesion({ menuAbierto, alAbrirMenu }: Props) {
           {sesion.usuario.nombreCompleto}
         </span>
 
-        <button type="button" className="btn btn-borde btn-compacto" onClick={cerrarSesion}>
+        <button type="button" className="btn btn-borde btn-compacto barra-salir" onClick={cerrarSesion} aria-label="Salir">
           <Icono nombre="salir" tamano={18} />
           <span className="barra-salir-texto">Salir</span>
         </button>

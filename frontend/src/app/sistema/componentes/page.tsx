@@ -50,7 +50,7 @@ export default function GuiaComponentes() {
     <>
       <div>
         <h1>Guía de componentes</h1>
-        <p className="texto-suave" style={{ margin: "6px 0 0" }}>
+        <p className="texto-suave subtitulo-pagina">
           Piezas reutilizables del sistema con datos ficticios. Cambia el tema y el tamaño de la ventana para revisarlas.
         </p>
       </div>
@@ -114,7 +114,7 @@ export default function GuiaComponentes() {
 
       <section className="tarjeta seccion-guia">
         <h2>Formulario con validación</h2>
-        <p className="texto-suave" style={{ margin: 0, fontSize: 14 }}>
+        <p className="texto-suave m-0 fs-md">
           Prueba enviarlo vacío, o con el correo <code>ocupado@demo.test</code> para ver un error devuelto por el servidor.
         </p>
         <form className="formulario-grilla" onSubmit={formulario.enviar} noValidate>

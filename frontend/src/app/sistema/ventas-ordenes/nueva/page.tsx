@@ -260,7 +260,7 @@ function NuevaVenta() {
       <div className="pagina-encabezado">
         <div>
           <h1>Nueva venta</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Se registra en <strong>{sucursalActiva?.nombre ?? "—"}</strong> a tu nombre. Los precios de productos y cristales salen del inventario y de las
             tarifas; no se editan.
           </p>
@@ -273,13 +273,14 @@ function NuevaVenta() {
         </p>
       )}
 
-      <form className="pila" onSubmit={registrar} noValidate>
+      <form className="venta-distribucion" onSubmit={registrar} noValidate>
+        <div className="venta-columna">
         <section className="tarjeta pila" aria-labelledby="venta-paciente">
           <h2 id="venta-paciente" className="subtitulo-formulario">
             1. Paciente (opcional)
           </h2>
           {paciente ? (
-            <div className="botones-fila" style={{ alignItems: "center" }}>
+            <div className="botones-fila items-centro">
               <strong>{paciente.nombre}</strong>
               <button
                 type="button"
@@ -296,7 +297,7 @@ function NuevaVenta() {
           ) : puede("pacientes.ver") ? (
             <BuscarPaciente alElegir={(p) => setPaciente({ id: p.id, nombre: `${p.apellidos}, ${p.nombres}` })} />
           ) : (
-            <p className="texto-suave" style={{ margin: 0 }}>
+            <p className="texto-suave m-0">
               Venta sin paciente (no tienes permiso para buscar pacientes).
             </p>
           )}
@@ -352,10 +353,10 @@ function NuevaVenta() {
                   <th scope="col" style={{ width: 110 }}>
                     Cantidad
                   </th>
-                  <th scope="col" style={{ textAlign: "right" }}>
+                  <th scope="col" className="num">
                     Precio
                   </th>
-                  <th scope="col" style={{ textAlign: "right" }}>
+                  <th scope="col" className="num">
                     Subtotal
                   </th>
                   <th scope="col">
@@ -385,7 +386,7 @@ function NuevaVenta() {
                         {l.tipo === "cristal" && (
                           <>
                             <strong>Cristal {l.material.codigo}</strong> · {l.material.nombre}
-                            <div className="texto-suave" style={{ fontSize: 13 }}>
+                            <div className="texto-suave fs-sm">
                               {!vacio(l.od) && `OD ${resumenOjo(l.od)} (${bolivianos(l.precios.od)})`}
                               {!vacio(l.od) && !vacio(l.oi) && " · "}
                               {!vacio(l.oi) && `OI ${resumenOjo(l.oi)} (${bolivianos(l.precios.oi)})`}
@@ -424,7 +425,7 @@ function NuevaVenta() {
                           />
                         )}
                       </td>
-                      <td style={{ textAlign: "right" }}>
+                      <td className="num">
                         {l.tipo === "producto" && bolivianos(l.producto.precio_venta)}
                         {l.tipo === "cristal" && <span className="texto-suave">por ojo</span>}
                         {l.tipo === "servicio" && (
@@ -438,7 +439,7 @@ function NuevaVenta() {
                           />
                         )}
                       </td>
-                      <td style={{ textAlign: "right", fontWeight: 600 }}>{bolivianos(subtotal(l))}</td>
+                      <td className="num fw-600">{bolivianos(subtotal(l))}</td>
                       <td>
                         <button type="button" className="btn btn-borde btn-compacto" onClick={() => quitarLinea(l.clave)} aria-label={`Quitar línea ${i + 1}`}>
                           Quitar
@@ -453,7 +454,7 @@ function NuevaVenta() {
                   <th scope="row" colSpan={4}>
                     Total
                   </th>
-                  <td style={{ textAlign: "right", fontWeight: 700 }}>{bolivianos(total)}</td>
+                  <td className="num fw-700">{bolivianos(total)}</td>
                   <td />
                 </tr>
               </tfoot>
@@ -467,7 +468,7 @@ function NuevaVenta() {
             <h2 id="venta-orden" className="subtitulo-formulario">
               3. Orden de trabajo
             </h2>
-            <p className="texto-suave" style={{ margin: 0, fontSize: 14 }}>
+            <p className="texto-suave m-0 fs-md">
               Se crea con la venta porque lleva cristales. La graduación se copia de los cristales y ya no se edita; los datos del laboratorio se pueden
               completar después.
             </p>
@@ -479,7 +480,7 @@ function NuevaVenta() {
               />
             </div>
             {conMedida ? (
-              <p className="texto-suave" style={{ margin: 0, fontSize: 14 }}>
+              <p className="texto-suave m-0 fs-md">
                 ADD y DIP se copian de la medida del paciente.
               </p>
             ) : (
@@ -518,7 +519,7 @@ function NuevaVenta() {
             {hayCristales ? 4 : 3}. Anticipo o pago (opcional)
           </h2>
           {opciones && opciones.mediosPago.length === 0 && (
-            <p className="aviso-carga aviso-carga-atencion" style={{ margin: 0 }}>
+            <p className="aviso-carga aviso-carga-atencion m-0">
               No hay medios de pago activos: la administradora los crea en Administración → Medios de pago. La venta se puede registrar sin pago.
             </p>
           )}
@@ -555,7 +556,7 @@ function NuevaVenta() {
                 {errores[`pagos.${i}.monto`] && <span className="campo-error">{errores[`pagos.${i}.monto`]}</span>}
               </div>
               {pagos.length > 1 && (
-                <div className="campo" style={{ alignSelf: "end" }}>
+                <div className="campo self-fin">
                   <button type="button" className="btn btn-borde btn-compacto" onClick={() => setPagos((ps) => ps.filter((_, j) => j !== i))}>
                     Quitar medio
                   </button>
@@ -563,7 +564,7 @@ function NuevaVenta() {
               )}
             </div>
           ))}
-          <div className="botones-fila" style={{ alignItems: "center" }}>
+          <div className="botones-fila items-centro">
             {pagos.length < 5 && (
               <button type="button" className="btn btn-borde btn-compacto" onClick={() => setPagos((ps) => [...ps, { medioPagoId: "", monto: "" }])}>
                 Agregar otro medio
@@ -574,23 +575,7 @@ function NuevaVenta() {
             </button>
           </div>
           {errores.pagos && <span className="campo-error">{errores.pagos}</span>}
-          <dl className="ficha-resumen">
-            <div className="dato">
-              <dt>Total</dt>
-              <dd>{bolivianos(total)}</dd>
-            </div>
-            <div className="dato">
-              <dt>Paga ahora</dt>
-              <dd>{bolivianos(anticipo)}</dd>
-            </div>
-            <div className="dato">
-              <dt>Saldo</dt>
-              <dd>
-                <strong>{bolivianos(Math.max(0, Math.round((total - anticipo) * 100) / 100))}</strong>
-              </dd>
-            </div>
-          </dl>
-          <p className="texto-suave" style={{ margin: 0, fontSize: 13 }}>
+          <p className="texto-suave m-0 fs-sm">
             El anticipo mínimo no está definido: se puede registrar la venta sin pago y cobrar el saldo después.
           </p>
         </section>
@@ -600,14 +585,29 @@ function NuevaVenta() {
             {errorGeneral}
           </p>
         )}
-        <div className="botones-fila">
+        </div>
+
+        {/* Resumen siempre a la vista: a la derecha en el escritorio, fijo abajo en el celular. */}
+        <aside className="tarjeta resumen-venta" aria-label="Resumen de la venta">
+          <h2>Resumen</h2>
+          <p className="texto-suave m-0 fs-sm resumen-detalle">
+            {lineas.length === 0 ? "Todavía no hay líneas." : `${lineas.length} línea${lineas.length === 1 ? "" : "s"}`}
+          </p>
+          <dl aria-live="polite">
+            <dt>Total</dt>
+            <dd className="resumen-total">{bolivianos(total)}</dd>
+            <dt className="resumen-detalle">Paga ahora</dt>
+            <dd className="resumen-detalle">{bolivianos(anticipo)}</dd>
+            <dt>Saldo</dt>
+            <dd>{bolivianos(Math.max(0, Math.round((total - anticipo) * 100) / 100))}</dd>
+          </dl>
           <button type="submit" className="btn btn-principal" disabled={enviando || !sucursalActiva}>
             {enviando ? "Registrando…" : "Registrar venta"}
           </button>
-          <Link href="/sistema/ventas-ordenes" className="btn btn-borde">
+          <Link href="/sistema/ventas-ordenes" className="btn btn-borde resumen-detalle">
             Cancelar
           </Link>
-        </div>
+        </aside>
       </form>
     </>
   );
@@ -658,7 +658,7 @@ function BuscarPaciente({ alElegir }: { alElegir: (p: PacienteListado) => void }
       <label htmlFor={id}>Buscar paciente</label>
       <input id={id} type="search" placeholder="Nombre, apellido o C.I." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
       {resultados && (
-        <ul className="lista-notas" aria-label="Pacientes encontrados" style={{ marginTop: 8 }}>
+        <ul className="lista-notas mt-2" aria-label="Pacientes encontrados">
           {resultados.length === 0 && <li className="texto-suave">Sin resultados.</li>}
           {resultados.map((p) => (
             <li key={p.id}>
@@ -750,7 +750,7 @@ function AgregarProducto({ alElegir }: { alElegir: (p: ProductoVenta) => void })
       />
       {error && <span className="campo-error">{error}</span>}
       {resultados && (
-        <ul className="lista-notas" aria-label="Productos encontrados" style={{ marginTop: 8 }}>
+        <ul className="lista-notas mt-2" aria-label="Productos encontrados">
           {resultados.length === 0 && <li className="texto-suave">Sin resultados.</li>}
           {resultados.map((p) => {
             const sinStock = !p.por_pedido && (p.stock ?? 0) <= 0;
@@ -871,7 +871,7 @@ function AgregarCristal({
   return (
     <div className="pila" style={{ borderLeft: "3px solid var(--dorado, #D0AD5C)", paddingLeft: 12 }}>
       {material ? (
-        <div className="botones-fila" style={{ alignItems: "center" }}>
+        <div className="botones-fila items-centro">
           <strong>
             Cristal {material.codigo} · {material.nombre}
           </strong>
@@ -886,7 +886,7 @@ function AgregarCristal({
           <input id={id} type="search" placeholder="Ej. 101" value={busqueda} autoFocus onChange={(e) => setBusqueda(e.target.value)} />
           {errores.material && <span className="campo-error">{errores.material}</span>}
           {materiales && (
-            <ul className="lista-notas" aria-label="Materiales encontrados" style={{ marginTop: 8 }}>
+            <ul className="lista-notas mt-2" aria-label="Materiales encontrados">
               {materiales.length === 0 && <li className="texto-suave">Sin resultados.</li>}
               {materiales.map((m) => (
                 <li key={m.id}>
@@ -909,14 +909,14 @@ function AgregarCristal({
           )}
         </div>
       )}
-      <div className="botones-fila" style={{ alignItems: "center" }}>
+      <div className="botones-fila items-centro">
         {paciente && puede("pacientes.ver") && (
           <button type="button" className="btn btn-borde btn-compacto" onClick={usarMedida} disabled={trabajando}>
             Usar la última medida de {paciente.nombre}
           </button>
         )}
         {medida && (
-          <span className="texto-suave" style={{ fontSize: 13 }}>
+          <span className="texto-suave fs-sm">
             {medida.origen === "receta_externa" ? "Receta externa" : "Consulta"} del {new Date(medida.fecha).toLocaleDateString("es-BO", { timeZone: "America/La_Paz" })}
           </span>
         )}
@@ -962,7 +962,7 @@ function AgregarCristal({
           </tbody>
         </table>
       </div>
-      <p className="texto-suave" style={{ margin: 0, fontSize: 13 }}>
+      <p className="texto-suave m-0 fs-sm">
         Un ojo vacío no se vende. Sin esfera o sin cilindro se cotiza con 0.00; el eje no cambia el precio.
       </p>
       {error && (

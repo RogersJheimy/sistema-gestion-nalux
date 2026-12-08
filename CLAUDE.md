@@ -172,7 +172,15 @@ Hecho (08/12/2026): **H10, inicio en tiempo real y reportes**. Decisiones de Rog
 - Semilla: Norte con la categoría "Monturas" como monturas (de ejemplo); Sur sin configurar.
 - Pruebas: `backend/test/reportes.e2e-spec.ts` (16). Total e2e: 299.
 
-**Siguiente:** mejora de la interfaz (diagnóstico pedido por Roger) y H11, publicación del prototipo. Pendiente de la dueña: comisiones, apertura/cierre/arqueo de caja, tabla real de precios del cotizador, foto de la orden impresa, nombres de las etapas y las dudas de Q11–Q18, V15–V20 y E1–E5.
+Hecho (08/12/2026): **mejora de la interfaz** (diagnóstico aprobado por Roger; sin cambios de reglas, API ni base de datos).
+- **Tokens en un solo lugar** (`:root` de `globals.css`): `--fs-xs…--fs-3xl` (nada por debajo de 12 px), `--esp-1…--esp-10`, `--radio-sm/--radio/--radio-tarjeta/--radio-pildora`, `--sombra-sm/--sombra-md`, `--alto-control` (44 px) y `--alto-control-compacto`. Colores de estado y `--dorado-profundo` oscurecidos: insignias y enlaces ≥ 4,5:1 en el tema claro. Los componentes nuevos usan solo tokens.
+- **Utilidades** que reemplazan estilos en línea: `m-0`, `mt-0`, `mt-2`, `mt-4`, `mb-0`, `fs-sm`, `fs-md`, `fs-base`, `fw-600`, `fw-700`, `num` (derecha + cifras tabulares), `subtitulo-pagina`, `titulo-seccion`, `items-centro`, `self-fin`, `pre-linea`. No volver a escribir `style={{ margin: 0 }}` y similares.
+- **Tablas:** encabezado claro (ya no negro). En el celular (< 640 px) toda `.tabla` se ve como tarjetas: `components/ui/EtiquetasTablas.tsx` (montado en `app/sistema/layout.tsx`) copia el título de cada columna a `data-titulo`; la primera celda es el título de la tarjeta y una celda con `colSpan` va a todo el ancho. `.tabla-sin-tarjetas` lo desactiva. Las tablas de medidas por ojo (`.tabla-ojos`) quedan como cuadrícula de campos, sin desplazamiento lateral.
+- **Filtros:** `TablaDatos` acepta `panelFiltros` y `filtrosActivos`; en el celular se pliegan detrás de "Filtros" (`components/ui/FiltrosPlegables.tsx`) para que el buscador y los resultados queden arriba.
+- **Flujos diarios:** accesos directos en el inicio (según permisos), resumen fijo de la venta nueva (derecha en escritorio, abajo en celular), pasos de la consulta en una fila deslizable, "Cerrar consulta" separado de "Guardar" (`.btn-confirmar`), cifras de 2 en 2 en el celular, ingreso con la marca compacta en celular y tableta, gráfico de reportes al ancho real (texto ≥ 12 px).
+- `next.config.mjs`: `devIndicators: false` (el indicador de Next tapaba contenido en el celular).
+
+**Siguiente:** H11, publicación del prototipo. Pendiente de la dueña: comisiones, apertura/cierre/arqueo de caja, tabla real de precios del cotizador, foto de la orden impresa, nombres de las etapas y las dudas de Q11–Q18, V15–V20 y E1–E5.
 
 ## Prioridades del negocio (reunión del 01/12/2026)
 

@@ -1,6 +1,7 @@
 import { EstructuraSistema } from "@/components/sistema/EstructuraSistema";
 import { SesionProvider } from "@/components/sistema/SesionProvider";
 import { AvisosProvider } from "@/components/ui/Avisos";
+import { EtiquetasTablas } from "@/components/ui/EtiquetasTablas";
 import { SCRIPT_PREFERENCIAS } from "@/lib/preferencias";
 
 /**
@@ -16,6 +17,7 @@ export default function SistemaLayout({ children }: { children: React.ReactNode 
       <AvisosProvider>
         <SesionProvider>
           <EstructuraSistema>{children}</EstructuraSistema>
+          <EtiquetasTablas />
         </SesionProvider>
       </AvisosProvider>
     </div>

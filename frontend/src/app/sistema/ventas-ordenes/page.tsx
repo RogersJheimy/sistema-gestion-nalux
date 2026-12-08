@@ -72,7 +72,7 @@ export default function VentasPage() {
       <div className="pagina-encabezado">
         <div>
           <h1>Ventas y órdenes</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Ventas con su anticipo y saldo. Una venta no se borra: se anula con un motivo y se devuelven el stock y los pagos.
           </p>
         </div>
@@ -84,47 +84,48 @@ export default function VentasPage() {
       </div>
       <NavVentas />
 
-      <div className="barra-filtros" role="group" aria-label="Filtros del listado">
-        <label>
-          <span>Estado</span>
-          <select value={estado} onChange={(e) => setEstado(e.target.value as typeof estado)}>
-            <option value="">Todas</option>
-            <option value="vigentes">Vigentes</option>
-            <option value="anuladas">Anuladas</option>
-          </select>
-        </label>
-        <label>
-          <span>Saldo</span>
-          <select value={saldo} onChange={(e) => setSaldo(e.target.value as typeof saldo)}>
-            <option value="">Todas</option>
-            <option value="con_saldo">Con saldo pendiente</option>
-            <option value="pagadas">Pagadas</option>
-          </select>
-        </label>
-        {sesion.sucursales.length > 1 && (
-          <label>
-            <span>Sucursal</span>
-            <select value={sucursalId} onChange={(e) => setSucursalId(e.target.value)}>
-              <option value="">Todas</option>
-              {sesion.sucursales.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.nombre}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label>
-          <span>Desde</span>
-          <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
-        </label>
-        <label>
-          <span>Hasta</span>
-          <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
-        </label>
-      </div>
-
       <TablaDatos<VentaListado>
+        panelFiltros={
+          <div className="barra-filtros" role="group" aria-label="Filtros del listado">
+            <label>
+              <span>Estado</span>
+              <select value={estado} onChange={(e) => setEstado(e.target.value as typeof estado)}>
+                <option value="">Todas</option>
+                <option value="vigentes">Vigentes</option>
+                <option value="anuladas">Anuladas</option>
+              </select>
+            </label>
+            <label>
+              <span>Saldo</span>
+              <select value={saldo} onChange={(e) => setSaldo(e.target.value as typeof saldo)}>
+                <option value="">Todas</option>
+                <option value="con_saldo">Con saldo pendiente</option>
+                <option value="pagadas">Pagadas</option>
+              </select>
+            </label>
+            {sesion.sucursales.length > 1 && (
+              <label>
+                <span>Sucursal</span>
+                <select value={sucursalId} onChange={(e) => setSucursalId(e.target.value)}>
+                  <option value="">Todas</option>
+                  {sesion.sucursales.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.nombre}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label>
+              <span>Desde</span>
+              <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
+            </label>
+            <label>
+              <span>Hasta</span>
+              <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
+            </label>
+          </div>
+        }
         ruta="/ventas"
         etiqueta="Ventas"
         columnas={COLUMNAS}
@@ -132,6 +133,7 @@ export default function VentasPage() {
         buscador="Número de venta o nombre del paciente"
         ordenInicial={{ columna: "fecha", direccion: "desc" }}
         filtros={filtros}
+        filtrosActivos={Object.values(filtros).filter(Boolean).length}
         vacio={{
           titulo: "No hay ventas con estos filtros",
           descripcion: puede(PERMISO_REGISTRAR) ? "Registra una con «Nueva venta» o desde el cotizador." : undefined,

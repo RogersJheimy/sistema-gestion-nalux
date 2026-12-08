@@ -74,7 +74,7 @@ export default function FichaMaterialPage() {
           <h1>
             {material.codigo} · {material.nombre}
           </h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             {[material.tipo_lente, material.tratamiento].filter(Boolean).join(" · ") || "Sin clasificación"}{" "}
             {!material.activo && <Insignia tono="neutro">Inactivo</Insignia>}
           </p>
@@ -110,10 +110,10 @@ export default function FichaMaterialPage() {
 
       <section className="tarjeta pila" aria-labelledby="titulo-tarifas">
         <div className="botones-fila" style={{ justifyContent: "space-between", alignItems: "center" }}>
-          <h2 id="titulo-tarifas" className="subtitulo-formulario" style={{ margin: 0 }}>
+          <h2 id="titulo-tarifas" className="subtitulo-formulario m-0">
             Tabla de precios
           </h2>
-          <div className="botones-fila" style={{ alignItems: "center" }}>
+          <div className="botones-fila items-centro">
             {inactivas > 0 && (
               <label className="casilla">
                 <input type="checkbox" checked={verInactivas} onChange={(e) => setVerInactivas(e.target.checked)} />
@@ -155,7 +155,7 @@ export default function FichaMaterialPage() {
                 <tr>
                   <th scope="col">Esfera</th>
                   <th scope="col">Cilindro</th>
-                  <th scope="col" style={{ textAlign: "right" }}>
+                  <th scope="col" className="num">
                     Precio por ojo
                   </th>
                   <th scope="col">Vigencia</th>
@@ -168,7 +168,7 @@ export default function FichaMaterialPage() {
                   <tr key={t.id}>
                     <td>{rangoDioptrias(t.esfera_desde, t.esfera_hasta)}</td>
                     <td>{rangoDioptrias(t.cilindro_desde, t.cilindro_hasta)}</td>
-                    <td style={{ textAlign: "right", fontWeight: 600 }}>{bolivianos(t.precio)}</td>
+                    <td className="num fw-600">{bolivianos(t.precio)}</td>
                     <td>
                       Desde {fecha(t.vigente_desde)}
                       {t.vigente_hasta ? ` hasta ${fecha(t.vigente_hasta)}` : ""}
@@ -215,7 +215,7 @@ export default function FichaMaterialPage() {
           avisos.mostrar({ tipo: "exito", mensaje: "Tarifa actualizada." });
         }}
       >
-        <p style={{ margin: 0 }}>
+        <p className="m-0">
           {cambiarTarifa?.activo
             ? "Las medidas de ese rango quedarán sin precio hasta que agregues otra tarifa."
             : "Volverá a usarse en las cotizaciones si no se solapa con otra tarifa activa."}
@@ -234,7 +234,7 @@ export default function FichaMaterialPage() {
           avisos.mostrar({ tipo: "exito", mensaje: "Material actualizado." });
         }}
       >
-        <p style={{ margin: 0 }}>
+        <p className="m-0">
           {material.activo ? "Ya no aparecerá en el cotizador. Sus tarifas se conservan." : "Volverá a aparecer en el cotizador con sus tarifas activas."}
         </p>
       </ModalConfirmacion>

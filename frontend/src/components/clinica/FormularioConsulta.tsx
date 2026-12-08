@@ -219,7 +219,7 @@ export function FormularioConsulta({ ficha, alCambiar }: { ficha: FichaConsulta;
 
         {paso === 1 && (
           <div className="formulario-grilla">
-            <p className="texto-suave campo-ancho" style={{ margin: 0, fontSize: 14 }}>
+            <p className="texto-suave campo-ancho m-0 fs-md">
               Se copian de la última consulta del paciente: actualiza solo lo que cambió.
             </p>
             {ANTECEDENTES.map(({ clave, titulo }) => (
@@ -293,7 +293,7 @@ export function FormularioConsulta({ ficha, alCambiar }: { ficha: FichaConsulta;
               <div key={tipo} className="seccion-clinica">
                 <h3>{titulo}</h3>
                 {tipo === "anterior" && (
-                  <p className="texto-suave" style={{ margin: 0, fontSize: 13 }}>
+                  <p className="texto-suave m-0 fs-sm">
                     Copiada de la refracción final de la última consulta cerrada, si la hay.
                   </p>
                 )}
@@ -367,7 +367,7 @@ export function FormularioConsulta({ ficha, alCambiar }: { ficha: FichaConsulta;
         )}
 
         {errorGeneral && (
-          <p className="mensaje-error" role="alert" style={{ marginTop: 16 }}>
+          <p className="mensaje-error mt-4" role="alert">
             {errorGeneral}
           </p>
         )}
@@ -392,10 +392,13 @@ export function FormularioConsulta({ ficha, alCambiar }: { ficha: FichaConsulta;
             >
               {guardando ? "Guardando…" : cambios ? "Guardar borrador" : "Guardado"}
             </button>
-            <button type="button" className="btn btn-dorado" disabled={guardando} onClick={() => setConfirmarCierre(true)}>
-              Cerrar consulta
-            </button>
           </div>
+        </div>
+        <div className="barra-cierre">
+          <p className="texto-suave m-0 fs-sm">Al cerrar la consulta se genera la medida y ya no se edita; después solo admite notas.</p>
+          <button type="button" className="btn btn-confirmar" disabled={guardando} onClick={() => setConfirmarCierre(true)}>
+            Cerrar consulta
+          </button>
         </div>
       </section>
 
@@ -415,7 +418,7 @@ export function FormularioConsulta({ ficha, alCambiar }: { ficha: FichaConsulta;
           avisos.mostrar({ tipo: "exito", mensaje: cerrada.medida_id ? "Consulta cerrada. La refracción final quedó como medida del paciente." : "Consulta cerrada." });
         }}
       >
-        <p style={{ margin: 0 }}>
+        <p className="m-0">
           Se guarda lo que escribiste y la consulta queda cerrada: ya no se podrá editar, solo agregar notas y fotos. Si tiene refracción final, queda como
           medida del paciente.
         </p>

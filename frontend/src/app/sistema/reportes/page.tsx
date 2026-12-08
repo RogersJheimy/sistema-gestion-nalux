@@ -119,7 +119,7 @@ export default function ReportesPage() {
       <div className="pagina-encabezado">
         <div>
           <h1>Reportes</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Ventas, rendimiento por persona, productos, pacientes y stock. Las ventas cuentan por su fecha; lo cobrado, por la fecha del cobro, igual que en la
             caja. Sin comisiones: su regla está pendiente.
           </p>
@@ -306,7 +306,7 @@ type ColumnaSimple<T> = { titulo: string; valor: (f: T) => ReactNode; numero?: b
 function TablaSimple<T>({ filas, columnas, clave, pie, vacio = "Sin datos en el periodo." }: { filas: T[]; columnas: ColumnaSimple<T>[]; clave: (f: T, i: number) => string; pie?: ReactNode[]; vacio?: string }) {
   if (filas.length === 0) {
     return (
-      <p className="texto-suave" style={{ margin: 0, fontSize: 14 }}>
+      <p className="texto-suave m-0 fs-md">
         {vacio}
       </p>
     );

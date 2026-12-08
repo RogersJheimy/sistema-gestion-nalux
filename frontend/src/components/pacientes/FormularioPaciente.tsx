@@ -180,7 +180,7 @@ export function FormularioPaciente({ idPaciente, inicial, alGuardar, alCancelar 
             </p>
           )}
           {!editando && (
-            <p className="texto-suave" style={{ margin: 0, fontSize: 14 }}>
+            <p className="texto-suave m-0 fs-md">
               {sucursalActiva
                 ? `Se registrará en: ${sucursalActiva.nombre}`
                 : "Elige una sucursal activa en la barra superior para poder registrar pacientes."}
@@ -207,7 +207,7 @@ export function FormularioPaciente({ idPaciente, inicial, alGuardar, alCancelar 
           setConfirmar(null);
         }}
       >
-        <p style={{ marginTop: 0 }}>Ya hay pacientes con el mismo nombre y fecha de nacimiento:</p>
+        <p className="mt-0">Ya hay pacientes con el mismo nombre y fecha de nacimiento:</p>
         <ListaCoincidencias lista={confirmar ?? []} />
         <p style={{ marginBottom: 0 }}>Continúa solo si estás seguro de que es una persona distinta.</p>
       </ModalConfirmacion>

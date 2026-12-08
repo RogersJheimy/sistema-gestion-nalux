@@ -55,7 +55,7 @@ export default function TiposEgresoPage() {
       <div className="pagina-encabezado">
         <div>
           <h1>Tipos de egreso</h1>
-          <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+          <p className="texto-suave subtitulo-pagina">
             Conceptos que se eligen al registrar un egreso de caja (gastos menores, compra de insumos…).
           </p>
         </div>
@@ -117,7 +117,7 @@ export default function TiposEgresoPage() {
           setRecargar((n) => n + 1);
         }}
       >
-        <p style={{ margin: 0 }}>
+        <p className="m-0">
           {cambiando?.activo
             ? `Ya no se ofrecerá al registrar egresos. Los ${cambiando.cantidad_egresos} egreso(s) registrados con este tipo lo conservan.`
             : "Volverá a ofrecerse al registrar egresos."}

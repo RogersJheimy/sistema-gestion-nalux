@@ -57,7 +57,7 @@ function Encabezado() {
     <div className="pagina-encabezado">
       <div>
         <h1>Cotizador</h1>
-        <p className="texto-suave" style={{ margin: "6px 0 0", fontSize: 14 }}>
+        <p className="texto-suave subtitulo-pagina">
           Precio del cristal por ojo según el material y la medida. No guarda la cotización ni descuenta stock.
         </p>
       </div>
@@ -189,7 +189,7 @@ function Cotizar() {
             1. Material
           </h2>
           {material ? (
-            <div className="botones-fila" style={{ alignItems: "center" }}>
+            <div className="botones-fila items-centro">
               <strong>
                 {material.codigo} · {material.nombre}
               </strong>
@@ -221,7 +221,7 @@ function Cotizar() {
               />
               {errores.materialId && <span className="campo-error">{errores.materialId}</span>}
               {materiales && (
-                <ul className="lista-notas" aria-label="Materiales encontrados" style={{ marginTop: 8 }}>
+                <ul className="lista-notas mt-2" aria-label="Materiales encontrados">
                   {materiales.length === 0 && <li className="texto-suave">Sin resultados.</li>}
                   {materiales.map((m) => (
                     <li key={m.id}>
@@ -251,7 +251,7 @@ function Cotizar() {
 
         <section className="tarjeta pila" aria-labelledby="paso-medida">
           <div className="botones-fila" style={{ justifyContent: "space-between", alignItems: "center" }}>
-            <h2 id="paso-medida" className="subtitulo-formulario" style={{ margin: 0 }}>
+            <h2 id="paso-medida" className="subtitulo-formulario m-0">
               2. Medida
             </h2>
             {puede("pacientes.ver") && <UsarMedida alElegir={usarMedida} />}
@@ -315,7 +315,7 @@ function Cotizar() {
               </tbody>
             </table>
           </div>
-          <p className="texto-suave" style={{ margin: 0, fontSize: 13 }}>
+          <p className="texto-suave m-0 fs-sm">
             Sin esfera o sin cilindro se cotiza con 0.00. El eje no cambia el precio.
           </p>
           {errorGeneral && (
@@ -336,7 +336,7 @@ function Cotizar() {
 
       {resultado && <Resultado cotizacion={resultado} alConvertir={puede(PERMISO_REGISTRAR) ? convertirEnVenta : null} />}
       {!resultado && config && !config.reglaTotal && (
-        <p className="texto-suave" style={{ fontSize: 13 }}>
+        <p className="texto-suave fs-sm">
           {config.avisoTotal}
         </p>
       )}
@@ -358,7 +358,7 @@ function Resultado({ cotizacion, alConvertir }: { cotizacion: Cotizacion; alConv
               <th scope="col">Ojo</th>
               <th scope="col">Medida</th>
               <th scope="col">Tarifa aplicada</th>
-              <th scope="col" style={{ textAlign: "right" }}>
+              <th scope="col" className="num">
                 Precio
               </th>
             </tr>
@@ -373,7 +373,7 @@ function Resultado({ cotizacion, alConvertir }: { cotizacion: Cotizacion; alConv
                 <th scope="row" colSpan={3}>
                   Total (suma de ambos ojos)
                 </th>
-                <td style={{ textAlign: "right", fontWeight: 700 }}>{bolivianos(cotizacion.total)}</td>
+                <td className="num fw-700">{bolivianos(cotizacion.total)}</td>
               </tr>
             </tfoot>
           )}
@@ -417,7 +417,7 @@ function FilaOjo({ nombre, ojo }: { nombre: string; ojo: OjoCotizado | null }) {
         {ojo.eje !== null ? ` · Eje ${ojo.eje}°` : ""}
       </td>
       <td>{ojo.tarifa ? `Esf. ${ojo.tarifa.esfera} · Cil. ${ojo.tarifa.cilindro}` : <span className="mensaje-error">{ojo.mensaje}</span>}</td>
-      <td style={{ textAlign: "right", fontWeight: 600 }}>{ojo.precio !== null ? bolivianos(ojo.precio) : "—"}</td>
+      <td className="num fw-600">{ojo.precio !== null ? bolivianos(ojo.precio) : "—"}</td>
     </tr>
   );
 }
@@ -473,7 +473,7 @@ function UsarMedida({ alElegir }: { alElegir: (p: PacienteListado, m: MedidaPara
   }
   return (
     <div className="campo campo-ancho" style={{ width: "100%" }}>
-      <div className="botones-fila" style={{ alignItems: "center" }}>
+      <div className="botones-fila items-centro">
         <input
           type="search"
          
@@ -490,7 +490,7 @@ function UsarMedida({ alElegir }: { alElegir: (p: PacienteListado, m: MedidaPara
       </div>
       {error && <span className="campo-error">{error}</span>}
       {resultados && (
-        <ul className="lista-notas" aria-label="Pacientes encontrados" style={{ marginTop: 8 }}>
+        <ul className="lista-notas mt-2" aria-label="Pacientes encontrados">
           {resultados.length === 0 && <li className="texto-suave">Sin resultados.</li>}
           {resultados.map((p) => (
             <li key={p.id}>

@@ -65,40 +65,41 @@ export default function UsuariosPage() {
         </Link>
       </div>
 
-      <div className="barra-filtros" role="group" aria-label="Filtros del listado">
-        <label>
-          <span>Plantilla</span>
-          <select value={plantillaId} onChange={(e) => setPlantillaId(e.target.value)}>
-            <option value="">Todas</option>
-            {plantillas.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.nombre}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Sucursal</span>
-          <select value={sucursalId} onChange={(e) => setSucursalId(e.target.value)}>
-            <option value="">Todas</option>
-            {sucursales.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nombre}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Estado</span>
-          <select value={estado} onChange={(e) => setEstado(e.target.value as EstadoFiltro)}>
-            <option value="activos">Activos</option>
-            <option value="inactivos">Inactivos</option>
-            <option value="todos">Todos</option>
-          </select>
-        </label>
-      </div>
-
       <TablaDatos<UsuarioListado>
+        panelFiltros={
+          <div className="barra-filtros" role="group" aria-label="Filtros del listado">
+            <label>
+              <span>Plantilla</span>
+              <select value={plantillaId} onChange={(e) => setPlantillaId(e.target.value)}>
+                <option value="">Todas</option>
+                {plantillas.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nombre}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Sucursal</span>
+              <select value={sucursalId} onChange={(e) => setSucursalId(e.target.value)}>
+                <option value="">Todas</option>
+                {sucursales.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.nombre}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Estado</span>
+              <select value={estado} onChange={(e) => setEstado(e.target.value as EstadoFiltro)}>
+                <option value="activos">Activos</option>
+                <option value="inactivos">Inactivos</option>
+                <option value="todos">Todos</option>
+              </select>
+            </label>
+          </div>
+        }
         ruta="/usuarios"
         etiqueta="Usuarios"
         columnas={COLUMNAS}

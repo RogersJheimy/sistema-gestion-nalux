@@ -8,6 +8,8 @@ const API_URL = process.env.API_URL ?? "http://localhost:4000";
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // El indicador de desarrollo de Next.js tapaba contenido en el celular.
+  devIndicators: false,
   async rewrites() {
     return [{ source: "/api/:ruta*", destination: `${API_URL}/api/:ruta*` }];
   },

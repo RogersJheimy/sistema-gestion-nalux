@@ -6,20 +6,42 @@ import { useSesion } from "@/components/sistema/SesionProvider";
 import { PanelInicio } from "@/components/reportes/PanelInicio";
 import { EstadoVacio } from "@/components/ui/Estados";
 import { MODULOS } from "@/lib/modulos";
+import type { NombreIcono } from "@/components/Iconos";
+
+/** Accesos directos a los flujos diarios de la óptica (basta uno de los permisos). */
+const ACCESOS: { titulo: string; ruta: string; icono: NombreIcono; permisos: string[] }[] = [
+  { titulo: "Buscar paciente", ruta: "/sistema/pacientes", icono: "pacientes", permisos: ["pacientes.ver"] },
+  { titulo: "Nueva consulta", ruta: "/sistema/consulta-clinica/nueva", icono: "clinica", permisos: ["clinica.registrar"] },
+  { titulo: "Cotizar", ruta: "/sistema/cotizador", icono: "cotizador", permisos: ["cotizador.usar"] },
+  { titulo: "Nueva venta", ruta: "/sistema/ventas-ordenes/nueva", icono: "ventas", permisos: ["ventas.registrar"] },
+  { titulo: "Ver caja", ruta: "/sistema/caja", icono: "caja", permisos: ["caja.ver_propia", "caja.ver_sucursal"] },
+];
 
 export default function InicioSistema() {
   const { sesion, puede } = useSesion();
   const modulos = MODULOS.filter((m) => puede(...m.permisos));
   const nombre = sesion.usuario.nombreCompleto.split(" ")[0];
+  const accesos = ACCESOS.filter((a) => puede(...a.permisos));
 
   return (
     <>
       <div>
         <h1>Hola, {nombre}</h1>
-        <p className="texto-suave" style={{ margin: "6px 0 0" }}>
-          Indicadores de la sucursal activa, que se actualizan solos, y los módulos a los que tienes acceso.
-        </p>
+        <p className="texto-suave subtitulo-pagina">Lo de hoy en tu sucursal y accesos directos a lo que más usas.</p>
       </div>
+
+      {accesos.length > 0 && (
+        <nav aria-label="Accesos directos" className="accesos-rapidos">
+          {accesos.map((a, i) => (
+            <Link key={a.ruta} href={a.ruta} className={`acceso-rapido${i === 0 ? " acceso-rapido-principal" : ""}`}>
+              <span className="icono-modulo" aria-hidden="true">
+                <Icono nombre={a.icono} tamano={20} />
+              </span>
+              {a.titulo}
+            </Link>
+          ))}
+        </nav>
+      )}
 
       <PanelInicio />
 
@@ -32,6 +54,8 @@ export default function InicioSistema() {
           />
         </div>
       ) : (
+        <section className="pila" aria-labelledby="titulo-modulos">
+        <h2 id="titulo-modulos" className="titulo-seccion">Módulos</h2>
         <div className="grilla-modulos">
           {modulos.map((m) => (
             <Link key={m.slug} href={`/sistema/${m.slug}`} className="tarjeta tarjeta-modulo">
@@ -43,6 +67,7 @@ export default function InicioSistema() {
             </Link>
           ))}
         </div>
+        </section>
       )}
 
       {puede("configuracion.administrar") && (

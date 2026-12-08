@@ -457,7 +457,7 @@ function Formulario({
             Cancelar
           </button>
         </div>
-        <p className="texto-suave" style={{ margin: 0, fontSize: 13 }}>
+        <p className="texto-suave m-0 fs-sm">
           ¿Falta una categoría, color, marca u otro valor? Agrégalo en <Link href="/sistema/inventario/catalogos">Catálogos</Link>.
         </p>
       </div>
