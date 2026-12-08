@@ -163,7 +163,16 @@ Hecho (08/12/2026): **H9, caja**. Decisiones de Roger (08/12/2026): K5–K7 en `
 - Semilla: tipos de egreso Norte `…441–442`, Sur `b…441`; egreso manual `…451` (Central, 20.00, comprobante REC-001). El ingreso de la venta `…411` lo genera el trigger.
 - Pruebas: `backend/test/caja.e2e-spec.ts` (18; ingresos = pagos, reverso K5, sobrepago sin movimiento, vendedora solo su caja, sucursal por usuario, egresos y comprobantes, anulación, NX007/NX008, exportación, catálogo, aislamiento Norte/Sur). Las limpiezas de ventas y órdenes borran antes los movimientos de caja. Total e2e: 283.
 
-**Siguiente:** H10, inicio en tiempo real y reportes. Pendiente de la dueña: apertura, cierre y arqueo de caja (preguntas de la sección 6 de los requisitos), tabla real de precios del cotizador, foto de la orden impresa, nombres de las etapas y las dudas de Q11–Q18 y V15–V20.
+Hecho (08/12/2026): **H10, inicio en tiempo real y reportes**. Decisiones de Roger (08/12/2026): E1–E5 en `docs/requisitos-nalux.md` (sección 7); modelo en `docs/modelo-datos-nucleo.md` 3.20.
+- V012: solo índices (pacientes por fecha, ventas por vendedor, líneas por variante y material, pagos por fecha). Sin tablas nuevas.
+- Backend `src/reportes`: `GET /api/inicio` (sucursal activa, E4; tarjetas según permiso: ventas y órdenes pendientes/atrasadas con `ventas.ver`, cobrado con `caja.ver_sucursal` o solo lo propio con `caja.ver_propia`, pacientes nuevos con `pacientes.ver`, monturas si hay categoría configurada; sin sucursal activa, todo `null`). `/api/reportes/*` con `reportes.ver`: `opciones`, `ventas` (agrupación dia/mes/anio, periodos en cero, pico), `usuarios` (por vendedor, E5, sin comisiones), `productos` (más y menos vendidos con ceros, E3; cristales por material; por categoría; por tipo de línea; monturas), `pacientes`, `stock-valorizado` (además `inventario.ver_costos`) y `:reporte/exportar` (xlsx/pdf, auditado). Filtros: `desde`/`hasta` (por defecto el mes actual, máximo 10 años), `sucursalId`, `usuarioId`, `categoriaId`, `agrupacion`. Quien no es administrador general ve solo sus sucursales.
+- **Cuadre (E1):** ventas = vigentes por fecha de venta; cobrado = `sum(pagos.monto)` por fecha y sucursal del cobro = caja de los pagos. Las pruebas lo comparan con la base y con `/api/caja/resumen`.
+- Configuración → "Inicio y reportes": categoría que cuenta como monturas (`configuracion.reportes.categoria_monturas_id`, validada; `GET /api/organizacion/categorias`).
+- Frontend: inicio con `components/reportes/PanelInicio.tsx` (cada 30 s mientras la pestaña está visible y al volver a ella; "Actualizado a las…"); `/sistema/reportes` con pestañas, atajos de fechas (hoy, este mes, mes pasado, este año), filtros, `components/reportes/GraficoBarras.tsx` (SVG propio, marca el pico), tablas y exportación; `lib/reportes.ts`. Módulo Reportes disponible.
+- Semilla: Norte con la categoría "Monturas" como monturas (de ejemplo); Sur sin configurar.
+- Pruebas: `backend/test/reportes.e2e-spec.ts` (16). Total e2e: 299.
+
+**Siguiente:** mejora de la interfaz (diagnóstico pedido por Roger) y H11, publicación del prototipo. Pendiente de la dueña: comisiones, apertura/cierre/arqueo de caja, tabla real de precios del cotizador, foto de la orden impresa, nombres de las etapas y las dudas de Q11–Q18, V15–V20 y E1–E5.
 
 ## Prioridades del negocio (reunión del 01/12/2026)
 

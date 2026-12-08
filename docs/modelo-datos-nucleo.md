@@ -403,6 +403,14 @@ Decisiones K1–K7 de `docs/requisitos-nalux.md`. Tablas con `organizacion_id`, 
 - Auditoría: `registrar_egreso`, `anular_egreso` (entidad `movimiento_caja`); `exportar` (entidad `caja`); `crear`, `editar`, `desactivar`, `reactivar` (entidad `tipo_egreso`). Los ingresos de los pagos quedan auditados por la venta (`registrar_pago`, `anular`).
 - **Pendiente (sin implementar):** apertura, cierre y arqueo. Diseño propuesto: `sesiones_caja` (sucursal, usuario, abierta en/por, monto inicial, cerrada en/por, observación), `arqueos_caja` (por sesión y medio: esperado, contado, diferencia) y, después, `movimientos_caja.sesion_caja_id`. Depende de las preguntas de la sección 6 de los requisitos.
 
+### 3.20 Inicio y reportes (V012, H10)
+Decisiones E1–E5 de `docs/requisitos-nalux.md`. **Sin tablas nuevas**: los reportes agregan en SQL ventas, pagos, movimientos de caja, pacientes y stock, siempre dentro de la óptica (RLS) y, para quien no es administrador general, solo de sus sucursales (`usuario_sucursales`).
+- V012 solo crea índices: `pacientes (organizacion_id, creado_en)`, `ventas (organizacion_id, vendedor_id, creado_en)`, `venta_lineas (organizacion_id, variante_id)` y `(organizacion_id, material_id)` parciales, y `pagos (organizacion_id, creado_en)`.
+- Fechas en días de La Paz: `creado_en >= (desde::timestamp AT TIME ZONE zona) AND creado_en < ((hasta + 1)::timestamp AT TIME ZONE zona)` (usa los índices); periodos con `generate_series` para mostrar en cero los que no tienen datos.
+- Cuadre: ventas = `sum(ventas.total)` de las vigentes; cobrado = `sum(pagos.monto)` (las reversiones son negativas), que es igual a ingresos menos egresos de origen pago/reversión en `movimientos_caja`; la suma de las líneas por tipo es el total de ventas.
+- `organizaciones.configuracion.reportes.categoria_monturas_id` (E2): categoría de la óptica, validada al guardar; `null` por defecto.
+- Auditoría: `exportar` (entidad `reporte`, con el reporte, el formato y los filtros).
+
 ---
 
 ## 7. Preguntas que todavía afectan al núcleo

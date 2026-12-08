@@ -12,6 +12,7 @@ import { PacientesModule } from './pacientes/pacientes.module';
 import { SaludModule } from './salud/salud.module';
 import { VentasModule } from './ventas/ventas.module';
 import { CajaModule } from './caja/caja.module';
+import { ReportesModule } from './reportes/reportes.module';
 
 /**
  * Módulo raíz.
@@ -49,6 +50,7 @@ import { CajaModule } from './caja/caja.module';
     CotizadorModule,
     VentasModule,
     CajaModule,
+    ReportesModule,
   ],
 })
 export class AppModule {}

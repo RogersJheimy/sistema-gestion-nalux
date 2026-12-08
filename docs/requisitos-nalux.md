@@ -322,9 +322,23 @@ Preguntas (apertura, cierre y arqueo **no implementados** hasta que la dueña re
 | R5 | El inicio muestra datos y estadísticas **en tiempo real** | [C] (04:53) |
 | R6 | Picos de venta por mes o por año | [C] (02:34) |
 
+Decisiones de H10 (Roger, 08/12/2026, pendientes de validar con la dueña):
+| # | Decisión | Estado |
+|---|---|---|
+| E1 | **Ventas** = total de las ventas vigentes por la fecha de la venta; las anuladas se muestran aparte (cantidad y monto). **Cobrado** = pagos menos reversiones por la fecha y la sucursal del cobro: lo mismo que la caja de esos pagos | [R] Roger, 08/12/2026 |
+| E2 | **Monturas vendidas** (R4) = unidades de la categoría elegida en Configuración → "Inicio y reportes". Sin categoría elegida no hay tarjeta. La semilla elige "Monturas" en Norte, de ejemplo | [R] Roger, 08/12/2026 |
+| E3 | Los **menos vendidos** incluyen los productos activos que no se vendieron (0 unidades) | [R] Roger, 08/12/2026 |
+| E4 | El **inicio** muestra la sucursal activa del selector; los reportes tienen su propio filtro de sucursal o campaña | [R] Roger, 08/12/2026 |
+| E5 | El **rendimiento por usuario** se atribuye al **vendedor** de la venta, incluido lo cobrado de sus ventas (en la caja queda a nombre de quien cobró). Sin comisiones | [R] Roger, 08/12/2026 |
+
+Implementado en H10 (08/12/2026): inicio que se actualiza cada 30 s y reportes de ventas por periodo con picos, rendimiento por usuario, productos más y menos vendidos, cristales por material, pacientes nuevos y stock valorizado (con `inventario.ver_costos`), con exportación a Excel y PDF.
+
 Preguntas:
 - [?] ¿Cómo se calculan las comisiones? El sistema mostrará el rendimiento; la fórmula de la comisión debe darla la dueña, si se quiere calcular.
 - [?] Una campaña: ¿es temporal (con fecha de inicio y fin), tiene su propio stock y su propia caja?
+- [?] "Monturas vendidas": ¿es una sola categoría del inventario o varias (por ejemplo, monturas y lentes de sol)?
+- [?] ¿Las ventas anuladas deben restar en el rendimiento de quien las vendió? Hoy se muestran aparte y no suman.
+- [?] ¿Qué otros reportes usa hoy la óptica (por medio de pago, por paciente, por laboratorio)?
 
 Decisiones tomadas para H2 (pendientes de validar):
 | # | Decisión | Estado |

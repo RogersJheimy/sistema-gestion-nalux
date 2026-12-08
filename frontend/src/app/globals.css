@@ -733,3 +733,27 @@ html[data-tema="oscuro"] .sistema .btn-peligro { color: #1a0a08; }
 .tabla-totales th, .tabla-totales td { padding: 6px 4px; border-bottom: 1px solid var(--linea); text-align: right; white-space: nowrap; }
 .tabla-totales th[scope="row"], .tabla-totales thead th:first-child { text-align: left; font-weight: 500; white-space: normal; }
 .tabla-totales thead th { font-size: 12px; font-weight: 500; color: var(--texto-suave); }
+
+/* Inicio (H10): indicadores que se actualizan solos. */
+.encabezado-indicadores { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.cifra-detalle { font-size: 13px; color: var(--texto-suave); }
+.cifra-alerta { color: var(--error, #b42318); font-weight: 600; }
+.cifra-enlace { color: inherit; text-decoration: none; }
+.cifra-enlace:hover { border-color: var(--dorado); }
+.cifra-enlace:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.cifra-cargando { min-height: 92px; background: var(--superficie); opacity: 0.6; }
+
+/* Reportes (H10): gráfico de barras en SVG y tablas simples. */
+.grafico-svg { width: 100%; height: auto; display: block; }
+.grafico-eje { stroke: var(--linea); stroke-width: 1; }
+.grafico-barra { fill: var(--dorado); }
+.grafico-pico { fill: var(--dorado-profundo); }
+.grafico-texto { font: 400 11px var(--font-ui), sans-serif; fill: var(--texto-suave); }
+.grafico-texto-pico { font-weight: 600; fill: var(--texto); }
+.atajos-fecha { display: flex; flex-wrap: wrap; gap: 8px; }
+.atajos-fecha .btn[aria-pressed="true"] { border-color: var(--dorado); background: var(--dorado-fondo); color: var(--texto); }
+.tabla-simple { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tabla-simple th, .tabla-simple td { padding: 8px 6px; border-bottom: 1px solid var(--linea); text-align: left; }
+.tabla-simple thead th { font-size: 12px; font-weight: 500; color: var(--texto-suave); }
+.tabla-simple .numero { text-align: right; white-space: nowrap; }
+.tabla-simple tfoot td, .tabla-simple tfoot th { font-weight: 600; border-bottom: 0; }

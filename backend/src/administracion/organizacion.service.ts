@@ -57,6 +57,20 @@ export function configuracionVentas(configuracion: Record<string, unknown> | nul
   return { prefijoNumero: texto(ventas.prefijo_numero), prefijoOrden: texto(ventas.prefijo_orden) };
 }
 
+/**
+ * Configuración de reportes (H10, E2): categoría cuyas unidades vendidas se muestran como
+ * "monturas vendidas" (R4). null por defecto: sin tarjeta de monturas.
+ */
+export interface ConfiguracionReportes {
+  categoriaMonturasId: string | null;
+}
+
+export function configuracionReportes(configuracion: Record<string, unknown> | null | undefined): ConfiguracionReportes {
+  const reportes = (configuracion?.reportes ?? {}) as Record<string, unknown>;
+  const id = reportes.categoria_monturas_id;
+  return { categoriaMonturasId: typeof id === 'string' && id !== '' ? id : null };
+}
+
 export interface DatosOrganizacion {
   id: string;
   nombre: string;
@@ -69,6 +83,7 @@ export interface DatosOrganizacion {
   clinica: ConfiguracionClinica;
   cotizador: ConfiguracionCotizador;
   ventas: ConfiguracionVentas;
+  reportes: ConfiguracionReportes;
   logo: { tipo: TipoLogo; actualizadoEn: string } | null;
 }
 
@@ -124,6 +139,7 @@ export class OrganizacionService {
       clinica: configuracionClinica(fila.configuracion),
       cotizador: configuracionCotizador(fila.configuracion),
       ventas: configuracionVentas(fila.configuracion),
+      reportes: configuracionReportes(fila.configuracion),
       logo: fila.logo_tipo && fila.logo_actualizado_en ? { tipo: fila.logo_tipo, actualizadoEn: new Date(fila.logo_actualizado_en).toISOString() } : null,
     };
   }
@@ -152,6 +168,15 @@ export class OrganizacionService {
         prefijo_orden: datos.ventas.prefijoOrden !== undefined ? (datos.ventas.prefijoOrden ?? null) : antes.ventas.prefijoOrden,
       };
     }
+    // Y con la categoría de monturas de los reportes (H10): debe ser una categoría de la óptica.
+    if (datos.reportes !== undefined) {
+      const id = datos.reportes.categoriaMonturasId ?? null;
+      if (id) {
+        const [categoria] = await this.m.query('SELECT 1 FROM categorias WHERE id = $1', [id]);
+        if (!categoria) throw errorDeCampo('reportes.categoriaMonturasId', 'Elige una categoría del inventario');
+      }
+      configuracion.reportes = { categoria_monturas_id: id };
+    }
     await this.m.query('SELECT actualizar_organizacion_actual($1, $2::jsonb)', [datos.nombre, JSON.stringify(configuracion)]);
 
     const despues = await this.datos();
@@ -171,11 +196,19 @@ export class OrganizacionService {
     if (antes.ventas.prefijoOrden !== despues.ventas.prefijoOrden) {
       cambios['ventas.prefijo_orden'] = { antes: antes.ventas.prefijoOrden, despues: despues.ventas.prefijoOrden };
     }
+    if (antes.reportes.categoriaMonturasId !== despues.reportes.categoriaMonturasId) {
+      cambios['reportes.categoria_monturas_id'] = { antes: antes.reportes.categoriaMonturasId, despues: despues.reportes.categoriaMonturasId };
+    }
     for (const clave of Object.keys(antes.contacto) as (keyof Contacto)[]) {
       if (antes.contacto[clave] !== despues.contacto[clave]) cambios[`contacto.${clave}`] = { antes: antes.contacto[clave], despues: despues.contacto[clave] };
     }
     if (Object.keys(cambios).length) await registrarAuditoria(this.m, sesion, 'editar', 'organizacion', sesion.organizacionId, { cambios });
     return despues;
+  }
+
+  /** Categorías activas, para elegir la de monturas en Configuración (H10). */
+  categorias(): Promise<{ id: string; nombre: string }[]> {
+    return this.m.query('SELECT id, nombre FROM categorias WHERE activo ORDER BY nombre');
   }
 
   async guardarLogo(sesion: Sesion, contenido: Buffer | undefined): Promise<DatosOrganizacion> {

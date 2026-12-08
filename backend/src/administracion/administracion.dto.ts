@@ -246,6 +246,13 @@ export class ConfiguracionCotizadorDto {
   reglaTotal?: 'suma_ojos' | null;
 }
 
+export class ConfiguracionReportesDto {
+  /** Categoría cuyas unidades vendidas son las "monturas vendidas" (H10, E2). null = sin tarjeta. */
+  @IsUUID('all', { message: 'La categoría no es válida' })
+  @IsOptional()
+  categoriaMonturasId?: string | null;
+}
+
 export class OrganizacionDto {
   @MaxLength(150, { message: 'El nombre no puede pasar de 150 caracteres' })
   @IsNotEmpty({ message: 'El nombre de la óptica es obligatorio' })
@@ -289,6 +296,12 @@ export class OrganizacionDto {
   @Type(() => ConfiguracionVentasDto)
   @IsOptional()
   ventas?: ConfiguracionVentasDto;
+
+  /** Configuración de reportes (H10). Si no se envía, no cambia. */
+  @ValidateNested()
+  @Type(() => ConfiguracionReportesDto)
+  @IsOptional()
+  reportes?: ConfiguracionReportesDto;
 }
 
 // ---------------------------------------------------------------------------

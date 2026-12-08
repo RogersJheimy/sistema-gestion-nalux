@@ -24,6 +24,7 @@ type Datos = {
   reglaTotal: "" | "suma_ojos";
   prefijoVentas: string;
   prefijoOrdenes: string;
+  categoriaMonturasId: string;
 };
 
 const LOGO_MAX = 512 * 1024;
@@ -43,6 +44,7 @@ function desdeOrganizacion(o: DatosOrganizacion): Datos {
     reglaTotal: o.cotizador.reglaTotal ?? "",
     prefijoVentas: o.ventas.prefijoNumero ?? "",
     prefijoOrdenes: o.ventas.prefijoOrden ?? "",
+    categoriaMonturasId: o.reportes.categoriaMonturasId ?? "",
   };
 }
 
@@ -136,12 +138,20 @@ function FormularioOrganizacion({ organizacion, alGuardar }: { organizacion: Dat
         clinica: { presionIntraocular: v.presionIntraocular },
         cotizador: { reglaTotal: v.reglaTotal || null },
         ventas: { prefijoNumero: vacio(v.prefijoVentas.toUpperCase()), prefijoOrden: vacio(v.prefijoOrdenes.toUpperCase()) },
+        reportes: { categoriaMonturasId: v.categoriaMonturasId || null },
       });
       avisos.mostrar({ tipo: "exito", mensaje: "Configuración guardada." });
       alGuardar(r);
     },
   });
   const v = f.valores;
+  const [categorias, setCategorias] = useState<{ id: string; nombre: string }[] | null>(null);
+  useEffect(() => {
+    api
+      .get<{ id: string; nombre: string }[]>("/organizacion/categorias")
+      .then(setCategorias)
+      .catch(() => setCategorias([]));
+  }, []);
 
   return (
     <form className="formulario-grilla" onSubmit={f.enviar} noValidate>
@@ -221,6 +231,27 @@ function FormularioOrganizacion({ organizacion, alGuardar }: { organizacion: Dat
           ayuda={`Las órdenes nuevas se numerarán como ${v.prefijoOrdenes.trim().toUpperCase()}000123. Las ya registradas no cambian.`}
         >
           <input value={v.prefijoOrdenes} onChange={(e) => f.cambiar("prefijoOrdenes", e.target.value.toUpperCase())} maxLength={10} />
+        </Campo>
+      </fieldset>
+      <fieldset className="campo-ancho" style={{ border: 0, padding: 0, margin: 0 }}>
+        <legend className="subtitulo-formulario">Inicio y reportes</legend>
+        <Campo
+          etiqueta="Categoría que cuenta como monturas vendidas"
+          error={f.errores.categoriaMonturasId}
+          ayuda={
+            v.categoriaMonturasId
+              ? "El inicio y los reportes muestran las unidades vendidas de esta categoría como «monturas vendidas»."
+              : "Sin categoría: no se muestra la tarjeta de monturas vendidas."
+          }
+        >
+          <select value={v.categoriaMonturasId} onChange={(e) => f.cambiar("categoriaMonturasId", e.target.value)} disabled={categorias === null}>
+            <option value="">Ninguna</option>
+            {categorias?.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nombre}
+              </option>
+            ))}
+          </select>
         </Campo>
       </fieldset>
       <div className="formulario-pie">

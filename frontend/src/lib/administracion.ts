@@ -75,6 +75,8 @@ export type DatosOrganizacion = {
   cotizador: { reglaTotal: "suma_ojos" | null };
   /** Prefijo del número de venta (H8). */
   ventas: { prefijoNumero: string | null; prefijoOrden: string | null };
+  /** Categoría que cuenta como "monturas vendidas" en el inicio y los reportes (H10). */
+  reportes: { categoriaMonturasId: string | null };
   logo: { tipo: string; actualizadoEn: string } | null;
 };
 

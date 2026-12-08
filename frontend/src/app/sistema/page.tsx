@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Icono } from "@/components/Iconos";
 import { useSesion } from "@/components/sistema/SesionProvider";
+import { PanelInicio } from "@/components/reportes/PanelInicio";
 import { EstadoVacio } from "@/components/ui/Estados";
 import { MODULOS } from "@/lib/modulos";
 
@@ -16,9 +17,11 @@ export default function InicioSistema() {
       <div>
         <h1>Hola, {nombre}</h1>
         <p className="texto-suave" style={{ margin: "6px 0 0" }}>
-          Estos son los módulos a los que tienes acceso. Los indicadores del día se mostrarán aquí cuando haya datos reales.
+          Indicadores de la sucursal activa, que se actualizan solos, y los módulos a los que tienes acceso.
         </p>
       </div>
+
+      <PanelInicio />
 
       {modulos.length === 0 ? (
         <div className="tarjeta">
@@ -51,7 +54,7 @@ export default function InicioSistema() {
             <li>Reglas que usan para armar una cotización</li>
             <li>Etapas de una orden de laboratorio</li>
             <li>Cómo abren, registran y cierran caja</li>
-            <li>Reportes que más necesitan</li>
+            <li>Regla de las comisiones (los reportes ya muestran el rendimiento por persona)</li>
           </ul>
         </section>
       )}

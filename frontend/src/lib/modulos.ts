@@ -73,7 +73,7 @@ export const MODULOS: Modulo[] = [
     descripcion: "Ventas, pacientes, inventario y actividad del negocio.",
     icono: "reportes",
     permisos: ["reportes.ver"],
-    disponible: false,
+    disponible: true,
   },
   {
     slug: "web-catalogo",

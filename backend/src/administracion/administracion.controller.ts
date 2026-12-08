@@ -178,6 +178,13 @@ export class OrganizacionController {
     return this.organizacion.datos();
   }
 
+  /** Categorías activas del inventario, para elegir la de monturas (H10). */
+  @Get('categorias')
+  @RequierePermiso('configuracion.administrar')
+  categorias() {
+    return this.organizacion.categorias();
+  }
+
   /** PATCH /api/organizacion { nombre, sufijoUsuarios, contacto } */
   @Patch()
   @RequierePermiso('configuracion.administrar')

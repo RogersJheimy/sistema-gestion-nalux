@@ -432,3 +432,11 @@ VALUES ('a0000000-0000-4000-8000-000000000451', 'a0000000-0000-4000-8000-0000000
         'a0000000-0000-4000-8000-0000000000a1', 'egreso', 'egreso_manual', 20.00, 'a0000000-0000-4000-8000-000000000401',
         'a0000000-0000-4000-8000-000000000441', 'Artículos de limpieza (ejemplo)', 'REC-001', '2026-12-01 12:00-04')
 ON CONFLICT (id) DO NOTHING;
+
+-- =====================================================================
+-- Reportes (H10, E2): categoría que cuenta como "monturas vendidas" en Norte (de ejemplo;
+-- por defecto no hay ninguna y la tarjeta no aparece). Sur queda sin configurar.
+-- =====================================================================
+UPDATE organizaciones
+   SET configuracion = configuracion || '{"reportes": {"categoria_monturas_id": "a0000000-0000-4000-8000-000000000c01"}}'::jsonb
+ WHERE id = 'a0000000-0000-4000-8000-000000000001';
