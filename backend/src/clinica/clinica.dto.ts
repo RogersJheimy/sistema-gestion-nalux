@@ -150,6 +150,25 @@ export class RefraccionDto {
   addOi?: string | null;
 }
 
+/** Receta externa de un paciente (H7, P3): misma refracción final, con fecha de la receta y quién la emitió. */
+export class RecetaExternaDto extends RefraccionDto {
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'La fecha de la receta debe tener el formato AAAA-MM-DD' })
+  @IsString({ message: 'La fecha de la receta es obligatoria' })
+  fechaReceta: string;
+
+  @MaxLength(150, { message: 'Quién la emitió no puede pasar de 150 caracteres' })
+  @IsString({ message: 'Quién la emitió debe ser texto' })
+  @Transform(({ value }) => limpiarOpcional(value))
+  @IsOptional()
+  emitidaPor?: string | null;
+
+  @MaxLength(2000, { message: 'Las notas no pueden pasar de 2000 caracteres' })
+  @IsString({ message: 'Las notas deben ser texto' })
+  @Transform(({ value }) => limpiarOpcional(value))
+  @IsOptional()
+  notas?: string | null;
+}
+
 export class RefraccionesDto {
   @ValidateNested()
   @Type(() => RefraccionDto)

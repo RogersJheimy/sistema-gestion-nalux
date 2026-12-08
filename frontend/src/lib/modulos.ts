@@ -38,10 +38,10 @@ export const MODULOS: Modulo[] = [
   {
     slug: "cotizador",
     nombre: "Cotizador",
-    descripcion: "Cotizaciones de lentes, tratamientos y monturas con los precios y reglas de NALUX.",
+    descripcion: "Precio del cristal por ojo según el material y la medida del paciente.",
     icono: "cotizador",
     permisos: ["cotizador.usar", "cotizador.administrar_tarifas"],
-    disponible: false,
+    disponible: true,
   },
   {
     slug: "inventario",

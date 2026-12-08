@@ -30,6 +30,21 @@ export function configuracionClinica(configuracion: Record<string, unknown> | nu
   return { presionIntraocular: clinica.presion_intraocular === true };
 }
 
+/** Reglas del total de la cotización. La real está pendiente de la dueña: solo "suma_ojos" existe, y NO está activa por defecto. */
+export const REGLAS_TOTAL = ['suma_ojos'] as const;
+export type ReglaTotal = (typeof REGLAS_TOTAL)[number];
+
+export interface ConfiguracionCotizador {
+  /** null = sin regla: el cotizador muestra solo el precio de cada ojo. */
+  reglaTotal: ReglaTotal | null;
+}
+
+export function configuracionCotizador(configuracion: Record<string, unknown> | null | undefined): ConfiguracionCotizador {
+  const cotizador = (configuracion?.cotizador ?? {}) as Record<string, unknown>;
+  const regla = cotizador.regla_total;
+  return { reglaTotal: (REGLAS_TOTAL as readonly unknown[]).includes(regla) ? (regla as ReglaTotal) : null };
+}
+
 export interface DatosOrganizacion {
   id: string;
   nombre: string;
@@ -40,6 +55,7 @@ export interface DatosOrganizacion {
   contacto: Contacto;
   /** Configuración clínica (H6): secciones opcionales de la consulta. */
   clinica: ConfiguracionClinica;
+  cotizador: ConfiguracionCotizador;
   logo: { tipo: TipoLogo; actualizadoEn: string } | null;
 }
 
@@ -93,6 +109,7 @@ export class OrganizacionService {
         sitioWeb: texto(contacto.sitio_web),
       },
       clinica: configuracionClinica(fila.configuracion),
+      cotizador: configuracionCotizador(fila.configuracion),
       logo: fila.logo_tipo && fila.logo_actualizado_en ? { tipo: fila.logo_tipo, actualizadoEn: new Date(fila.logo_actualizado_en).toISOString() } : null,
     };
   }
@@ -111,6 +128,8 @@ export class OrganizacionService {
     if (datos.prefijoCodigos !== undefined) configuracion.prefijo_codigos = datos.prefijoCodigos;
     // Igual con la configuración clínica (H6).
     if (datos.clinica !== undefined) configuracion.clinica = { presion_intraocular: datos.clinica.presionIntraocular };
+    // Y con la regla del total del cotizador (H7).
+    if (datos.cotizador !== undefined) configuracion.cotizador = { regla_total: datos.cotizador.reglaTotal ?? null };
     await this.m.query('SELECT actualizar_organizacion_actual($1, $2::jsonb)', [datos.nombre, JSON.stringify(configuracion)]);
 
     const despues = await this.datos();
@@ -120,6 +139,9 @@ export class OrganizacionService {
     if (antes.prefijoCodigos !== despues.prefijoCodigos) cambios.prefijo_codigos = { antes: antes.prefijoCodigos, despues: despues.prefijoCodigos };
     if (antes.clinica.presionIntraocular !== despues.clinica.presionIntraocular) {
       cambios['clinica.presion_intraocular'] = { antes: antes.clinica.presionIntraocular, despues: despues.clinica.presionIntraocular };
+    }
+    if (antes.cotizador.reglaTotal !== despues.cotizador.reglaTotal) {
+      cambios['cotizador.regla_total'] = { antes: antes.cotizador.reglaTotal, despues: despues.cotizador.reglaTotal };
     }
     for (const clave of Object.keys(antes.contacto) as (keyof Contacto)[]) {
       if (antes.contacto[clave] !== despues.contacto[clave]) cambios[`contacto.${clave}`] = { antes: antes.contacto[clave], despues: despues.contacto[clave] };

@@ -355,11 +355,22 @@ Decisiones C6–C14 de `docs/requisitos-nalux.md` (Roger, 06/12/2026, pendientes
 - `consulta_refracciones` (PK `organizacion_id, consulta_id, tipo`): esfera y cilindro `numeric(5,2)`, eje `smallint` por ojo; DIP por ojo y total opcional `numeric(4,1)`, ADD por ojo (C9); `ck_refracciones_dip_add`: DIP y ADD solo en la final. Al crear, la "anterior" se copia de la final de la última consulta cerrada.
 - `consulta_notas`: texto, usuario y fecha; solo INSERT (las aclaraciones de una consulta cerrada, C10).
 - `consulta_adjuntos`: fotos JPG/PNG/WebP de hasta 5 MB guardadas en `ARCHIVOS_DIR` (fuera de la base y de git, C11); la `ruta` relativa (`organizacion/consulta/uuid.ext`) la genera el backend y un CHECK impide caracteres de ruta. Se quitan con `activo = false`; el archivo se conserva.
-- `medidas`: refracción final del paciente (mismas columnas numéricas). Origen `consulta` (se crea al cerrar si la final tiene datos; única por consulta) o `receta_externa` (preparado, sin pantalla todavía). La usarán el cotizador y la orden.
+- `medidas`: refracción final del paciente (mismas columnas numéricas). Origen `consulta` (se crea al cerrar si la final tiene datos; única por consulta) o `receta_externa` (pantalla en H7, ver 3.16). La usarán el cotizador y la orden.
 - Trigger `proteger_consulta_cerrada()` (SQLSTATE `NX002` → 409): una consulta cerrada no se actualiza, ni sus antecedentes, valores y refracciones se insertan o actualizan, ni sus fotos se modifican (sí se pueden agregar). Rige también para el dueño de la base.
 - `nalux_app`: SELECT, INSERT y UPDATE en consultas, antecedentes, valores, refracciones y adjuntos; SELECT e INSERT en notas y medidas; nunca DELETE.
 - Configuración clínica en `organizaciones.configuracion.clinica.presion_intraocular` (falso por defecto).
 - Auditoría (sin valores clínicos): `crear`, `editar` (solo qué secciones tienen datos), `cerrar`, `agregar_nota`, `subir_adjunto`, `quitar_adjunto`, `ver_historia` (al abrir una consulta, entidad `consulta`, o el historial, entidad `paciente`), `ver_adjunto` e `imprimir_receta`.
+
+### 3.16 Cotizador y receta externa (V008, H7)
+Decisiones Q11–Q18 de `docs/requisitos-nalux.md` (pendientes de validar con la dueña). Tablas con `organizacion_id`, RLS y FK compuestas. La migración no trae materiales ni precios: los ejemplos ficticios están solo en `semillas/demo.sql`.
+- Extensión `btree_gist` (de confianza; la crea el dueño de la base).
+- `clasificaciones_cristal`: tipo (`tipo_clasificacion_cristal`: `tipo_lente`, `tratamiento`), nombre único por óptica y tipo sin tildes, `activo`.
+- `materiales_cristal`: `codigo` solo dígitos (1–10), único por óptica (índice `text_pattern_ops`, sirve para buscar por prefijo), `nombre` (índice GIN trigram sobre `sin_tildes`), `tipo_lente_id` y `tratamiento_id` opcionales, `activo`, `creado_por`.
+- `tarifas_cristal`: material, `esfera_desde/hasta` y `cilindro_desde/hasta` `numeric(5,2)` (CHECK desde ≤ hasta), `precio numeric(10,2) ≥ 0`, `vigente_desde` (por defecto hoy) y `vigente_hasta` opcional, `activo`. Restricción `ex_tarifas_solapadas` EXCLUDE USING gist: dos tarifas **activas** del mismo material no se solapan en `numrange(esfera,'[]')`, `numrange(cilindro,'[]')` y `daterange(vigencia,'[]')` a la vez (SQLSTATE 23P01 → 409).
+- `medidas` (cambia): `fecha_receta date` (obligatoria si el origen es `receta_externa`, `ck_medidas_receta`), `emitida_por`, `activo` (anulación) e índice `ix_medidas_ultima (organizacion_id, paciente_id, fecha DESC) WHERE activo`. Una receta externa guarda `fecha` = fecha de la receta a mediodía de La Paz, para ordenar "la última medida".
+- `nalux_app`: SELECT, INSERT y UPDATE en las tres tablas nuevas; en `medidas` solo `UPDATE (activo)`; nunca DELETE.
+- Regla del total en `organizaciones.configuracion.cotizador.regla_total` (`null` por defecto; única opción: `suma_ojos`).
+- Auditoría: `crear`, `editar`, `desactivar`, `reactivar` (entidades `material_cristal`, `tarifa_cristal`, `clasificacion_cristal`), `carga_masiva` (entidad `cotizador`), `usar_medida` (entidad `paciente`), `registrar_receta_externa` (entidad `paciente`, sin valores) y `anular_medida` (entidad `medida`).
 
 ---
 

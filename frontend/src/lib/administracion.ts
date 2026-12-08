@@ -71,6 +71,8 @@ export type DatosOrganizacion = {
   contacto: { telefono: string | null; whatsapp: string | null; correo: string | null; direccion: string | null; sitioWeb: string | null };
   /** Configuración clínica (H6): la presión intraocular viene desactivada (C12). */
   clinica: { presionIntraocular: boolean };
+  /** Regla del total del cotizador (H7). null = sin regla: solo precios por ojo. */
+  cotizador: { reglaTotal: "suma_ojos" | null };
   logo: { tipo: string; actualizadoEn: string } | null;
 };
 

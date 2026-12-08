@@ -5,7 +5,7 @@
 -- Se ejecuta con el usuario dueño (nalux): pnpm db:semilla
 -- Se puede ejecutar varias veces: no duplica filas (ON CONFLICT DO NOTHING).
 --
--- Requiere las migraciones V002 (columna nombre_usuario), V003, V004, V005 (configuración y plantillas activas), V006 (inventario) y V007 (consulta clínica).
+-- Requiere las migraciones V002 (columna nombre_usuario), V003, V004, V005 (configuración y plantillas activas), V006 (inventario), V007 (consulta clínica) y V008 (cotizador).
 -- Contraseña de desarrollo de TODOS los usuarios demo: Demo-2026!
 -- (guardada como hash argon2id; solo para desarrollo local).
 -- Ingreso por correo o por nombre de usuario, p. ej. admin@demo-norte.test o admin.norte.
@@ -301,3 +301,42 @@ BEGIN
   END IF;
 END
 $$;
+
+-- =====================================================================
+-- Cotizador (H7). Materiales, clasificaciones, rangos y precios FICTICIOS:
+-- la tabla real de precios está pendiente de NALUX. Sirven solo para probar.
+-- Rangos cerrados [desde, hasta] en pasos de 0.25, sin solaparse.
+-- La regla del total queda SIN activar (configuración por defecto).
+-- =====================================================================
+INSERT INTO clasificaciones_cristal (id, organizacion_id, tipo, nombre) VALUES
+  ('a0000000-0000-4000-8000-000000000321', 'a0000000-0000-4000-8000-000000000001', 'tipo_lente', 'Monofocal (ejemplo)'),
+  ('a0000000-0000-4000-8000-000000000322', 'a0000000-0000-4000-8000-000000000001', 'tipo_lente', 'Bifocal (ejemplo)'),
+  ('a0000000-0000-4000-8000-000000000323', 'a0000000-0000-4000-8000-000000000001', 'tratamiento', 'Antirreflejo (ejemplo)'),
+  ('a0000000-0000-4000-8000-000000000324', 'a0000000-0000-4000-8000-000000000001', 'tratamiento', 'Fotocromático (ejemplo)')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO materiales_cristal (id, organizacion_id, codigo, nombre, tipo_lente_id, tratamiento_id, creado_por) VALUES
+  ('a0000000-0000-4000-8000-000000000301', 'a0000000-0000-4000-8000-000000000001', '101', 'Material Demo Blanco',
+   'a0000000-0000-4000-8000-000000000321', NULL, 'a0000000-0000-4000-8000-0000000000a1'),
+  ('a0000000-0000-4000-8000-000000000302', 'a0000000-0000-4000-8000-000000000001', '102', 'Material Demo Antirreflejo',
+   'a0000000-0000-4000-8000-000000000321', 'a0000000-0000-4000-8000-000000000323', 'a0000000-0000-4000-8000-0000000000a1'),
+  ('a0000000-0000-4000-8000-000000000303', 'a0000000-0000-4000-8000-000000000001', '205', 'Material Demo Sin Tarifas',
+   'a0000000-0000-4000-8000-000000000322', 'a0000000-0000-4000-8000-000000000324', 'a0000000-0000-4000-8000-0000000000a1'),
+  ('b0000000-0000-4000-8000-000000000301', 'b0000000-0000-4000-8000-000000000001', '101', 'Material Demo Sur',
+   NULL, NULL, 'b0000000-0000-4000-8000-0000000000a1')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO tarifas_cristal (id, organizacion_id, material_id, esfera_desde, esfera_hasta, cilindro_desde, cilindro_hasta, precio, vigente_desde) VALUES
+  ('a0000000-0000-4000-8000-000000000311', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000301', -2.00, 2.00, -2.00, 0.00, 100.00, '2026-01-01'),
+  ('a0000000-0000-4000-8000-000000000312', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000301', 2.25, 4.00, -2.00, 0.00, 150.00, '2026-01-01'),
+  ('a0000000-0000-4000-8000-000000000313', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000301', -4.00, -2.25, -2.00, 0.00, 150.00, '2026-01-01'),
+  ('a0000000-0000-4000-8000-000000000314', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000302', -2.00, 2.00, -2.00, 0.00, 220.00, '2026-01-01'),
+  ('b0000000-0000-4000-8000-000000000311', 'b0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000301', -2.00, 2.00, -2.00, 0.00, 90.00, '2026-01-01')
+ON CONFLICT (id) DO NOTHING;
+
+-- Receta externa de María Demo (paciente externa de Norte): su última medida.
+INSERT INTO medidas (id, organizacion_id, paciente_id, origen, fecha, fecha_receta, emitida_por, esfera_od, cilindro_od, eje_od, esfera_oi, cilindro_oi, eje_oi, dip_total, creado_por)
+VALUES ('a0000000-0000-4000-8000-000000000331', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-0000000000d3', 'receta_externa',
+        '2026-11-28 11:00-04', '2026-11-27', 'Consultorio de ejemplo (ficticio)', 1.50, -0.75, 90, 1.25, NULL, NULL, 61.0,
+        'a0000000-0000-4000-8000-0000000000a1')
+ON CONFLICT (id) DO NOTHING;

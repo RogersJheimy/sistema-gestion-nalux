@@ -117,7 +117,7 @@ Decisiones de H6 (Roger, 06/12/2026), pendientes de validar con la dueña:
 
 Dudas abiertas después de H6 (además de las de arriba):
 - [?] ¿"Control" es una fecha, indicaciones o ambas? (hoy: texto libre).
-- [?] ¿Cómo se captura la receta del paciente externo? El modelo ya admite medidas con origen "receta externa"; falta la pantalla.
+- [?] ~~¿Cómo se captura la receta del paciente externo?~~ **Resuelto en H7:** pestaña Historia clínica → "Registrar receta externa" (decisiones Q13–Q15).
 - [?] ¿Se permite agregar fotos a una consulta ya cerrada? (hoy: sí, quedan auditadas; solo se pueden quitar en borrador).
 
 - [?] La receta impresa (PDF A5 con logo, refracción final, indicaciones, control y firma del profesional) es provisional: falta la foto de la orden impresa de NALUX.
@@ -153,8 +153,29 @@ Preguntas (esta es la información más crítica de todo el sistema):
 - [?] ¿Se quiere **guardar** una cotización cuando el cliente decide comprar, para convertirla en venta?
 
 Mejoras:
-- [M] Cotización rápida sin registrar paciente, con opción "convertir en venta" cuando el cliente se queda.
-- [M] Cargar la tabla de precios del cotizador con la misma plantilla que el inventario.
+- [M] Cotización rápida sin registrar paciente, con opción "convertir en venta" cuando el cliente se queda. **Cotización rápida hecha en H7; "Convertir en venta" queda deshabilitado hasta Ventas (H8).**
+- [M] Cargar la tabla de precios del cotizador con la misma plantilla que el inventario. **Hecho en H7 (plantilla propia con hojas Materiales y Tarifas).**
+
+Decisiones de H7 (Roger, 06/12/2026 y 07/12/2026), pendientes de validar con la dueña. **Ningún precio, material ni rango real está en el sistema:** los de la semilla son ficticios y la tabla real se cargará con la carga masiva.
+
+| # | Decisión | Estado |
+|---|---|---|
+| Q11 | **Tarifa** = material + rango de esfera + rango de cilindro + precio por ojo + vigencia (desde, hasta opcional). Los rangos son **cerrados** (incluyen los dos bordes). Dos tarifas activas del mismo material **no pueden solaparse** en esfera, cilindro y vigencia a la vez: lo impide la base (restricción EXCLUDE) | [R] (Roger, 06/12/2026) |
+| Q12 | Al cotizar, esfera o cilindro vacíos se buscan como **0.00**; el **eje no cambia el precio** y la **ADD no se usa**; el signo del cilindro se toma como se escribe (no se transpone) | [R] (Roger, 06/12/2026) |
+| Q13 | **Total de la cotización:** siempre se muestra el precio de cada ojo. El total es una **configuración de la óptica**; la opción "suma de ambos ojos" existe pero **no está activada por defecto**. Sin regla: solo precios por ojo y el aviso "el total está pendiente de configurar" | [R] (Roger, 06/12/2026, por indicación expresa) |
+| Q14 | **Receta externa** (P3): se registra en la Historia clínica del paciente (esfera, cilindro y eje por ojo, ADD, DIP, fecha de la receta, quién la emitió y notas) como **medida con origen "receta externa"**. Exige `clinica.registrar`; se admite para cualquier paciente activo y el botón se destaca en los externos. No se edita: se **anula** (`activo = false`) y se registra de nuevo. Solo se anulan recetas externas, nunca la medida de una consulta | [R] (Roger, 06/12/2026 y 07/12/2026) |
+| Q15 | **"Usar medida del paciente"** en el cotizador trae la **última medida activa** (de consulta o receta externa; una receta cuenta con la fecha de la receta). Exige `cotizador.usar` + `pacientes.ver` (no `clinica.ver`): devuelve **solo números**, fecha y origen, y queda en auditoría (`usar_medida`) | [R] (Roger, 06/12/2026) |
+| Q16 | **Carga masiva** (.xlsx, hasta 5 MB, 5.000 materiales y 50.000 tarifas): un código existente actualiza el material; para cada material de la hoja "Tarifas" sus tarifas activas se **desactivan (no se borran) y se reemplazan** por las del archivo, y la vista previa dice cuántas tarifas de cuántos materiales se reemplazan. Todo o nada | [R] (Roger, 06/12/2026 y 07/12/2026) |
+| Q17 | Materiales con **código numérico** único por óptica (Q7) y clasificación opcional en un catálogo editable: **tipo de lente** y **tratamiento**. Búsqueda en el servidor por el inicio del código o por palabras del nombre sin tildes | [R] (Roger, 06/12/2026) |
+| Q18 | Las cotizaciones **no se guardan** (Q10) y el cotizador **no toca el inventario** (Q9). "Convertir en venta" queda deshabilitado hasta H8 | [R] (Roger, 06/12/2026) |
+
+Dudas abiertas después de H7 (además de las de arriba):
+- [?] ¿Los rangos de la tabla real van de 0.25 en 0.25 y son cerrados? ¿Se cruzan "hasta 2.00" y "desde 2.00"?
+- [?] ¿El cilindro se expresa siempre negativo, o hay que transponer recetas en cilindro positivo antes de buscar el precio?
+- [?] ¿El eje o la ADD cambian el precio en algún material (multifocales, tóricos)?
+- [?] ¿Cuál es la regla real del total (suma de ambos ojos, precio por par, el del ojo de mayor medida)?
+- [?] Al convertir en venta (H8), ¿se guarda la cotización?
+- [?] ¿La jerarquía de materiales necesita más niveles (índice, marca, laboratorio) que tipo de lente y tratamiento?
 
 ---
 

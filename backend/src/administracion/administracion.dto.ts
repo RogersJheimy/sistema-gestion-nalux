@@ -223,6 +223,13 @@ export class ConfiguracionClinicaDto {
   presionIntraocular: boolean;
 }
 
+export class ConfiguracionCotizadorDto {
+  /** null = sin regla del total (por defecto). */
+  @IsIn(['suma_ojos'], { message: 'La regla del total no es válida' })
+  @IsOptional()
+  reglaTotal?: 'suma_ojos' | null;
+}
+
 export class OrganizacionDto {
   @MaxLength(150, { message: 'El nombre no puede pasar de 150 caracteres' })
   @IsNotEmpty({ message: 'El nombre de la óptica es obligatorio' })
@@ -254,6 +261,12 @@ export class OrganizacionDto {
   @Type(() => ConfiguracionClinicaDto)
   @IsOptional()
   clinica?: ConfiguracionClinicaDto;
+
+  /** Regla del total del cotizador (H7). Si no se envía, no cambia. */
+  @ValidateNested()
+  @Type(() => ConfiguracionCotizadorDto)
+  @IsOptional()
+  cotizador?: ConfiguracionCotizadorDto;
 }
 
 // ---------------------------------------------------------------------------

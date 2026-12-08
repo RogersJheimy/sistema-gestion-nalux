@@ -51,6 +51,9 @@ export type Medida = Refraccion & {
   origen: "consulta" | "receta_externa";
   consulta_id: string | null;
   fecha: string;
+  /** Solo en recetas externas (H7). */
+  fecha_receta: string | null;
+  emitida_por: string | null;
   notas: string | null;
   creado_por: string;
 };

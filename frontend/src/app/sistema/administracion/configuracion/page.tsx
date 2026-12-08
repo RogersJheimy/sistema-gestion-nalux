@@ -21,6 +21,7 @@ type Datos = {
   direccion: string;
   sitioWeb: string;
   presionIntraocular: boolean;
+  reglaTotal: "" | "suma_ojos";
 };
 
 const LOGO_MAX = 512 * 1024;
@@ -37,6 +38,7 @@ function desdeOrganizacion(o: DatosOrganizacion): Datos {
     direccion: o.contacto.direccion ?? "",
     sitioWeb: o.contacto.sitioWeb ?? "",
     presionIntraocular: o.clinica.presionIntraocular,
+    reglaTotal: o.cotizador.reglaTotal ?? "",
   };
 }
 
@@ -122,6 +124,7 @@ function FormularioOrganizacion({ organizacion, alGuardar }: { organizacion: Dat
         prefijoCodigos: vacio(v.prefijoCodigos.toUpperCase()),
         contacto: { telefono: vacio(v.telefono), whatsapp: vacio(v.whatsapp), correo: vacio(v.correo), direccion: vacio(v.direccion), sitioWeb: vacio(v.sitioWeb) },
         clinica: { presionIntraocular: v.presionIntraocular },
+        cotizador: { reglaTotal: v.reglaTotal || null },
       });
       avisos.mostrar({ tipo: "exito", mensaje: "Configuración guardada." });
       alGuardar(r);
@@ -174,6 +177,23 @@ function FormularioOrganizacion({ organizacion, alGuardar }: { organizacion: Dat
             </span>
           </span>
         </label>
+      </fieldset>
+      <fieldset className="campo-ancho" style={{ border: 0, padding: 0, margin: 0 }}>
+        <legend className="subtitulo-formulario">Cotizador</legend>
+        <Campo
+          etiqueta="Regla del total de la cotización"
+          error={f.errores.reglaTotal}
+          ayuda={
+            v.reglaTotal
+              ? "El cotizador muestra el precio de cada ojo y el total como la suma de ambos."
+              : "Sin regla: el cotizador muestra solo el precio de cada ojo y avisa que el total está pendiente de configurar."
+          }
+        >
+          <select value={v.reglaTotal} onChange={(e) => f.cambiar("reglaTotal", e.target.value as Datos["reglaTotal"])}>
+            <option value="">Sin regla (pendiente de definir)</option>
+            <option value="suma_ojos">Suma de ambos ojos</option>
+          </select>
+        </Campo>
       </fieldset>
       <div className="formulario-pie">
         {f.errorGeneral && (

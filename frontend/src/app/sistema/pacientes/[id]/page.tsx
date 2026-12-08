@@ -156,7 +156,7 @@ export default function FichaPacientePage() {
             <Dato titulo="Última actualización">{fechaHora(p.actualizado_en)}</Dato>
           </dl>
         )}
-        {pestana === "clinica" && <HistoriaClinica pacienteId={p.id} pacienteActivo={p.activo} />}
+        {pestana === "clinica" && <HistoriaClinica pacienteId={p.id} pacienteActivo={p.activo} pacienteExterno={p.tipo === "externo"} />}
         {pestana === "ordenes" && (
           <EstadoVacio
             icono="ventas"

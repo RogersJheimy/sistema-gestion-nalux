@@ -27,8 +27,9 @@ import type { Response } from 'express';
 import { RequierePermiso, RequiereSucursal } from '../auth/decoradores';
 import type { PeticionConSesion } from '../auth/sesion';
 import { ADJUNTO_MAX_BYTES, AdjuntosService } from './adjuntos.service';
-import { AdjuntoDto, ConsultaConsultasDto, CrearConsultaDto, EditarConsultaDto, NotaDto } from './clinica.dto';
+import { AdjuntoDto, ConsultaConsultasDto, CrearConsultaDto, EditarConsultaDto, NotaDto, RecetaExternaDto } from './clinica.dto';
 import { ConsultasService } from './consultas.service';
+import { MedidasService } from './medidas.service';
 import { RecetaService } from './receta.service';
 
 /** Un id que no es uuid se trata como "no existe" (404), igual que uno de otra óptica. */
@@ -73,6 +74,7 @@ export class ClinicaController {
     private readonly consultas: ConsultasService,
     private readonly adjuntos: AdjuntosService,
     private readonly receta: RecetaService,
+    private readonly medidas: MedidasService,
   ) {}
 
   /** GET /api/clinica/formulario: secciones de evaluación activas para la óptica. */
@@ -161,6 +163,20 @@ export class ClinicaController {
     @Req() peticion: PeticionConSesion,
   ) {
     return this.adjuntos.quitar(peticion.sesion!, id, adjuntoId);
+  }
+
+  /** POST /api/pacientes/:id/medidas: receta externa (H7, D2: clinica.registrar; D3: cualquier paciente activo). */
+  @Post('pacientes/:id/medidas')
+  @RequierePermiso(VER, REGISTRAR)
+  registrarRecetaExterna(@Param('id', idDe('Paciente')) id: string, @Body() datos: RecetaExternaDto, @Req() peticion: PeticionConSesion) {
+    return this.medidas.registrarRecetaExterna(peticion.sesion!, id, datos);
+  }
+
+  /** POST /api/medidas/:id/anular: solo recetas externas; la medida queda inactiva (no se borra). */
+  @Post('medidas/:id/anular')
+  @RequierePermiso(VER, REGISTRAR)
+  anularMedida(@Param('id', idDe('Medida')) id: string, @Req() peticion: PeticionConSesion) {
+    return this.medidas.anular(peticion.sesion!, id);
   }
 
   /** GET /api/pacientes/:id/historia: consultas y medidas del paciente (auditado como ver_historia). */

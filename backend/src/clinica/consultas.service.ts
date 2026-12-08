@@ -16,7 +16,7 @@ export type TipoRefraccion = 'anterior' | 'autorrefractometria' | 'final';
 export const TIPOS_REFRACCION: TipoRefraccion[] = ['anterior', 'autorrefractometria', 'final'];
 
 /** Columnas numéricas de una refracción (y de una medida). */
-const COLUMNAS_REFRACCION = [
+export const COLUMNAS_REFRACCION = [
   ['esferaOd', 'esfera_od'],
   ['cilindroOd', 'cilindro_od'],
   ['ejeOd', 'eje_od'],
@@ -30,7 +30,7 @@ const COLUMNAS_REFRACCION = [
   ['addOi', 'add_oi'],
 ] as const;
 const SOLO_FINAL = new Set(['dipOd', 'dipOi', 'dipTotal', 'addOd', 'addOi']);
-const SELECT_REFRACCION = COLUMNAS_REFRACCION.map(([, c]) => `${c}::float8 AS ${c}`).join(', ');
+export const SELECT_REFRACCION = COLUMNAS_REFRACCION.map(([, c]) => `${c}::float8 AS ${c}`).join(', ');
 
 export type Refraccion = Record<(typeof COLUMNAS_REFRACCION)[number][1], number | null>;
 
@@ -55,6 +55,9 @@ export interface Medida extends Refraccion {
   origen: 'consulta' | 'receta_externa';
   consulta_id: string | null;
   fecha: string;
+  /** Solo en recetas externas (H7). */
+  fecha_receta: string | null;
+  emitida_por: string | null;
   notas: string | null;
   creado_por: string;
 }
@@ -184,10 +187,11 @@ export class ConsultasService {
 
   private medidas(pacienteId: string): Promise<Medida[]> {
     return this.m.query(
-      `SELECT me.id, me.origen, me.consulta_id, me.fecha, me.notas, u.nombre_completo AS creado_por, ${SELECT_REFRACCION.replace(/(\w+)::/g, 'me.$1::')}
+      `SELECT me.id, me.origen, me.consulta_id, me.fecha, to_char(me.fecha_receta, 'YYYY-MM-DD') AS fecha_receta, me.emitida_por, me.notas,
+              u.nombre_completo AS creado_por, ${SELECT_REFRACCION.replace(/(\w+)::/g, 'me.$1::')}
          FROM medidas me JOIN usuarios u ON u.id = me.creado_por
-        WHERE me.paciente_id = $1
-        ORDER BY me.fecha DESC, me.id`,
+        WHERE me.paciente_id = $1 AND me.activo
+        ORDER BY me.fecha DESC, me.creado_en DESC, me.id`,
       [pacienteId],
     );
   }
