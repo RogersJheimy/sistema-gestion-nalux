@@ -1,15 +1,11 @@
 import {
-  ArgumentsHost,
   Body,
-  Catch,
   Controller,
-  ExceptionFilter,
   Get,
   NotFoundException,
   Param,
   ParseUUIDPipe,
   Patch,
-  PayloadTooLargeException,
   Post,
   Query,
   Req,
@@ -19,9 +15,9 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import type { Response } from 'express';
 import { RequiereAlgunPermiso, RequierePermiso, RequiereSucursal } from '../auth/decoradores';
 import type { PeticionConSesion } from '../auth/sesion';
+import { filtroArchivoGrande } from '../comun/archivos';
 import { ConsultaConEstadoDto, EstadoDto } from '../comun/estado.dto';
 import { CARGA_MAX_BYTES, CargaService } from './carga.service';
 import { CatalogosService } from './catalogos.service';
@@ -47,19 +43,6 @@ const idDe = (que: string) => new ParseUUIDPipe({ exceptionFactory: () => new No
 const VER = 'inventario.ver';
 const EDITAR = 'inventario.editar';
 const CARGA = 'inventario.carga_masiva';
-
-/** Multer rechaza un archivo demasiado grande con un 413 en inglés: se responde en español. */
-@Catch(PayloadTooLargeException)
-class ArchivoDemasiadoGrandeFilter implements ExceptionFilter {
-  catch(_: PayloadTooLargeException, host: ArgumentsHost) {
-    const mensaje = `El archivo no puede pasar de ${CARGA_MAX_BYTES / 1024 / 1024} MB`;
-    host
-      .switchToHttp()
-      .getResponse<Response>()
-      .status(400)
-      .json({ statusCode: 400, error: 'Datos no válidos', message: mensaje, errores: [{ campo: 'archivo', mensajes: [mensaje] }] });
-  }
-}
 
 const ArchivoCarga = () => FileInterceptor('archivo', { limits: { fileSize: CARGA_MAX_BYTES, files: 1, fields: 1 } });
 
@@ -244,7 +227,7 @@ export class InventarioController {
   /** POST multipart (archivo, crearCatalogos) → vista previa con errores fila por fila. No guarda nada. */
   @Post('carga/validar')
   @RequierePermiso(CARGA)
-  @UseFilters(ArchivoDemasiadoGrandeFilter)
+  @UseFilters(filtroArchivoGrande(`El archivo no puede pasar de ${CARGA_MAX_BYTES / 1024 / 1024} MB`))
   @UseInterceptors(ArchivoCarga())
   validarCarga(@UploadedFile() archivo: { buffer: Buffer } | undefined, @Body() cuerpo: CargaDto, @Req() peticion: PeticionConSesion) {
     return this.carga.validar(peticion.sesion!, archivo?.buffer, cuerpo.crearCatalogos ?? false);
@@ -254,7 +237,7 @@ export class InventarioController {
   @Post('carga/confirmar')
   @RequierePermiso(CARGA)
   @RequiereSucursal()
-  @UseFilters(ArchivoDemasiadoGrandeFilter)
+  @UseFilters(filtroArchivoGrande(`El archivo no puede pasar de ${CARGA_MAX_BYTES / 1024 / 1024} MB`))
   @UseInterceptors(ArchivoCarga())
   confirmarCarga(@UploadedFile() archivo: { buffer: Buffer } | undefined, @Body() cuerpo: CargaDto, @Req() peticion: PeticionConSesion) {
     return this.carga.confirmar(peticion.sesion!, archivo?.buffer, cuerpo.crearCatalogos ?? false);

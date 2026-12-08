@@ -1,17 +1,13 @@
 import {
-  ArgumentsHost,
   Body,
-  Catch,
   Controller,
   Delete,
-  ExceptionFilter,
   Get,
   Header,
   NotFoundException,
   Param,
   ParseUUIDPipe,
   Patch,
-  PayloadTooLargeException,
   Post,
   Put,
   Query,
@@ -22,9 +18,9 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import type { Response } from 'express';
 import { RequiereAlgunPermiso, RequierePermiso } from '../auth/decoradores';
 import type { PeticionConSesion } from '../auth/sesion';
+import { filtroArchivoGrande } from '../comun/archivos';
 import { ConsultaConEstadoDto, EstadoDto } from '../comun/estado.dto';
 import {
   ConsultaAuditoriaDto,
@@ -171,19 +167,6 @@ export class SucursalesController {
   }
 }
 
-/** Multer rechaza un archivo demasiado grande con un 413 en inglés: se responde con el mismo formato que la validación. */
-@Catch(PayloadTooLargeException)
-class LogoDemasiadoGrandeFilter implements ExceptionFilter {
-  catch(_: PayloadTooLargeException, host: ArgumentsHost) {
-    const mensaje = 'El logo no puede pasar de 512 KB';
-    host
-      .switchToHttp()
-      .getResponse<Response>()
-      .status(400)
-      .json({ statusCode: 400, error: 'Datos no válidos', message: mensaje, errores: [{ campo: 'logo', mensajes: [mensaje] }] });
-  }
-}
-
 /** /api/organizacion · Configuración de la óptica de la sesión (solo la propia). */
 @Controller('organizacion')
 export class OrganizacionController {
@@ -205,7 +188,7 @@ export class OrganizacionController {
   /** PUT /api/organizacion/logo (multipart, campo "logo") → PNG, JPG o WebP de hasta 512 KB. */
   @Put('logo')
   @RequierePermiso('configuracion.administrar')
-  @UseFilters(LogoDemasiadoGrandeFilter)
+  @UseFilters(filtroArchivoGrande('El logo no puede pasar de 512 KB', 'logo'))
   @UseInterceptors(FileInterceptor('logo', { limits: { fileSize: LOGO_MAX_BYTES, files: 1, fields: 0 } }))
   guardarLogo(@UploadedFile() archivo: { buffer: Buffer } | undefined, @Req() peticion: PeticionConSesion) {
     return this.organizacion.guardarLogo(peticion.sesion!, archivo?.buffer);

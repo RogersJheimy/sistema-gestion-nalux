@@ -1,15 +1,11 @@
 import {
-  ArgumentsHost,
   Body,
-  Catch,
   Controller,
-  ExceptionFilter,
   Get,
   NotFoundException,
   Param,
   ParseUUIDPipe,
   Patch,
-  PayloadTooLargeException,
   Post,
   Query,
   Req,
@@ -19,9 +15,9 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import type { Response } from 'express';
 import { RequiereAlgunPermiso, RequierePermiso } from '../auth/decoradores';
 import type { PeticionConSesion } from '../auth/sesion';
+import { filtroArchivoGrande } from '../comun/archivos';
 import { EstadoDto } from '../comun/estado.dto';
 import { tienePermiso } from '../comun/permisos';
 import { CARGA_COTIZADOR_MAX_BYTES, CargaCotizadorService } from './carga.service';
@@ -43,19 +39,6 @@ const idDe = (que: string) => new ParseUUIDPipe({ exceptionFactory: () => new No
 
 const USAR = 'cotizador.usar';
 const ADMINISTRAR = 'cotizador.administrar_tarifas';
-
-/** Multer rechaza un archivo demasiado grande con un 413 en inglés: se responde en español. */
-@Catch(PayloadTooLargeException)
-class ArchivoDemasiadoGrandeFilter implements ExceptionFilter {
-  catch(_: PayloadTooLargeException, host: ArgumentsHost) {
-    const mensaje = `El archivo no puede pasar de ${CARGA_COTIZADOR_MAX_BYTES / 1024 / 1024} MB`;
-    host
-      .switchToHttp()
-      .getResponse<Response>()
-      .status(400)
-      .json({ statusCode: 400, error: 'Datos no válidos', message: mensaje, errores: [{ campo: 'archivo', mensajes: [mensaje] }] });
-  }
-}
 
 const ArchivoCarga = () => FileInterceptor('archivo', { limits: { fileSize: CARGA_COTIZADOR_MAX_BYTES, files: 1, fields: 1 } });
 
@@ -209,7 +192,7 @@ export class CotizadorController {
   /** POST multipart (archivo, crearClasificaciones) → vista previa con errores por hoja y fila. No guarda nada. */
   @Post('carga/validar')
   @RequierePermiso(ADMINISTRAR)
-  @UseFilters(ArchivoDemasiadoGrandeFilter)
+  @UseFilters(filtroArchivoGrande(`El archivo no puede pasar de ${CARGA_COTIZADOR_MAX_BYTES / 1024 / 1024} MB`))
   @UseInterceptors(ArchivoCarga())
   validarCarga(@UploadedFile() archivo: { buffer: Buffer } | undefined, @Body() cuerpo: CargaCotizadorDto) {
     return this.carga.validar(archivo?.buffer, cuerpo.crearClasificaciones ?? false);
@@ -218,7 +201,7 @@ export class CotizadorController {
   /** POST multipart → guarda todo (o nada, con 400 y los errores). */
   @Post('carga/confirmar')
   @RequierePermiso(ADMINISTRAR)
-  @UseFilters(ArchivoDemasiadoGrandeFilter)
+  @UseFilters(filtroArchivoGrande(`El archivo no puede pasar de ${CARGA_COTIZADOR_MAX_BYTES / 1024 / 1024} MB`))
   @UseInterceptors(ArchivoCarga())
   confirmarCarga(@UploadedFile() archivo: { buffer: Buffer } | undefined, @Body() cuerpo: CargaCotizadorDto, @Req() peticion: PeticionConSesion) {
     return this.carga.confirmar(peticion.sesion!, archivo?.buffer, cuerpo.crearClasificaciones ?? false);

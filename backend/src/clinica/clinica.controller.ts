@@ -1,10 +1,7 @@
 import {
-  ArgumentsHost,
   Body,
-  Catch,
   CallHandler,
   Controller,
-  ExceptionFilter,
   ExecutionContext,
   Get,
   Injectable,
@@ -13,7 +10,6 @@ import {
   Param,
   ParseUUIDPipe,
   Patch,
-  PayloadTooLargeException,
   Post,
   Query,
   Req,
@@ -26,6 +22,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import { RequierePermiso, RequiereSucursal } from '../auth/decoradores';
 import type { PeticionConSesion } from '../auth/sesion';
+import { filtroArchivoGrande } from '../comun/archivos';
 import { ADJUNTO_MAX_BYTES, AdjuntosService } from './adjuntos.service';
 import { AdjuntoDto, ConsultaConsultasDto, CrearConsultaDto, EditarConsultaDto, NotaDto, RecetaExternaDto } from './clinica.dto';
 import { ConsultasService } from './consultas.service';
@@ -38,18 +35,6 @@ const idDe = (que: string) => new ParseUUIDPipe({ exceptionFactory: () => new No
 /** Leer cualquier dato clínico exige clinica.ver; escribir, además clinica.registrar. */
 const VER = 'clinica.ver';
 const REGISTRAR = 'clinica.registrar';
-
-@Catch(PayloadTooLargeException)
-class FotoDemasiadoGrandeFilter implements ExceptionFilter {
-  catch(_: PayloadTooLargeException, host: ArgumentsHost) {
-    const mensaje = `La foto no puede pasar de ${ADJUNTO_MAX_BYTES / 1024 / 1024} MB`;
-    host
-      .switchToHttp()
-      .getResponse<Response>()
-      .status(400)
-      .json({ statusCode: 400, error: 'Datos no válidos', message: mensaje, errores: [{ campo: 'archivo', mensajes: [mensaje] }] });
-  }
-}
 
 /** Nada clínico queda en la caché del navegador ni de un proxy. */
 @Injectable()
@@ -132,7 +117,7 @@ export class ClinicaController {
 
   @Post('consultas/:id/adjuntos')
   @RequierePermiso(VER, REGISTRAR)
-  @UseFilters(FotoDemasiadoGrandeFilter)
+  @UseFilters(filtroArchivoGrande(`La foto no puede pasar de ${ADJUNTO_MAX_BYTES / 1024 / 1024} MB`))
   @UseInterceptors(FileInterceptor('archivo', { limits: { fileSize: ADJUNTO_MAX_BYTES, files: 1, fields: 1 } }))
   subirAdjunto(
     @Param('id', idDe('Consulta')) id: string,
