@@ -29,10 +29,10 @@ const TONO: Record<TipoMovimiento, TonoInsignia> = {
 /** Columnas del historial de movimientos. `conProducto`: en el listado general (no en la ficha). */
 export function columnasMovimientos(conProducto: boolean): Columna<Movimiento>[] {
   return [
-    { clave: "creado_en", titulo: "Fecha", ordenable: true, celda: (m) => fechaHora(m.creado_en) },
+    { clave: "creado_en", sinCorte: true, titulo: "Fecha", ordenable: true, celda: (m) => fechaHora(m.creado_en) },
     { clave: "tipo", titulo: "Tipo", ordenable: true, celda: (m) => <Insignia tono={TONO[m.tipo]}>{NOMBRE_MOVIMIENTO[m.tipo]}</Insignia> },
     {
-      clave: "codigo_interno",
+      clave: "codigo_interno", sinCorte: true,
       titulo: conProducto ? "Producto" : "Variante",
       ordenable: true,
       celda: (m) =>
@@ -49,16 +49,16 @@ export function columnasMovimientos(conProducto: boolean): Columna<Movimiento>[]
           `${m.codigo_interno} · ${nombreVariante(m)}`
         ),
     },
-    { clave: "sucursal", titulo: "Sucursal", ordenable: true },
+    { clave: "sucursal", prioridad: "terciaria", titulo: "Sucursal", ordenable: true },
     {
       clave: "cantidad",
       titulo: "Cantidad",
       alinear: "derecha",
       celda: (m) => <span className={m.cantidad < 0 ? "cantidad-negativa" : "cantidad-positiva"}>{m.cantidad > 0 ? `+${m.cantidad}` : m.cantidad}</span>,
     },
-    { clave: "stock_resultante", titulo: "Queda", alinear: "derecha", celda: (m) => m.stock_resultante ?? "—" },
-    { clave: "motivo", titulo: "Motivo", celda: (m) => m.motivo ?? "—" },
-    { clave: "usuario", titulo: "Usuario" },
+    { clave: "stock_resultante", prioridad: "secundaria", titulo: "Queda", alinear: "derecha", celda: (m) => m.stock_resultante ?? "—" },
+    { clave: "motivo", prioridad: "secundaria", titulo: "Motivo", celda: (m) => m.motivo ?? "—" },
+    { clave: "usuario", prioridad: "secundaria", titulo: "Usuario" },
   ];
 }
 

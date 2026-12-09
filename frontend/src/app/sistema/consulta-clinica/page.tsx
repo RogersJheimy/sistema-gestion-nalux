@@ -9,7 +9,7 @@ import { fechaHora, NOMBRE_ESTADO, type ConsultaListado, type EstadoConsulta } f
 
 const COLUMNAS: Columna<ConsultaListado>[] = [
   {
-    clave: "fecha_hora",
+    clave: "fecha_hora", sinCorte: true,
     titulo: "Fecha",
     ordenable: true,
     celda: (c) => (
@@ -18,9 +18,9 @@ const COLUMNAS: Columna<ConsultaListado>[] = [
       </Link>
     ),
   },
-  { clave: "paciente", titulo: "Paciente", ordenable: true, celda: (c) => c.paciente },
-  { clave: "profesional", titulo: "Profesional", ordenable: true, celda: (c) => c.profesional },
-  { clave: "sucursal", titulo: "Sucursal", celda: (c) => c.sucursal },
+  { clave: "paciente", sinCorte: true, titulo: "Paciente", ordenable: true, celda: (c) => c.paciente },
+  { clave: "profesional", prioridad: "secundaria", titulo: "Profesional", ordenable: true, celda: (c) => c.profesional },
+  { clave: "sucursal", prioridad: "terciaria", titulo: "Sucursal", celda: (c) => c.sucursal },
   {
     clave: "estado",
     titulo: "Estado",

@@ -1,0 +1,24 @@
+# /etc/systemd/system/nalux-api.service — API NestJS (puerto 4000, solo localhost)
+[Unit]
+Description=NALUX API
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=nalux
+Group=nalux
+WorkingDirectory=/opt/nalux/app/backend
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node dist/main.js
+Restart=on-failure
+RestartSec=5
+# Endurecimiento: sin escritura fuera de la carpeta de archivos.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/nalux/archivos
+
+[Install]
+WantedBy=multi-user.target

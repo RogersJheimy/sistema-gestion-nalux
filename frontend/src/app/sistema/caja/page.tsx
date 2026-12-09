@@ -93,7 +93,7 @@ export default function CajaPage() {
     registraEgreso && m.origen === "egreso_manual" && !m.anulado && (m.usuario_id === sesion.usuario.id || veSucursal);
 
   const columnas: Columna<MovimientoCaja>[] = [
-    { clave: "fecha", titulo: "Fecha", ordenable: true, celda: (m) => <span className="sin-corte">{fechaHora(m.creado_en)}</span> },
+    { clave: "fecha", sinCorte: true, titulo: "Fecha", ordenable: true, celda: (m) => <span className="sin-corte">{fechaHora(m.creado_en)}</span> },
     {
       clave: "concepto",
       titulo: "Concepto",
@@ -115,15 +115,15 @@ export default function CajaPage() {
         </div>
       ),
     },
-    { clave: "medio", titulo: "Medio", celda: (m) => m.medio_pago },
+    { clave: "medio", prioridad: "secundaria" as const, titulo: "Medio", celda: (m) => m.medio_pago },
     ...(alcance === "sucursal"
       ? [
-          { clave: "sucursal", titulo: "Sucursal", celda: (m: MovimientoCaja) => m.sucursal },
-          { clave: "usuario", titulo: "Usuario", celda: (m: MovimientoCaja) => m.usuario },
+          { clave: "sucursal", prioridad: "terciaria" as const, titulo: "Sucursal", celda: (m: MovimientoCaja) => m.sucursal },
+          { clave: "usuario", prioridad: "secundaria" as const, titulo: "Usuario", celda: (m: MovimientoCaja) => m.usuario },
         ]
       : []),
     {
-      clave: "comprobante",
+      clave: "comprobante", prioridad: "terciaria" as const,
       titulo: "Comprobante",
       celda: (m) =>
         m.tiene_comprobante ? (

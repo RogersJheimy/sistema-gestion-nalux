@@ -36,6 +36,7 @@ pnpm install
 pnpm dev:frontend            # http://localhost:3000
 pnpm dev:backend             # http://localhost:4000/api/salud → "baseDatos": "ok"
 pnpm db:migrar | db:estado | db:revertir | db:semilla
+pnpm db:crear-organizacion       # óptica real con su administradora (producción; ver docs/despliegue.md)
 pnpm typecheck
 pnpm build
 pnpm test:e2e                    # reinicia nalux_test (revierte, migra, siembra) y corre las pruebas e2e
@@ -180,7 +181,22 @@ Hecho (08/12/2026): **mejora de la interfaz** (diagnóstico aprobado por Roger; 
 - **Flujos diarios:** accesos directos en el inicio (según permisos), resumen fijo de la venta nueva (derecha en escritorio, abajo en celular), pasos de la consulta en una fila deslizable, "Cerrar consulta" separado de "Guardar" (`.btn-confirmar`), cifras de 2 en 2 en el celular, ingreso con la marca compacta en celular y tableta, gráfico de reportes al ancho real (texto ≥ 12 px).
 - `next.config.mjs`: `devIndicators: false` (el indicador de Next tapaba contenido en el celular).
 
-**Siguiente:** H11, publicación del prototipo. Pendiente de la dueña: comisiones, apertura/cierre/arqueo de caja, tabla real de precios del cotizador, foto de la orden impresa, nombres de las etapas y las dudas de Q11–Q18, V15–V20 y E1–E5.
+Hecho (08/12/2026): **ajustes de interfaz a anchos medianos** (revisión de Roger a 800 px; sin cambios de API ni base).
+- `TablaDatos`: cada columna acepta `prioridad: "secundaria"` (se oculta de 640 a 1279 px) o `"terciaria"` (de 640 a 1439 px) y `sinCorte` (sin salto de línea; las columnas `alinear: "derecha"` ya lo llevan). En el celular (< 640 px) las tarjetas muestran todas. `.tabla` ya no tiene ancho mínimo. Al agregar columnas a una tabla, decidir su prioridad.
+- Entre 768 y 1099 px el menú lateral queda en iconos (con `title`) y la página usa 24 px de margen. El nombre de la óptica en la barra superior se muestra en hasta dos líneas.
+- Logos sobre negro con `mix-blend-mode: lighten` (`.logo-sobre-negro`, `.ingreso-logo`, `.sidebar-ojo`): el fondo #000 del archivo ya no se ve como un cuadro.
+- Inicio: la cuadrícula "Módulos" se reemplazó por "Para continuar" (`components/reportes/ParaContinuar.tsx`): mis consultas en borrador y ventas con saldo de la sucursal activa, con datos reales de la API.
+
+Hecho (08/12/2026): **H11, publicación preparada (sin desplegar)**. Hosting por definir (lo proveerá NALUX): preguntas H11-P1 a H11-P5 en `docs/requisitos-nalux.md` (sección 12 bis); valores por defecto de Roger: VPS Ubuntu 24.04, un dominio con Nginx (`/api` a la API), respaldos solo en el VPS con aviso, `CORREO_AVISOS` vacío.
+- **Producción:** `backend/src/entorno-produccion.ts`. Con `NODE_ENV=production` la API no arranca si hay valores de desarrollo: `JWT_SECRETO` débil, `WEB_ORIGIN` que no es https o es localhost, clave de `nalux_app` corta o de desarrollo, base `_dev`/`_test`, sin `TRUST_PROXY`, `ARCHIVOS_DIR` relativo. Cookie `__Host-nalux_sesion` en producción (`COOKIE_SESION`; el middleware de Next acepta las dos). API: encabezados de seguridad propios (`encabezadosSeguridad` en `configurar-app.ts`; HSTS solo en producción), sin `x-powered-by`, JSON ≤ 1 MB. Next: CSP solo en producción, `X-Frame-Options` DENY en producción (SAMEORIGIN en desarrollo, para revisar pantallas en marcos), `Permissions-Policy`.
+- **Semilla protegida:** `db.mjs semilla` se niega, antes de conectarse, si la base no termina en `_dev` o `_test`.
+- **Organización real:** `pnpm db:crear-organizacion` (`database/scripts/crear-organizacion.mjs`). Pide los datos al ejecutarse (contraseña oculta, ≥ 12 caracteres) o los lee de `NALUX_*` con `--sin-preguntas`. En una transacción, como dueño, crea la óptica, la sucursal principal y la administradora general (argon2id), y lo audita (`crear_organizacion`). Sin datos ficticios ni catálogos.
+- **Base de producción:** `database/sql/00_produccion.sql` (base `nalux`, contraseñas por variable de psql).
+- **`despliegue/`:** plantillas de `.env` de producción, servicios systemd, Nginx (un dominio, `X-Forwarded-For $remote_addr`, 8 MB, límite de ráfagas en el ingreso), `respaldo.sh` (pg_dump -Fc + tar.gz de `ARCHIVOS_DIR` + sha256, verificación, 7 diarios y 4 semanales, aviso por correo opcional), `restaurar.sh` (verifica sumas, exige base vacía, compara filas por tabla) y cron a las 03:00. Prueba de restauración hecha en local (40 tablas iguales a `nalux_dev`) y documentada en `docs/despliegue.md`.
+- Docs: `docs/despliegue.md` (VPS paso a paso, recuperación, actualización, lista de salida) y `docs/guia-usuario.md` (guía breve para la óptica).
+- Pruebas: `backend/test/produccion.e2e-spec.ts` (8: validación de producción, encabezados, CORS, 413, script de la organización con ingreso y aislamiento, y sin cambios si el correo ya existe). Total e2e: 307.
+
+**Siguiente:** cuando NALUX entregue el hosting, responder H11-P1 a P5 y desplegar siguiendo `docs/despliegue.md` (incluida la copia externa de respaldos). Pendiente de la dueña: comisiones, apertura/cierre/arqueo de caja, tabla real de precios del cotizador, foto de la orden impresa, nombres de las etapas y las dudas de Q11–Q18, V15–V20 y E1–E5.
 
 ## Prioridades del negocio (reunión del 01/12/2026)
 

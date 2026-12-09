@@ -41,10 +41,10 @@ export default function MaterialesPage() {
   if (!permitido) return <SinAcceso seccion="Materiales del cotizador" />;
 
   const columnas: Columna<MaterialListado>[] = [
-    { clave: "codigo", titulo: "Código", ordenable: true, celda: (m) => <strong>{m.codigo}</strong> },
+    { clave: "codigo", sinCorte: true, titulo: "Código", ordenable: true, celda: (m) => <strong>{m.codigo}</strong> },
     { clave: "nombre", titulo: "Nombre", ordenable: true, celda: (m) => <Link href={`/sistema/cotizador/materiales/${m.id}`}>{m.nombre}</Link> },
-    { clave: "tipo_lente", titulo: "Tipo de lente", celda: (m) => m.tipo_lente ?? "—" },
-    { clave: "tratamiento", titulo: "Tratamiento", celda: (m) => m.tratamiento ?? "—" },
+    { clave: "tipo_lente", prioridad: "secundaria", titulo: "Tipo de lente", celda: (m) => m.tipo_lente ?? "—" },
+    { clave: "tratamiento", prioridad: "secundaria", titulo: "Tratamiento", celda: (m) => m.tratamiento ?? "—" },
     {
       clave: "tarifas_vigentes",
       titulo: "Tarifas vigentes",

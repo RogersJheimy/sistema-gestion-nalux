@@ -45,7 +45,7 @@ export function Sidebar({ abiertoEnMovil, alCerrar }: Props) {
               href={e.href}
               className={`item${activo ? " activo" : ""}`}
               aria-current={activo ? "page" : undefined}
-              title={menuReducido ? e.nombre : undefined}
+              title={e.nombre}
               onClick={alCerrar}
             >
               <Icono nombre={e.icono} />

@@ -19,7 +19,24 @@ export type Columna<T> = {
   ordenable?: boolean;
   celda?: (fila: T) => ReactNode;
   alinear?: "izquierda" | "derecha" | "centro";
+  /**
+   * Columnas que se ocultan en pantallas medianas (640–1279 px la secundaria, 640–1439 px la
+   * terciaria) para que la tabla quepa sin desplazamiento. En el celular (tarjetas) se ven todas.
+   */
+  prioridad?: "secundaria" | "terciaria";
+  /** No partir el contenido en varias líneas (nombres, fechas, códigos, cifras). */
+  sinCorte?: boolean;
 };
+
+/** Clases de una celda según su alineación, prioridad y corte. */
+function clasesColumna<T>(c: Columna<T>): string | undefined {
+  const clases = [
+    c.alinear ? `alinear-${c.alinear}` : "",
+    c.prioridad ? `col-${c.prioridad}` : "",
+    c.sinCorte || c.alinear === "derecha" ? "sin-corte" : "",
+  ].filter(Boolean);
+  return clases.length ? clases.join(" ") : undefined;
+}
 
 type Props<T> = {
   /** Ruta de la API sin /api, ej. "/pacientes". */
@@ -167,7 +184,7 @@ export function TablaDatos<T>({
                     <th
                       key={c.clave}
                       scope="col"
-                      className={c.alinear ? `alinear-${c.alinear}` : undefined}
+                      className={clasesColumna(c)}
                       aria-sort={activa ? (orden!.direccion === "asc" ? "ascending" : "descending") : undefined}
                     >
                       {c.ordenable ? (
@@ -190,7 +207,7 @@ export function TablaDatos<T>({
               {datos.map((fila) => (
                 <tr key={claveFila(fila)}>
                   {columnas.map((c) => (
-                    <td key={c.clave} className={c.alinear ? `alinear-${c.alinear}` : undefined}>
+                    <td key={c.clave} className={clasesColumna(c)}>
                       {c.celda ? c.celda(fila) : String((fila as Record<string, unknown>)[c.clave] ?? "—")}
                     </td>
                   ))}

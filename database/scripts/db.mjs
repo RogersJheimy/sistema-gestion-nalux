@@ -140,6 +140,11 @@ async function estado(cliente) {
 }
 
 async function semilla(cliente) {
+  // Los datos ficticios nunca van a una base real: solo a las de desarrollo o de pruebas.
+  const base = process.env.DB_NAME ?? '';
+  if (!/_(dev|test)$/.test(base)) {
+    throw new Error(`La semilla de demostración solo se carga en bases que terminan en "_dev" o "_test" (esta es "${base}").`);
+  }
   const sql = await readFile(ARCHIVO_SEMILLA, 'utf8');
   await enTransaccion(cliente, () => cliente.query(sql));
   console.log('Datos de prueba cargados (semillas/demo.sql).');
@@ -173,6 +178,11 @@ if (comando === 'reiniciar' && !PRUEBAS) {
   process.exit(1);
 }
 if (PRUEBAS) console.log(`Base de pruebas: ${process.env.DB_NAME}`);
+if (comando === 'semilla' && !/_(dev|test)$/.test(process.env.DB_NAME ?? '')) {
+  // Antes de conectarse: los datos ficticios nunca van a una base real (producción se llama "nalux").
+  console.error(`La semilla de demostración solo se carga en bases que terminan en "_dev" o "_test" (esta es "${process.env.DB_NAME ?? ''}").`);
+  process.exit(1);
+}
 
 let cliente;
 try {

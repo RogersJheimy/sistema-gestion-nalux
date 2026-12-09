@@ -5,8 +5,41 @@
  */
 const API_URL = process.env.API_URL ?? "http://localhost:4000";
 
+/**
+ * Encabezados de seguridad de las páginas. La política de contenido (CSP) solo se envía en
+ * producción: en desarrollo Next.js necesita eval para recargar en caliente.
+ * 'unsafe-inline' en scripts: Next.js y el script del tema (lib/preferencias.ts) van en línea.
+ * Marcos: en producción ningún sitio puede incrustar el sistema (DENY). En desarrollo se admite el
+ * mismo origen, para revisar pantallas a varios anchos dentro de un marco.
+ */
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+const ENCABEZADOS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: process.env.NODE_ENV === "production" ? "DENY" : "SAMEORIGIN" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+  ...(process.env.NODE_ENV === "production" ? [{ key: "Content-Security-Policy", value: CSP }] : []),
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    // /api lleva los suyos (los pone la API).
+    return [{ source: "/((?!api/).*)", headers: ENCABEZADOS }];
+  },
   reactStrictMode: true,
   // El indicador de desarrollo de Next.js tapaba contenido en el celular.
   devIndicators: false,

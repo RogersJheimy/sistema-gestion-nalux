@@ -104,6 +104,9 @@ importers:
 
   database:
     dependencies:
+      '@node-rs/argon2':
+        specifier: ^2.2.2
+        version: 2.2.2
       dotenv:
         specifier: ^16.4.0
         version: 16.6.1

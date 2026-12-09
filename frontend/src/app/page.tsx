@@ -16,7 +16,7 @@ export default function WebInstitucional() {
       <header className="web-cabecera">
         <div className="web-contenedor">
           <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
-            <Image src="/eye.webp" alt="" width={64} height={26} />
+            <Image src="/eye.webp" alt="" width={64} height={26} className="logo-sobre-negro" />
             <span className="marca" style={{ fontSize: 22, color: "var(--dorado)", letterSpacing: "0.14em" }}>
               NALUX
             </span>
@@ -61,6 +61,7 @@ export default function WebInstitucional() {
             width={380}
             height={380}
             priority
+            className="logo-sobre-negro"
             style={{ maxWidth: "100%", height: "auto" }}
           />
         </div>

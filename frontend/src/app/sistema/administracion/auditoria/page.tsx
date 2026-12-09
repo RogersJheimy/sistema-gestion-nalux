@@ -15,7 +15,7 @@ const accion = (a: string) => NOMBRE_ACCION[a] ?? a;
 const entidad = (e: string) => NOMBRE_ENTIDAD[e] ?? e;
 
 const COLUMNAS: Columna<RegistroAuditoria>[] = [
-  { clave: "creado_en", titulo: "Fecha y hora", ordenable: true, celda: (r) => fechaHora(r.creado_en) },
+  { clave: "creado_en", sinCorte: true, titulo: "Fecha y hora", ordenable: true, celda: (r) => fechaHora(r.creado_en) },
   { clave: "usuario", titulo: "Quién", celda: (r) => r.usuario ?? "—" },
   {
     clave: "accion",
@@ -23,7 +23,7 @@ const COLUMNAS: Columna<RegistroAuditoria>[] = [
     celda: (r) => <Insignia tono={r.accion === "ingreso_fallido" ? "error" : r.accion === "desactivar" ? "atencion" : "neutro"}>{accion(r.accion)}</Insignia>,
   },
   {
-    clave: "entidad",
+    clave: "entidad", prioridad: "secundaria",
     titulo: "Sobre",
     celda: (r) => (
       <span>

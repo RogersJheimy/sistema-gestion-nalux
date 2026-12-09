@@ -20,9 +20,9 @@ const COLUMNAS: Columna<Sucursal>[] = [
     ),
   },
   { clave: "tipo", titulo: "Tipo", ordenable: true, celda: (s) => <Insignia tono={s.tipo === "campana" ? "info" : "dorado"}>{NOMBRE_TIPO_SUCURSAL[s.tipo]}</Insignia> },
-  { clave: "fecha_inicio", titulo: "Desde", ordenable: true, celda: (s) => fechaCorta(s.fecha_inicio) },
-  { clave: "fecha_fin", titulo: "Hasta", ordenable: true, celda: (s) => fechaCorta(s.fecha_fin) },
-  { clave: "direccion", titulo: "Dirección", celda: (s) => s.direccion ?? "—" },
+  { clave: "fecha_inicio", sinCorte: true, titulo: "Desde", ordenable: true, celda: (s) => fechaCorta(s.fecha_inicio) },
+  { clave: "fecha_fin", sinCorte: true, titulo: "Hasta", ordenable: true, celda: (s) => fechaCorta(s.fecha_fin) },
+  { clave: "direccion", prioridad: "terciaria", titulo: "Dirección", celda: (s) => s.direccion ?? "—" },
   { clave: "usuarios", titulo: "Usuarios", alinear: "derecha", celda: (s) => s.cantidad_usuarios },
   {
     clave: "estado",

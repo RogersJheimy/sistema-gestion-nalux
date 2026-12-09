@@ -1,6 +1,10 @@
 import type { Request } from 'express';
 
-export const COOKIE_SESION = 'nalux_sesion';
+/**
+ * Nombre de la cookie de sesión. En producción lleva el prefijo __Host-: el navegador solo la
+ * acepta con Secure, Path=/ y sin Domain, así que no la puede fijar ni leer otro subdominio.
+ */
+export const COOKIE_SESION = process.env.NODE_ENV === 'production' ? '__Host-nalux_sesion' : 'nalux_sesion';
 /** Duración de la sesión: 8 horas (confirmado por Roger el 06/12/2026). */
 export const DURACION_SESION_SEGUNDOS = 8 * 60 * 60;
 

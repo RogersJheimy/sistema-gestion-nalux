@@ -12,7 +12,7 @@ import { fechaCorta, fechaHora, PERMISO_VER, type EtapaOpcion, type OrdenListado
 
 const COLUMNAS: Columna<OrdenListado>[] = [
   {
-    clave: "numero",
+    clave: "numero", sinCorte: true,
     titulo: "Orden",
     ordenable: true,
     celda: (o) => (
@@ -21,12 +21,12 @@ const COLUMNAS: Columna<OrdenListado>[] = [
       </Link>
     ),
   },
-  { clave: "fecha", titulo: "Fecha", ordenable: true, celda: (o) => <span className="sin-corte">{fechaHora(o.creado_en)}</span> },
-  { clave: "venta", titulo: "Venta", celda: (o) => <span className="sin-corte">{o.venta_numero}</span> },
-  { clave: "paciente", titulo: "Paciente", celda: (o) => o.paciente ?? <span className="texto-suave">Sin paciente</span> },
-  { clave: "sucursal", titulo: "Sucursal", celda: (o) => o.sucursal },
-  { clave: "laboratorio", titulo: "Laboratorio", celda: (o) => o.laboratorio ?? <span className="texto-suave">—</span> },
-  { clave: "prometida", titulo: "Prometida", ordenable: true, celda: (o) => <span className="sin-corte">{fechaCorta(o.fecha_prometida)}</span> },
+  { clave: "fecha", sinCorte: true, titulo: "Fecha", ordenable: true, celda: (o) => <span className="sin-corte">{fechaHora(o.creado_en)}</span> },
+  { clave: "venta", prioridad: "secundaria", sinCorte: true, titulo: "Venta", celda: (o) => <span className="sin-corte">{o.venta_numero}</span> },
+  { clave: "paciente", sinCorte: true, titulo: "Paciente", celda: (o) => o.paciente ?? <span className="texto-suave">Sin paciente</span> },
+  { clave: "sucursal", prioridad: "terciaria", titulo: "Sucursal", celda: (o) => o.sucursal },
+  { clave: "laboratorio", prioridad: "secundaria", titulo: "Laboratorio", celda: (o) => o.laboratorio ?? <span className="texto-suave">—</span> },
+  { clave: "prometida", sinCorte: true, titulo: "Prometida", ordenable: true, celda: (o) => <span className="sin-corte">{fechaCorta(o.fecha_prometida)}</span> },
   {
     clave: "etapa",
     titulo: "Etapa",

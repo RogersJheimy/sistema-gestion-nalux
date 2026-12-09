@@ -11,7 +11,7 @@ import { fechaHora, type EstadoFiltro, type Plantilla, type Sucursal, type Usuar
 
 const COLUMNAS: Columna<UsuarioListado>[] = [
   {
-    clave: "nombre_completo",
+    clave: "nombre_completo", sinCorte: true,
     titulo: "Nombre",
     ordenable: true,
     celda: (u) => (
@@ -20,16 +20,16 @@ const COLUMNAS: Columna<UsuarioListado>[] = [
       </Link>
     ),
   },
-  { clave: "nombre_usuario", titulo: "Usuario", ordenable: true, celda: (u) => u.nombre_usuario ?? "—" },
-  { clave: "correo", titulo: "Correo", ordenable: true },
+  { clave: "nombre_usuario", sinCorte: true, titulo: "Usuario", ordenable: true, celda: (u) => u.nombre_usuario ?? "—" },
+  { clave: "correo", prioridad: "secundaria", titulo: "Correo", ordenable: true },
   {
     clave: "plantilla",
     titulo: "Rol",
     ordenable: true,
     celda: (u) => (u.es_administrador_general ? <Insignia tono="dorado">Administrador general</Insignia> : (u.plantilla ?? "Personalizado")),
   },
-  { clave: "sucursales", titulo: "Sucursales", celda: (u) => (u.sucursales.length ? u.sucursales.map((s) => s.nombre).join(", ") : "—") },
-  { clave: "ultimo_ingreso_en", titulo: "Último ingreso", ordenable: true, celda: (u) => fechaHora(u.ultimo_ingreso_en) },
+  { clave: "sucursales", prioridad: "terciaria", titulo: "Sucursales", celda: (u) => (u.sucursales.length ? u.sucursales.map((s) => s.nombre).join(", ") : "—") },
+  { clave: "ultimo_ingreso_en", prioridad: "secundaria", sinCorte: true, titulo: "Último ingreso", ordenable: true, celda: (u) => fechaHora(u.ultimo_ingreso_en) },
   { clave: "estado", titulo: "Estado", celda: (u) => <Insignia tono={u.activo ? "exito" : "neutro"}>{u.activo ? "Activo" : "Inactivo"}</Insignia> },
 ];
 

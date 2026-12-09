@@ -1,0 +1,3 @@
+# Scripts y configuración del servidor Linux: siempre con fin de línea LF (CRLF rompe bash y systemd).
+*.sh text eol=lf
+despliegue/** text eol=lf

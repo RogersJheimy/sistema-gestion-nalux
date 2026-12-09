@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Icono } from "@/components/Iconos";
 import { useSesion } from "@/components/sistema/SesionProvider";
 import { PanelInicio } from "@/components/reportes/PanelInicio";
+import { ParaContinuar } from "@/components/reportes/ParaContinuar";
 import { EstadoVacio } from "@/components/ui/Estados";
 import { MODULOS } from "@/lib/modulos";
 import type { NombreIcono } from "@/components/Iconos";
@@ -54,20 +55,7 @@ export default function InicioSistema() {
           />
         </div>
       ) : (
-        <section className="pila" aria-labelledby="titulo-modulos">
-        <h2 id="titulo-modulos" className="titulo-seccion">Módulos</h2>
-        <div className="grilla-modulos">
-          {modulos.map((m) => (
-            <Link key={m.slug} href={`/sistema/${m.slug}`} className="tarjeta tarjeta-modulo">
-              <span className="icono-modulo">
-                <Icono nombre={m.icono} />
-              </span>
-              <h2>{m.nombre}</h2>
-              <p>{m.descripcion}</p>
-            </Link>
-          ))}
-        </div>
-        </section>
+        <ParaContinuar />
       )}
 
       {puede("configuracion.administrar") && (

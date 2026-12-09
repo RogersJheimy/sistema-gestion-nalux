@@ -1,0 +1,4 @@
+# /etc/cron.d/nalux-respaldo — respaldo diario a las 03:00 (hora del servidor: America/La_Paz).
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+0 3 * * * nalux /opt/nalux/app/despliegue/respaldo.sh /etc/nalux/respaldo.env >> /var/log/nalux/respaldo.log 2>&1

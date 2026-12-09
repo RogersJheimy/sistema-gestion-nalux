@@ -433,6 +433,20 @@ Dudas nuevas para la dueña:
 
 ---
 
+## 12 bis. Publicación y hosting (H11) [P]
+
+El hosting lo proveerá NALUX y aún no está definido. Roger (08/12/2026) pidió preparar todo con valores por defecto y dejar estas preguntas pendientes. La guía está en `docs/despliegue.md`.
+
+| # | Pregunta pendiente [P] | Valor por defecto mientras tanto |
+|---|---|---|
+| H11-P1 | ¿Qué proveedor y sistema operativo tendrá el servidor? | VPS con Ubuntu 24.04 LTS |
+| H11-P2 | ¿Qué dominio? ¿Un solo dominio o subdominios separados para la web y la API? | Un solo dominio; Nginx envía `/api` a la API (`DOMINIO-PENDIENTE` en las plantillas) |
+| H11-P3 | ¿Dónde se guardará la copia externa de los respaldos (fuera del servidor)? | Solo en el VPS (`/var/backups/nalux`), con el aviso de que falta la copia externa |
+| H11-P4 | ¿A qué correo deben llegar los avisos (por ejemplo, un respaldo fallido)? | `CORREO_AVISOS` vacío, para completar después |
+| H11-P5 | Datos reales de NALUX: nombre legal de la óptica, sucursal principal y nombre, correo y usuario de la administradora | Se piden al ejecutar `pnpm db:crear-organizacion`; nunca se guardan en el repositorio |
+
+---
+
 ## 13. Pendientes de la dueña
 
 1. Lista de evaluaciones principales de la consulta (C4).
@@ -441,3 +455,4 @@ Dudas nuevas para la dueña:
 4. Logo con "ÓPTICA" (D5).
 5. Respuesta a las preguntas [?].
 6. Referencias de diseño para la web (W3).
+7. Datos del hosting y de la publicación (H11-P1 a H11-P5, sección 12 bis).

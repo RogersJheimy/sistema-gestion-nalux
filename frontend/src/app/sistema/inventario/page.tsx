@@ -18,7 +18,7 @@ type EstadoFiltro = "activos" | "inactivos" | "todos";
 function columnas(costos: boolean): Columna<VarianteListado>[] {
   return [
     {
-      clave: "codigo_interno",
+      clave: "codigo_interno", sinCorte: true,
       titulo: "Código",
       ordenable: true,
       celda: (v) => (
@@ -41,10 +41,10 @@ function columnas(costos: boolean): Columna<VarianteListado>[] {
         </span>
       ),
     },
-    { clave: "categoria", titulo: "Categoría", ordenable: true },
+    { clave: "categoria", prioridad: "secundaria" as const, titulo: "Categoría", ordenable: true },
     { clave: "color", titulo: "Variante", ordenable: true, celda: (v) => nombreVariante(v) },
     ...(costos
-      ? [{ clave: "precio_compra", titulo: "Costo", ordenable: true, alinear: "derecha" as const, celda: (v: VarianteListado) => bolivianos(v.precio_compra) }]
+      ? [{ clave: "precio_compra", prioridad: "terciaria" as const, titulo: "Costo", ordenable: true, alinear: "derecha" as const, celda: (v: VarianteListado) => bolivianos(v.precio_compra) }]
       : []),
     { clave: "precio_venta", titulo: "Precio", ordenable: true, alinear: "derecha", celda: (v) => bolivianos(v.precio_venta) },
     {
@@ -65,6 +65,7 @@ function columnas(costos: boolean): Columna<VarianteListado>[] {
     },
     {
       clave: "estado",
+      prioridad: "secundaria" as const,
       titulo: "Estado",
       celda: (v) => <Insignia tono={v.activo ? "exito" : "neutro"}>{v.activo ? "Activo" : "Inactivo"}</Insignia>,
     },

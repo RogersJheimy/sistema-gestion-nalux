@@ -6,7 +6,8 @@ import { NextResponse, type NextRequest } from "next/server";
  * vencimiento, usuario activo) y los permisos es la API.
  */
 export function middleware(peticion: NextRequest) {
-  if (!peticion.cookies.has("nalux_sesion")) {
+  // En producción la API la nombra con el prefijo __Host- (backend/src/auth/sesion.ts).
+  if (!peticion.cookies.has("nalux_sesion") && !peticion.cookies.has("__Host-nalux_sesion")) {
     const url = new URL("/login", peticion.url);
     url.searchParams.set("volver", peticion.nextUrl.pathname);
     return NextResponse.redirect(url);

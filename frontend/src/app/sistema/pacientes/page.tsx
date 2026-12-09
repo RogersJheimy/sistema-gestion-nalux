@@ -11,7 +11,7 @@ import { NOMBRE_TIPO, textoEdad, type EstadoFiltro, type PacienteListado, type S
 
 const COLUMNAS: Columna<PacienteListado>[] = [
   {
-    clave: "apellidos",
+    clave: "apellidos", sinCorte: true,
     titulo: "Paciente",
     ordenable: true,
     celda: (p) => (
@@ -20,16 +20,16 @@ const COLUMNAS: Columna<PacienteListado>[] = [
       </Link>
     ),
   },
-  { clave: "ci", titulo: "C.I.", ordenable: true, celda: (p) => p.ci ?? "—" },
-  { clave: "celular", titulo: "Celular", celda: (p) => p.celular ?? "—" },
-  { clave: "edad", titulo: "Edad", ordenable: true, celda: (p) => textoEdad(p.edad) },
+  { clave: "ci", sinCorte: true, titulo: "C.I.", ordenable: true, celda: (p) => p.ci ?? "—" },
+  { clave: "celular", prioridad: "secundaria", sinCorte: true, titulo: "Celular", celda: (p) => p.celular ?? "—" },
+  { clave: "edad", sinCorte: true, titulo: "Edad", ordenable: true, celda: (p) => textoEdad(p.edad) },
   {
     clave: "tipo",
     titulo: "Tipo",
     ordenable: true,
     celda: (p) => <Insignia tono={p.tipo === "propio" ? "dorado" : "info"}>{NOMBRE_TIPO[p.tipo]}</Insignia>,
   },
-  { clave: "sucursal", titulo: "Registrado en", celda: (p) => p.sucursal_registro ?? "—" },
+  { clave: "sucursal", prioridad: "secundaria", titulo: "Registrado en", celda: (p) => p.sucursal_registro ?? "—" },
   {
     clave: "estado",
     titulo: "Estado",

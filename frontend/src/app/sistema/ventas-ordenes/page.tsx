@@ -11,7 +11,7 @@ import { fechaHora, PERMISO_REGISTRAR, type VentaListado } from "@/lib/ventas";
 
 const COLUMNAS: Columna<VentaListado>[] = [
   {
-    clave: "numero",
+    clave: "numero", sinCorte: true,
     titulo: "Número",
     ordenable: true,
     celda: (v) => (
@@ -20,12 +20,12 @@ const COLUMNAS: Columna<VentaListado>[] = [
       </Link>
     ),
   },
-  { clave: "fecha", titulo: "Fecha", ordenable: true, celda: (v) => <span className="sin-corte">{fechaHora(v.creado_en)}</span> },
-  { clave: "paciente", titulo: "Paciente", ordenable: true, celda: (v) => v.paciente ?? <span className="texto-suave">Sin paciente</span> },
-  { clave: "sucursal", titulo: "Sucursal", celda: (v) => v.sucursal },
-  { clave: "vendedor", titulo: "Vendedor", celda: (v) => v.vendedor },
+  { clave: "fecha", titulo: "Fecha", ordenable: true, celda: (v) => <FechaEnDosPartes valor={fechaHora(v.creado_en)} /> },
+  { clave: "paciente", sinCorte: true, titulo: "Paciente", ordenable: true, celda: (v) => v.paciente ?? <span className="texto-suave">Sin paciente</span> },
+  { clave: "sucursal", prioridad: "terciaria", titulo: "Sucursal", celda: (v) => v.sucursal },
+  { clave: "vendedor", prioridad: "secundaria", titulo: "Vendedor", celda: (v) => v.vendedor },
   { clave: "total", titulo: "Total", ordenable: true, alinear: "derecha", celda: (v) => bolivianos(v.total) },
-  { clave: "pagado", titulo: "Pagado", alinear: "derecha", celda: (v) => bolivianos(v.pagado) },
+  { clave: "pagado", prioridad: "secundaria", titulo: "Pagado", alinear: "derecha", celda: (v) => bolivianos(v.pagado) },
   {
     clave: "saldo",
     titulo: "Saldo",
@@ -139,6 +139,16 @@ export default function VentasPage() {
           descripcion: puede(PERMISO_REGISTRAR) ? "Registra una con «Nueva venta» o desde el cotizador." : undefined,
         }}
       />
+    </>
+  );
+}
+
+/** Fecha y hora que, si falta espacio, pasa la hora a la segunda línea sin partir ninguna de las dos. */
+function FechaEnDosPartes({ valor }: { valor: string }) {
+  const [fecha, ...resto] = valor.split(", ");
+  return (
+    <>
+      <span className="sin-corte">{fecha}{resto.length ? "," : ""}</span> {resto.length ? <span className="sin-corte">{resto.join(", ")}</span> : null}
     </>
   );
 }

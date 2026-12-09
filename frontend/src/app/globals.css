@@ -360,6 +360,17 @@ html[data-tema="oscuro"] .sistema .btn-peligro { color: #1a0a08; }
   }
   html[data-menu="reducido"] .sidebar-ojo { width: 46px; }
 }
+/* Pantallas medianas (768–1099 px): el menú queda siempre en iconos para dejar sitio al contenido. */
+@media (min-width: 768px) and (max-width: 1099.98px) {
+  .sidebar { width: var(--ancho-menu-reducido); padding-left: 12px; padding-right: 12px; }
+  .sidebar .item { justify-content: center; padding: 0; }
+  .sidebar .item-texto, .sidebar-marca {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .sidebar-ojo { width: 46px; }
+  .sidebar-reducir { display: none !important; }
+  .pagina { padding: 24px 24px 40px; }
+}
 @media (prefers-reduced-motion: reduce) { .sidebar, .sidebar-ojo { transition: none; } }
 
 .contenido { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -376,12 +387,16 @@ html[data-tema="oscuro"] .sistema .btn-peligro { color: #1a0a08; }
 .barra-izquierda { flex: 1 1 auto; }
 @media (max-width: 1023.98px) { .barra-usuario { display: none; } }
 .barra-menu { display: none; color: var(--texto); }
-.barra-optica { font-weight: 600; color: var(--texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* El nombre de la óptica no se corta con "…": si no cabe en una línea, pasa a dos. */
+.barra-optica {
+  font-weight: 600; color: var(--texto); line-height: 1.2; min-width: 0;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
 .barra-usuario { color: var(--texto); font-weight: 500; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .barra-sucursal { padding: 6px 10px; border-radius: var(--radio); background: var(--neutro-fondo); color: var(--texto); }
 .barra-derecha .boton-icono { color: var(--texto); }
 .selector-sucursal select {
-  min-height: var(--alto-control); max-width: 240px; padding: 0 10px;
+  min-height: var(--alto-control); max-width: min(240px, 28vw); padding: 0 10px;
   border: 1px solid var(--borde-control); border-radius: var(--radio);
   background: var(--superficie); color: var(--texto);
   font: 500 14px var(--font-ui), sans-serif;
@@ -425,7 +440,7 @@ html[data-tema="oscuro"] .sistema .btn-peligro { color: #1a0a08; }
 .buscador input:focus { outline: 2px solid var(--foco); outline-offset: 1px; }
 
 .tabla-caja { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio-tarjeta); overflow-x: auto; position: relative; }
-.tabla { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; transition: opacity 0.15s; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 15px; transition: opacity 0.15s; }
 .tabla-actualizando { opacity: 0.55; }
 .tabla th {
   background: var(--superficie-suave); color: var(--texto-suave); text-align: left;
@@ -987,6 +1002,9 @@ html[data-tema="oscuro"] .sistema .acceso-rapido-principal .icono-modulo { backg
 
 /* ---------- Ingreso ---------- */
 .ingreso-logo { max-width: 80%; height: auto; }
+/* El logo trae fondo negro puro (#000): sobre los paneles negro carbón (#0a0a0a) se veía como un
+   cuadro. "lighten" deja ver el panel donde el logo es negro y conserva el dorado. */
+.logo-sobre-negro, .ingreso-logo, .sidebar-ojo { mix-blend-mode: lighten; }
 .ingreso-titulo { margin: 0; font-size: var(--fs-lg); color: var(--dorado); }
 .ingreso-lema { margin: 0; max-width: 360px; font-size: var(--fs-md); line-height: 1.6; color: var(--texto-sobre-negro); }
 .ingreso-encabezado { margin: 0; font-size: 26px; font-weight: 600; line-height: var(--lh-ajustado); }
@@ -1000,3 +1018,27 @@ html[data-tema="oscuro"] .sistema .acceso-rapido-principal .icono-modulo { backg
   /* Herramientas del listado: exportar y filtros en una sola fila */
   .tabla-datos { gap: var(--esp-3); }
 }
+
+/* ---------- Tablas en pantallas medianas: prioridad de columnas y sin cortes ---------- */
+.tabla .sin-corte { white-space: nowrap; }
+@media (min-width: 640px) and (max-width: 1279.98px) {
+  .tabla .col-secundaria { display: none; }
+}
+@media (min-width: 640px) and (max-width: 1439.98px) {
+  .tabla .col-terciaria { display: none; }
+}
+@media (min-width: 640px) and (max-width: 1099.98px) {
+  .tabla th, .tabla td { padding-left: 12px; padding-right: 12px; }
+}
+
+/* ---------- Inicio: "Para continuar" ---------- */
+.grilla-continuar { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--esp-4); align-items: start; }
+.lista-continuar { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.lista-continuar li + li { border-top: 1px solid var(--linea); }
+.fila-continuar {
+  display: flex; flex-direction: column; gap: 2px; min-height: var(--alto-control); justify-content: center;
+  padding: var(--esp-2) var(--esp-1); color: var(--texto); text-decoration: none; border-radius: var(--radio-sm);
+}
+.fila-continuar:hover { background: var(--superficie-suave); color: var(--texto); }
+.fila-continuar-titulo { font-weight: 600; font-size: var(--fs-md); }
+@media (max-width: 767.98px) { .grilla-continuar { grid-template-columns: 1fr; } }
