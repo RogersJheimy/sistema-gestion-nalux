@@ -37,6 +37,7 @@ pnpm dev:frontend            # http://localhost:3000
 pnpm dev:backend             # http://localhost:4000/api/salud → "baseDatos": "ok"
 pnpm db:migrar | db:estado | db:revertir | db:semilla
 pnpm db:crear-organizacion       # óptica real con su administradora (producción; ver docs/despliegue.md)
+pnpm db:semilla-demo [-- --rehacer]  # "Óptica Demo" para mostrar a la dueña (solo _dev; ver docs/guion-demo.md)
 pnpm typecheck
 pnpm build
 pnpm test:e2e                    # reinicia nalux_test (revierte, migra, siembra) y corre las pruebas e2e
@@ -195,6 +196,12 @@ Hecho (08/12/2026): **H11, publicación preparada (sin desplegar)**. Hosting por
 - **`despliegue/`:** plantillas de `.env` de producción, servicios systemd, Nginx (un dominio, `X-Forwarded-For $remote_addr`, 8 MB, límite de ráfagas en el ingreso), `respaldo.sh` (pg_dump -Fc + tar.gz de `ARCHIVOS_DIR` + sha256, verificación, 7 diarios y 4 semanales, aviso por correo opcional), `restaurar.sh` (verifica sumas, exige base vacía, compara filas por tabla) y cron a las 03:00. Prueba de restauración hecha en local (40 tablas iguales a `nalux_dev`) y documentada en `docs/despliegue.md`.
 - Docs: `docs/despliegue.md` (VPS paso a paso, recuperación, actualización, lista de salida) y `docs/guia-usuario.md` (guía breve para la óptica).
 - Pruebas: `backend/test/produccion.e2e-spec.ts` (8: validación de producción, encabezados, CORS, 413, script de la organización con ingreso y aislamiento, y sin cambios si el correo ya existe). Total e2e: 307.
+
+Hecho (08/12/2026): **demostración para la dueña** (sin cambios de API ni base).
+- `database/semillas/presentacion.sql` + `pnpm db:semilla-demo`: una tercera óptica, **"Óptica Demo"** (`c0000000-…`), solo en bases `_dev` (no entra en `nalux_test` ni en las pruebas). Sucursales Centro y Plaza, la campaña vigente "Campaña Colegio Demo", 4 usuarios (`admin.demo`, `optometrista.demo`, `vendedora.demo`, `encargada.demo`; contraseña `Demo-2026!`) y 3 plantillas de ejemplo. Además, 25 pacientes, 17 consultas cerradas y 2 en borrador, 7 recetas externas, 30 ventas con 21 órdenes, pagos y caja (los genera el trigger), egresos y auditoría. Las fechas son **relativas a hoy** (8 semanas de historia). Se carga una vez; `-- --rehacer` borra solo esa óptica, como dueño y en orden de claves foráneas, y la vuelve a cargar: usarlo antes de cada demostración.
+- `docs/guion-demo.md`: preparación, recorrido de 10 minutos (paciente → consulta → cotizar → venta con anticipo → orden → saldo → caja → reportes → permisos), preguntas para la dueña por prioridad y lista de entregables. Flujo probado en el navegador con `admin.demo`.
+- Interfaz: las pestañas que no caben se deslizan sin barra visible y con el borde desvanecido en el celular; la cifra del pico del gráfico de reportes se alinea hacia adentro en los extremos (se cortaba).
+- `.gitignore`: `.vscode/*` salvo `.vscode/tasks.json` (tarea compartida "NALUX: levantar sistema").
 
 **Siguiente:** cuando NALUX entregue el hosting, responder H11-P1 a P5 y desplegar siguiendo `docs/despliegue.md` (incluida la copia externa de respaldos). Pendiente de la dueña: comisiones, apertura/cierre/arqueo de caja, tabla real de precios del cotizador, foto de la orden impresa, nombres de las etapas y las dudas de Q11–Q18, V15–V20 y E1–E5.
 

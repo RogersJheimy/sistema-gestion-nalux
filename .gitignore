@@ -13,3 +13,7 @@ next-env.d.ts
 
 # Fotos de la consulta clínica (ARCHIVOS_DIR). Van en los respaldos, nunca a git.
 almacen/
+
+# Configuración personal de VS Code. Se comparte solo la tarea para levantar el sistema.
+.vscode/*
+!.vscode/tasks.json

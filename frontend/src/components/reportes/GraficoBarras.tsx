@@ -51,7 +51,13 @@ export function GraficoBarras({ puntos, formato, titulo }: { puntos: Punto[]; fo
                 <title>{`${p.etiqueta}: ${formato(p.valor)}`}</title>
               </rect>
               {i === indicePico && (
-                <text x={x + barra / 2} y={Math.max(12, y - 6)} textAnchor="middle" className="grafico-texto grafico-texto-pico">
+                <text
+                  // En los extremos el texto se alinea hacia adentro para que no quede cortado.
+                  x={i >= puntos.length - 2 && puntos.length > 2 ? x + barra : i <= 1 && puntos.length > 2 ? x : x + barra / 2}
+                  y={Math.max(12, y - 6)}
+                  textAnchor={i >= puntos.length - 2 && puntos.length > 2 ? "end" : i <= 1 && puntos.length > 2 ? "start" : "middle"}
+                  className="grafico-texto grafico-texto-pico"
+                >
                   {formato(p.valor)}
                 </text>
               )}

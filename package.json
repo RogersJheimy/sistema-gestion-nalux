@@ -12,6 +12,7 @@
     "db:revertir": "pnpm --filter database revertir",
     "db:estado": "pnpm --filter database estado",
     "db:semilla": "pnpm --filter database semilla",
+    "db:semilla-demo": "pnpm --filter database semilla-demo",
     "db:crear-organizacion": "pnpm --filter database crear-organizacion",
     "test:e2e": "pnpm --filter backend test:e2e"
   },

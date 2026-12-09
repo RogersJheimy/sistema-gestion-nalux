@@ -572,6 +572,13 @@ html[data-tema="oscuro"] .sistema .btn-peligro { color: #1a0a08; }
 .dato dd { margin: 0; font-size: 15px; font-weight: 500; color: var(--texto); overflow-wrap: anywhere; }
 
 .pestanas { display: flex; gap: 4px; border-bottom: 1px solid var(--linea); overflow-x: auto; margin-bottom: -12px; }
+/* Pestañas que no caben: se deslizan sin barra visible y el borde derecho se desvanece. */
+.pestanas { scrollbar-width: none; }
+.pestanas::-webkit-scrollbar { display: none; }
+@media (max-width: 767.98px) {
+  .pestana { padding: 0 12px; }
+  .pestanas { mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); }
+}
 .pestana {
   min-height: 44px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent;
   background: transparent; color: var(--texto-suave); font: 500 15px var(--font-ui), sans-serif;

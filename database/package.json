@@ -8,6 +8,7 @@
     "migrar": "node scripts/db.mjs migrar",
     "revertir": "node scripts/db.mjs revertir",
     "estado": "node scripts/db.mjs estado",
+    "semilla-demo": "node scripts/db.mjs semilla-demo",
     "semilla": "node scripts/db.mjs semilla",
     "crear-organizacion": "node scripts/crear-organizacion.mjs",
     "reiniciar:pruebas": "node scripts/db.mjs reiniciar --pruebas",

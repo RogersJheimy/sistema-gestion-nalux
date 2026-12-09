@@ -5,6 +5,7 @@
 //   pnpm db:revertir  deshace la última migración aplicada (V###__nombre.down.sql)
 //   pnpm db:estado    muestra qué migraciones están aplicadas
 //   pnpm db:semilla   carga los datos de prueba ficticios (semillas/demo.sql)
+//   pnpm db:semilla-demo   carga la óptica de la demostración para la dueña (semillas/presentacion.sql; solo _dev)
 //
 // Base de las pruebas automáticas (nalux_test, ver sql/01_crear_base_pruebas.sql):
 //   node scripts/db.mjs <comando> --pruebas   usa database/.env, pero con la base
@@ -25,6 +26,7 @@ import pg from 'pg';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CARPETA_MIGRACIONES = path.join(RAIZ, 'migraciones');
 const ARCHIVO_SEMILLA = path.join(RAIZ, 'semillas', 'demo.sql');
+const ARCHIVO_PRESENTACION = path.join(RAIZ, 'semillas', 'presentacion.sql');
 const PATRON = /^V(\d{3})__([a-z0-9_]+)\.sql$/;
 
 dotenv.config({ path: path.join(RAIZ, '.env') });
@@ -166,7 +168,17 @@ async function reiniciar(cliente) {
   await semilla(cliente);
 }
 
-const comandos = { migrar, revertir, estado, semilla, reiniciar };
+/** "Óptica Demo" para la demostración (ficticia, con fechas relativas a hoy). Solo en _dev: no va a las pruebas. */
+async function semillaDemo(cliente) {
+  const sql = await readFile(ARCHIVO_PRESENTACION, 'utf8');
+  cliente.on('notice', (aviso) => console.log(aviso.message));
+  await enTransaccion(cliente, async () => {
+    if (argumentos.includes('--rehacer')) await cliente.query("SET LOCAL nalux.rehacer_demo = 'si'");
+    await cliente.query(sql);
+  });
+}
+
+const comandos = { migrar, revertir, estado, semilla, 'semilla-demo': semillaDemo, reiniciar };
 const comando = argumentos.find((a) => !a.startsWith('--'));
 
 if (!comandos[comando]) {
@@ -178,6 +190,10 @@ if (comando === 'reiniciar' && !PRUEBAS) {
   process.exit(1);
 }
 if (PRUEBAS) console.log(`Base de pruebas: ${process.env.DB_NAME}`);
+if (comando === 'semilla-demo' && !/_dev$/.test(process.env.DB_NAME ?? '')) {
+  console.error(`La óptica de la demostración solo se carga en bases que terminan en "_dev" (esta es "${process.env.DB_NAME ?? ''}").`);
+  process.exit(1);
+}
 if (comando === 'semilla' && !/_(dev|test)$/.test(process.env.DB_NAME ?? '')) {
   // Antes de conectarse: los datos ficticios nunca van a una base real (producción se llama "nalux").
   console.error(`La semilla de demostración solo se carga en bases que terminan en "_dev" o "_test" (esta es "${process.env.DB_NAME ?? ''}").`);
