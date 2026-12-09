@@ -387,6 +387,19 @@ Preguntas:
 | W1 | Se hace **al final**, cuando el inventario esté definido | [C] (02:30, 04:00) |
 | W2 | Muestra productos del inventario que la dueña elija publicar | [C] (02:30) |
 | W3 | Necesita más trabajo de diseño; la dueña buscará referencias que le gusten | [C] (04:00) |
+| W4 | **Una web por óptica**: el servidor fija qué óptica muestra (`WEB_ORGANIZACION`, su slug); el visitante no puede elegir otra. La web lee solo lo publicado de esa óptica | [R] (Roger, 09/12/2026) |
+| W5 | **Todo el contenido es administrable** desde el sistema (Web y catálogo, permiso `web.administrar`): portada, servicios (hasta 8, con íconos de una lista fija), catálogo, nosotros, contacto, mapa, horarios, redes y textos para buscadores. Lo que falta se muestra como **marcador** entre corchetes, sin inventar datos de la óptica | [R] (Roger, 09/12/2026) |
+| W6 | **Publicar desde Inventario**: casilla "Publicar en la web", nombre y descripción públicos opcionales, hasta 8 fotos (la primera es la portada) y casilla **"Mostrar precio"** (precio de venta de las variantes activas: "Bs X" o "Desde Bs X"; sin marcar, "Precio a consultar"). **Nunca** se publican costos, stock, códigos internos ni proveedores. Un producto desactivado no se publica | [R] (Roger, 09/12/2026) |
+| W7 | **Promociones** con título, descripción, condiciones, imagen opcional y vigencia por fechas de La Paz (desde/hasta incluidos); cuenta regresiva opcional. Se desactivan, no se borran | [R] (Roger, 09/12/2026) |
+| W8 | Contacto por **WhatsApp** con el mensaje ya escrito (en el producto, con su nombre). Sin WhatsApp propio de la web se usa el de Configuración. El mapa de Google se carga solo cuando el visitante lo pide | [R] (Roger, 09/12/2026) |
+
+Implementado en H12 (09/12/2026). Preguntas para la dueña:
+- [?] Textos reales: titular y subtítulo de la portada, servicios que ofrece, historia de "Nosotros" (hoy son marcadores o textos de ejemplo).
+- [?] Fotos propias: portada, local y productos (sin fotos, el catálogo muestra un dibujo de montura).
+- [?] ¿Se muestran los precios en la web? ¿En todos los productos o solo en algunos?
+- [?] WhatsApp, horarios, dirección, enlace de Google Maps y redes sociales reales.
+- [?] ¿Promociones que se piensan publicar (campañas escolares, segunda montura…) y sus condiciones?
+- [?] Dominio de la web (H11-P2) y logo con "ÓPTICA" (D5).
 
 ---
 
@@ -454,5 +467,5 @@ El hosting lo proveerá NALUX y aún no está definido. Roger (08/12/2026) pidi�
 3. **Tabla de precios del cotizador** por material y rango de medidas (Q).
 4. Logo con "ÓPTICA" (D5).
 5. Respuesta a las preguntas [?].
-6. Referencias de diseño para la web (W3).
+6. Referencias de diseño para la web (W3) y contenido real: textos, fotos, WhatsApp, horarios, mapa, redes y si se muestran precios (sección 9).
 7. Datos del hosting y de la publicación (H11-P1 a H11-P5, sección 12 bis).

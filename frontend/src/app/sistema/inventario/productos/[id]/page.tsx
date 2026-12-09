@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { columnasMovimientos, FormularioMovimiento } from "@/components/inventario/Movimientos";
+import { PublicacionWeb } from "@/components/inventario/PublicacionWeb";
 import { SinAcceso } from "@/components/sistema/SinAcceso";
 import { useSesion } from "@/components/sistema/SesionProvider";
 import { useAvisos } from "@/components/ui/Avisos";
@@ -246,6 +247,8 @@ export default function FichaProductoPage() {
           </table>
         </div>
       </section>
+
+      {puede("web.administrar") && <PublicacionWeb productoId={p.id} />}
 
       {p.controla_stock && (
         <section aria-labelledby="titulo-movimientos">

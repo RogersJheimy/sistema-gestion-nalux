@@ -81,7 +81,7 @@ export const MODULOS: Modulo[] = [
     descripcion: "Servicios, catálogo, promociones e información de la web institucional.",
     icono: "web",
     permisos: ["web.administrar"],
-    disponible: false,
+    disponible: true,
   },
   {
     slug: "administracion",

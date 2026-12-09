@@ -440,3 +440,32 @@ ON CONFLICT (id) DO NOTHING;
 UPDATE organizaciones
    SET configuracion = configuracion || '{"reportes": {"categoria_monturas_id": "a0000000-0000-4000-8000-000000000c01"}}'::jsonb
  WHERE id = 'a0000000-0000-4000-8000-000000000001';
+
+-- =====================================================================
+-- Web (H12): Norte publica dos monturas (una con precio) y deja el estuche sin publicar;
+-- Sur publica su montura. Contenido y promociones FICTICIOS, para las pruebas.
+-- =====================================================================
+UPDATE productos SET publicado_web = true, nombre_web = 'Clásica Norte (ejemplo)', mostrar_precio_web = true,
+       descripcion_web = 'Montura de ejemplo para las pruebas de la web.'
+ WHERE id = 'a0000000-0000-4000-8000-000000000f01';
+UPDATE productos SET publicado_web = true WHERE id = 'a0000000-0000-4000-8000-000000000f02';
+UPDATE productos SET publicado_web = true, nombre_web = 'Montura Sur (ejemplo)' WHERE id = 'b0000000-0000-4000-8000-000000000f01';
+
+INSERT INTO web_contenido (organizacion_id, contenido) VALUES
+  ('a0000000-0000-4000-8000-000000000001',
+   '{"heroe": {"antetitulo": "Óptica Demo Norte", "titulo": "Web de ejemplo Norte", "subtitulo": "Texto ficticio de las pruebas.", "imagenId": null},
+     "contacto": {"whatsapp": "59170000100", "mensajeWhatsapp": null, "telefono": "2-2000001", "correo": "contacto@demo-norte.test",
+                  "direccion": "Av. Ficticia 100, La Paz", "referencia": null},
+     "horarios": [{"dias": "Lunes a viernes", "horas": "9:00 a 19:00 (ejemplo)"}]}'),
+  ('b0000000-0000-4000-8000-000000000001',
+   '{"heroe": {"antetitulo": "Óptica Demo Sur", "titulo": "Web de ejemplo Sur", "subtitulo": null, "imagenId": null}}')
+ON CONFLICT (organizacion_id) DO NOTHING;
+
+INSERT INTO promociones (id, organizacion_id, titulo, descripcion, vigente_desde, vigente_hasta) VALUES
+  ('a0000000-0000-4000-8000-000000000461', 'a0000000-0000-4000-8000-000000000001', 'Promoción vigente Norte (ejemplo)',
+   'Promoción ficticia de las pruebas.', CURRENT_DATE - 1, CURRENT_DATE + 30),
+  ('a0000000-0000-4000-8000-000000000462', 'a0000000-0000-4000-8000-000000000001', 'Promoción terminada Norte (ejemplo)',
+   NULL, DATE '2026-01-01', DATE '2026-01-31'),
+  ('b0000000-0000-4000-8000-000000000461', 'b0000000-0000-4000-8000-000000000001', 'Promoción Sur (ejemplo)',
+   NULL, CURRENT_DATE - 1, CURRENT_DATE + 30)
+ON CONFLICT (id) DO NOTHING;

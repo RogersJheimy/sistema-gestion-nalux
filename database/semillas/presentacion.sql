@@ -64,7 +64,7 @@ BEGIN
   IF EXISTS (SELECT 1 FROM organizaciones WHERE id = org) AND current_setting('nalux.rehacer_demo', true) = 'si' THEN
     -- Orden que respeta las claves foráneas. Solo filas de esta óptica.
     UPDATE usuarios SET rol_plantilla_id = NULL WHERE organizacion_id = org;
-    FOREACH tabla IN ARRAY ARRAY['auditoria', 'sesiones', 'orden_etapas_historial', 'ordenes_trabajo', 'movimientos_caja', 'pagos',
+    FOREACH tabla IN ARRAY ARRAY['auditoria', 'sesiones', 'promociones', 'web_imagenes', 'web_contenido', 'orden_etapas_historial', 'ordenes_trabajo', 'movimientos_caja', 'pagos',
                                  'venta_lineas', 'movimientos_stock', 'stock', 'ventas', 'consulta_adjuntos', 'consulta_notas',
                                  'consulta_valores', 'consulta_refracciones', 'consulta_antecedentes', 'medidas', 'consultas',
                                  'tarifas_cristal', 'materiales_cristal', 'clasificaciones_cristal', 'variantes', 'productos',
@@ -591,6 +591,39 @@ BEGIN
     VALUES (org, CASE r.suc WHEN 'C' THEN u_admin ELSE u_enc END, 'registrar_egreso', 'caja', v_id,
             jsonb_build_object('monto', r.monto, 'comprobante', r.comprobante IS NOT NULL), momento);
   END LOOP;
+
+  -- Web (H12): catálogo publicado (sin fotos: la web dibuja una montura), contenido y promociones FICTICIOS.
+  UPDATE productos SET publicado_web = true, mostrar_precio_web = true
+   WHERE organizacion_id = org AND codigo_modelo IN ('MD-101', 'MD-202', 'MD-303', 'MD-404', 'GS-01', 'AC-01');
+  UPDATE productos SET nombre_web = 'Clásica Demo', descripcion_web = 'Montura de acetato de ejemplo, en dos colores.' WHERE id = 'c0000000-0000-4000-8000-000000000f01';
+  UPDATE productos SET nombre_web = 'Liviana Demo', mostrar_precio_web = false WHERE id = 'c0000000-0000-4000-8000-000000000f02';
+  UPDATE productos SET nombre_web = 'Metálica Demo' WHERE id = 'c0000000-0000-4000-8000-000000000f03';
+  UPDATE productos SET nombre_web = 'Infantil Demo' WHERE id = 'c0000000-0000-4000-8000-000000000f04';
+  UPDATE productos SET nombre_web = 'Sol Polarizada Demo' WHERE id = 'c0000000-0000-4000-8000-000000000f05';
+
+  INSERT INTO web_contenido (organizacion_id, contenido, actualizado_por) VALUES (org, jsonb_build_object(
+    'heroe', jsonb_build_object('antetitulo', 'Óptica · Demo', 'titulo', 'Ver bien, verse mejor',
+      'subtitulo', 'Texto de ejemplo de la óptica de la demostración. Cada óptica escribe el suyo desde el sistema.', 'imagenId', NULL),
+    'servicios', jsonb_build_array(
+      jsonb_build_object('icono', 'ojo', 'titulo', 'Consulta visual', 'texto', 'Servicio de ejemplo de la demostración.'),
+      jsonb_build_object('icono', 'lentes', 'titulo', 'Lentes a medida', 'texto', 'Servicio de ejemplo de la demostración.'),
+      jsonb_build_object('icono', 'lentes_contacto', 'titulo', 'Lentes de contacto', 'texto', 'Servicio de ejemplo de la demostración.'),
+      jsonb_build_object('icono', 'herramienta', 'titulo', 'Ajuste y mantenimiento', 'texto', 'Servicio de ejemplo de la demostración.')),
+    'catalogo', jsonb_build_object('titulo', 'Monturas y gafas', 'texto', 'Productos de ejemplo publicados desde Inventario.', 'imagenId', NULL),
+    'nosotros', jsonb_build_object('titulo', 'Óptica Demo', 'texto', 'Texto de ejemplo de la sección "Nosotros". La óptica real escribe aquí su historia desde el sistema.', 'imagenId', NULL),
+    'contacto', jsonb_build_object('whatsapp', '59170000399', 'mensajeWhatsapp', 'Hola, quisiera agendar una cita.',
+      'telefono', '2-2000300', 'correo', 'contacto@optica-demo.test', 'direccion', 'Av. Ficticia 300, La Paz', 'referencia', 'Datos de ejemplo'),
+    'mapa', jsonb_build_object('enlace', NULL, 'incrustado', NULL),
+    'horarios', jsonb_build_array(
+      jsonb_build_object('dias', 'Lunes a viernes', 'horas', '9:00 a 19:00 (ejemplo)'),
+      jsonb_build_object('dias', 'Sábados', 'horas', '9:00 a 13:00 (ejemplo)')),
+    'redes', jsonb_build_object('facebook', NULL, 'instagram', NULL, 'tiktok', NULL),
+    'seo', jsonb_build_object('titulo', NULL, 'descripcion', NULL)), u_admin);
+
+  INSERT INTO promociones (organizacion_id, titulo, descripcion, condiciones, vigente_desde, vigente_hasta, creado_por) VALUES
+    (org, 'Campaña escolar (ejemplo)', 'Promoción ficticia de la demostración.', 'Condiciones de ejemplo.', hoy - 3, hoy + 12, u_admin),
+    (org, 'Segunda montura (ejemplo)', 'Promoción ficticia de la demostración.', NULL, hoy - 10, hoy + 40, u_admin),
+    (org, 'Promoción pasada (ejemplo)', 'No aparece en la web: ya terminó.', NULL, hoy - 60, hoy - 30, u_admin);
 
   PERFORM set_config('app.organizacion_actual', '', true);
   RAISE NOTICE 'Óptica Demo cargada: 25 pacientes, % ventas, % órdenes.', n_venta, n_orden;

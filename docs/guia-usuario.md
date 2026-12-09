@@ -66,6 +66,7 @@ Otros módulos:
 - **Inventario**: productos con sus variantes, movimientos de stock, carga masiva desde Excel y etiquetas con código de barras.
 - **Cotizador → Materiales y precios**: la tabla de tarifas, también por carga masiva.
 - **Reportes**: ventas, rendimiento por persona, productos, pacientes y stock valorizado (este último solo con permiso de costos).
+- **Web y catálogo** (permiso "Administrar la web y el catálogo"): textos, imágenes, horarios, WhatsApp, mapa y redes de la web; promociones con fecha de inicio y de fin. Para mostrar un producto en la web, ábrelo en **Inventario** y, en el bloque **Web**, marca "Publicar en el catálogo de la web", sube sus fotos y decide si se muestra el precio. La web nunca muestra costos ni stock.
 
 ## Si algo no funciona
 

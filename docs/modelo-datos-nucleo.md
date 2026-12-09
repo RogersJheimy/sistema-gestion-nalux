@@ -411,6 +411,17 @@ Decisiones E1–E5 de `docs/requisitos-nalux.md`. **Sin tablas nuevas**: los rep
 - `organizaciones.configuracion.reportes.categoria_monturas_id` (E2): categoría de la óptica, validada al guardar; `null` por defecto.
 - Auditoría: `exportar` (entidad `reporte`, con el reporte, el formato y los filtros).
 
+### 3.21 Web institucional y catálogo (V013, H12)
+Decisiones W4–W8 de `docs/requisitos-nalux.md`. Tablas con `organizacion_id`, RLS y FK compuestas.
+- `web_contenido`: una fila por óptica (`organizacion_id` es la clave), `contenido` jsonb validado por la API (`ContenidoWebDto`: heroe, servicios, catalogo, nosotros, contacto, mapa, horarios, redes, seo), `actualizado_en`, `actualizado_por`.
+- `web_imagenes`: imágenes institucionales (`producto_id` NULL) o fotos de un producto; `ruta` en `ARCHIVOS_DIR/<organización>/web/`, `tipo_mime` (JPG/PNG/WebP, por firma), `tamano`, `texto_alternativo`, `posicion`, `activo`. Hasta 5 MB y 8 por producto (API). Se desactivan, no se borran.
+- `productos` gana `publicado_web`, `nombre_web`, `descripcion_web` y `mostrar_precio_web` (índice parcial de los publicados).
+- `promociones`: `titulo`, `descripcion`, `condiciones`, `vigente_desde`/`vigente_hasta` (fechas, CHECK hasta ≥ desde), `imagen_id` (institucional), `mostrar_cuenta_regresiva`, `activo`.
+- **Web pública sin sesión:** la función `organizacion_web(slug)` (SECURITY DEFINER, solo ópticas activas) da el id de la óptica de `WEB_ORGANIZACION`; la API fija con él `app.organizacion_actual` y todo pasa por RLS como en el sistema. Solo se leen productos publicados y activos, sus variantes activas (precio solo con `mostrar_precio_web`), fotos de productos publicados, imágenes institucionales activas y promociones activas vigentes hoy (La Paz). Nunca costos, stock, códigos ni proveedores (prueba e2e).
+- `nalux_app`: SELECT, INSERT y UPDATE en `web_contenido` y `promociones`; SELECT, INSERT y `UPDATE (texto_alternativo, posicion, activo)` en `web_imagenes`; EXECUTE en `organizacion_web`; nunca DELETE.
+- Auditoría: `editar_contenido` (entidad `web`, solo qué secciones tienen datos), `subir_imagen`, `editar_imagen`, `quitar_imagen`, `ordenar_imagenes` (entidad `web_imagen`), `publicar`, `despublicar`, `editar_publicacion` (entidad `producto`), `crear`, `editar`, `desactivar`, `reactivar` (entidad `promocion`).
+- **Respaldos:** las imágenes de la web están en `ARCHIVOS_DIR`, que ya entra en `respaldo.sh`.
+
 ---
 
 ## 7. Preguntas que todavía afectan al núcleo

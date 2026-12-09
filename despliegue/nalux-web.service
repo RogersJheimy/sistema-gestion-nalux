@@ -12,6 +12,8 @@ Environment=NODE_ENV=production
 Environment=PORT=3000
 Environment=HOSTNAME=127.0.0.1
 Environment=API_URL=http://127.0.0.1:4000
+# Dirección pública de la web (enlaces para compartir, Open Graph y mapa del sitio).
+Environment=SITIO_URL=https://DOMINIO-PENDIENTE
 ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
 Restart=on-failure
 RestartSec=5

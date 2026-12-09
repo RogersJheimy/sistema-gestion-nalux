@@ -112,6 +112,7 @@ sudo -u nalux pnpm db:estado
 
 1. Crea `backend/.env` desde `despliegue/backend.env.produccion.example` (permisos 600):
    - `WEB_ORIGIN=https://DOMINIO`;
+   - `WEB_ORGANIZACION=<slug de la óptica>` (el que se eligió en `pnpm db:crear-organizacion`): la web pública muestra solo esa óptica; sin él, la web responde "no está configurada";
    - la clave de `nalux_app`;
    - un `JWT_SECRETO` nuevo, generado con `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`.
 2. Compila (el `API_URL` del reenvío de Next.js se fija al compilar; por defecto `http://localhost:4000`):
@@ -121,6 +122,7 @@ sudo -u nalux pnpm db:estado
    sudo -u nalux env NODE_ENV=production pnpm build
    ```
 
+   En `despliegue/nalux-web.service`, cambia `SITIO_URL=https://DOMINIO-PENDIENTE` por el dominio real: es la dirección que llevan los enlaces para compartir (Open Graph), el mapa del sitio y `robots.txt`.
 3. Instala y arranca los servicios:
 
    ```bash
