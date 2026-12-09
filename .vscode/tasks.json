@@ -1,0 +1,33 @@
+{
+  // Tareas de VS Code para levantar el sistema NALUX en desarrollo.
+  // "NALUX: levantar sistema" arranca la API (puerto 4000) y la web (puerto 3000),
+  // cada una en su propia terminal. Se ejecuta sola al abrir la carpeta (VS Code pide
+  // permiso la primera vez) o a mano: Ctrl+Shift+P → "Tasks: Run Task".
+  // Luego abrir http://localhost:3000 en el navegador.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "NALUX: API (backend)",
+      "type": "shell",
+      "command": "pnpm dev:backend",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "nalux", "panel": "dedicated" }
+    },
+    {
+      "label": "NALUX: web (frontend)",
+      "type": "shell",
+      "command": "pnpm dev:frontend",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "nalux", "panel": "dedicated" }
+    },
+    {
+      "label": "NALUX: levantar sistema",
+      "dependsOn": ["NALUX: API (backend)", "NALUX: web (frontend)"],
+      "dependsOrder": "parallel",
+      "problemMatcher": [],
+      "runOptions": { "runOn": "folderOpen" }
+    }
+  ]
+}
