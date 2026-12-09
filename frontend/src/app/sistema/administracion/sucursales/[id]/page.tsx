@@ -12,6 +12,7 @@ import { Insignia } from "@/components/ui/Insignia";
 import { ModalConfirmacion } from "@/components/ui/ModalConfirmacion";
 import { api, ErrorApi, mensajeDeError } from "@/lib/api";
 import { estadoSucursal, NOMBRE_TIPO_SUCURSAL, type Sucursal } from "@/lib/administracion";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 /** Editar una sucursal o campaña, o desactivarla (no se borra: tiene pacientes, usuarios e historial). */
 export default function SucursalPage() {
@@ -60,19 +61,20 @@ export default function SucursalPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          {volver}
-          <h1>{s.nombre}</h1>
+      <EncabezadoPagina
+        titulo={s.nombre}
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Administración", href: "/sistema/administracion" }, { texto: s.nombre }]}
+        acciones={<><button type="button" className={`btn ${s.activo ? "btn-peligro" : "btn-borde-dorado"}`} onClick={() => setConfirmar(true)}>
+          {s.activo ? "Desactivar" : "Reactivar"}
+        </button></>}
+      >
+        {volver}
+          
           <div className="ficha-insignias">
             <Insignia tono={s.tipo === "campana" ? "info" : "dorado"}>{NOMBRE_TIPO_SUCURSAL[s.tipo]}</Insignia>
             <Insignia tono={estado.tono}>{estado.texto}</Insignia>
           </div>
-        </div>
-        <button type="button" className={`btn ${s.activo ? "btn-peligro" : "btn-borde-dorado"}`} onClick={() => setConfirmar(true)}>
-          {s.activo ? "Desactivar" : "Reactivar"}
-        </button>
-      </div>
+      </EncabezadoPagina>
       <section className="tarjeta">
         <FormularioSucursal
           key={version}

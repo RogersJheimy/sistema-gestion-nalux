@@ -11,6 +11,7 @@ import { useAvisos } from "@/components/ui/Avisos";
 import { EstadoCarga, EstadoVacio } from "@/components/ui/Estados";
 import { api, mensajeDeError } from "@/lib/api";
 import { bolivianos, nombreVariante, type ProductoFicha } from "@/lib/inventario";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 type Etiqueta = {
   varianteId: string;
@@ -102,13 +103,12 @@ function Etiquetas() {
 
   return (
     <>
-      <div className="pagina-encabezado no-imprimir">
-        <div>
-          <h1>Etiquetas</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Código de barras del código interno (Code128), listo para imprimir y pegar en el producto.
-          </p>
-        </div>
+      <div className="no-imprimir">
+        <EncabezadoPagina
+          titulo="Etiquetas"
+          migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Inventario", href: "/sistema/inventario" }, { texto: "Etiquetas" }]}
+          descripcion="Código de barras del código interno (Code128), listo para imprimir y pegar en el producto."
+        />
       </div>
       <div className="no-imprimir pila">
         <NavInventario />

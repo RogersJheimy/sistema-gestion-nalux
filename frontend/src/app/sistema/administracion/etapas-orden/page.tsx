@@ -11,6 +11,7 @@ import { Insignia } from "@/components/ui/Insignia";
 import { ModalConfirmacion } from "@/components/ui/ModalConfirmacion";
 import { api, mensajeDeError } from "@/lib/api";
 import { PERMISO_ADMINISTRAR, type EtapaOrden } from "@/lib/ventas";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 /**
  * Etapas de la orden de trabajo (catálogo editable, H8 parte B, decisión B2). Lista ordenada sin
@@ -56,18 +57,15 @@ function Etapas() {
       <Link href="/sistema/administracion" className="enlace-volver">
         ← Administración
       </Link>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>Etapas de la orden</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Las órdenes nuevas empiezan en la primera etapa activa. Marca «Cierra la orden» en la etapa final (por ejemplo, la entrega) para separar las
-            pendientes de las terminadas.
-          </p>
-        </div>
-        <button type="button" className="btn btn-principal" onClick={() => setEditando({ fila: null })}>
+      <EncabezadoPagina
+        titulo="Etapas de la orden"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Administración", href: "/sistema/administracion" }, { texto: "Etapas de la orden" }]}
+        descripcion={<>Las órdenes nuevas empiezan en la primera etapa activa. Marca «Cierra la orden» en la etapa final (por ejemplo, la entrega) para separar las
+            pendientes de las terminadas.</>}
+        acciones={<><button type="button" className="btn btn-principal" onClick={() => setEditando({ fila: null })}>
           Agregar
-        </button>
-      </div>
+        </button></>}
+      />
 
       {editando && (
         <div className="tarjeta">

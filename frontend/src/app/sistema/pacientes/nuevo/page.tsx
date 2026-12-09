@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormularioPaciente } from "@/components/pacientes/FormularioPaciente";
 import { SinAcceso } from "@/components/sistema/SinAcceso";
 import { useSesion } from "@/components/sistema/SesionProvider";
 import { useAvisos } from "@/components/ui/Avisos";
 import { DATOS_VACIOS } from "@/lib/pacientes";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 /** Registrar paciente (pacientes.crear). La sucursal de registro es la sucursal activa. */
 export default function NuevoPacientePage() {
@@ -18,14 +18,10 @@ export default function NuevoPacientePage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <Link href="/sistema/pacientes" className="enlace-volver">
-            ← Pacientes
-          </Link>
-          <h1>Nuevo paciente</h1>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Nuevo paciente"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Pacientes", href: "/sistema/pacientes" }, { texto: "Nuevo paciente" }]}
+      />
       <section className="tarjeta">
         <FormularioPaciente
           inicial={DATOS_VACIOS}

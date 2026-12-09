@@ -21,6 +21,7 @@ import {
   type ReporteUsuarios,
   type ReporteVentas,
 } from "@/lib/reportes";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 type Pestana = "ventas" | "usuarios" | "productos" | "pacientes" | "stock-valorizado";
 type Atajo = "hoy" | "mes" | "mes_pasado" | "anio";
@@ -116,15 +117,13 @@ export default function ReportesPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>Reportes</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Ventas, rendimiento por persona, productos, pacientes y stock. Las ventas cuentan por su fecha; lo cobrado, por la fecha del cobro, igual que en la
-            caja. Sin comisiones: su regla está pendiente.
-          </p>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Reportes"
+        editorial
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Reportes" }]}
+        descripcion={<>Ventas, rendimiento por persona, productos, pacientes y stock. Las ventas cuentan por su fecha; lo cobrado, por la fecha del cobro, igual que en la
+            caja. Sin comisiones: su regla está pendiente.</>}
+      />
 
       <div className="pestanas" role="tablist" aria-label="Reportes">
         {pestanas.map((p) => (

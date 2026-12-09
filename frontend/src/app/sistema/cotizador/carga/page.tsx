@@ -10,6 +10,7 @@ import { ModalConfirmacion } from "@/components/ui/ModalConfirmacion";
 import { api, ErrorApi, mensajeDeError } from "@/lib/api";
 import { NOMBRE_CLASIFICACION, PERMISO_ADMINISTRAR, rangoDioptrias, type ResultadoCargaCotizador, type TipoClasificacion } from "@/lib/cotizador";
 import { bolivianos } from "@/lib/inventario";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -114,14 +115,11 @@ export default function CargaCotizadorPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>Carga masiva del cotizador</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Materiales y tabla de precios desde un Excel. Se guarda todo o nada: con un solo error no se guarda ninguna fila.
-          </p>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Carga masiva del cotizador"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Cotizador", href: "/sistema/cotizador" }, { texto: "Carga masiva del cotizador" }]}
+        descripcion={<>Materiales y tabla de precios desde un Excel. Se guarda todo o nada: con un solo error no se guarda ninguna fila.</>}
+      />
       <NavCotizador />
 
       <section className="tarjeta pila" aria-labelledby="paso-1">

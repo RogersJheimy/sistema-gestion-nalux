@@ -18,6 +18,7 @@ import {
   type Clasificacion,
   type TipoClasificacion,
 } from "@/lib/cotizador";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 type EstadoFiltro = "activos" | "inactivos" | "todos";
 
@@ -69,14 +70,11 @@ export default function ClasificacionesPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>Clasificaciones</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Tipos de lente y tratamientos para agrupar y filtrar los materiales. Son de tu óptica y opcionales en cada material.
-          </p>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Clasificaciones"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Cotizador", href: "/sistema/cotizador" }, { texto: "Clasificaciones" }]}
+        descripcion={<>Tipos de lente y tratamientos para agrupar y filtrar los materiales. Son de tu óptica y opcionales en cada material.</>}
+      />
       <NavCotizador />
 
       <div className="pestanas pestanas-secundarias" role="tablist" aria-label="Clasificaciones">

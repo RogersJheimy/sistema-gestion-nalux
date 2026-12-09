@@ -22,6 +22,7 @@ import {
 import { bolivianos } from "@/lib/inventario";
 import type { PacienteListado } from "@/lib/pacientes";
 import { CLAVE_DESDE_COTIZADOR, PERMISO_REGISTRAR, type CristalDesdeCotizador } from "@/lib/ventas";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 type Ojo = { esfera: string; cilindro: string; eje: string };
 const OJO_VACIO: Ojo = { esfera: "", cilindro: "", eje: "" };
@@ -54,14 +55,12 @@ export default function CotizadorPage() {
 
 function Encabezado() {
   return (
-    <div className="pagina-encabezado">
-      <div>
-        <h1>Cotizador</h1>
-        <p className="texto-suave subtitulo-pagina">
-          Precio del cristal por ojo según el material y la medida. No guarda la cotización ni descuenta stock.
-        </p>
-      </div>
-    </div>
+    <EncabezadoPagina
+      titulo="Cotizador"
+      editorial
+      migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Cotizador" }]}
+      descripcion={<>Precio del cristal por ojo según el material y la medida. No guarda la cotización ni descuenta stock.</>}
+    />
   );
 }
 

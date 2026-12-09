@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { FormularioConsulta } from "@/components/clinica/FormularioConsulta";
 import { VistaConsulta } from "@/components/clinica/VistaConsulta";
 import { EstadoCarga, EstadoError, EstadoVacio } from "@/components/ui/Estados";
+import { CabeceraPerfil } from "@/components/ui/CabeceraPerfil";
 import { Insignia } from "@/components/ui/Insignia";
 import { api, ErrorApi, mensajeDeError } from "@/lib/api";
 import { fechaLarga, hayRefraccion, NOMBRE_ESTADO, type FichaConsulta } from "@/lib/clinica";
@@ -52,55 +53,40 @@ export default function ConsultaPage() {
   const editable = ficha.estado === "borrador" && ficha.puede_editar;
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <Link href={`/sistema/pacientes/${p.id}`} className="enlace-volver">
-            ← {p.apellidos}, {p.nombres}
-          </Link>
-          <h1>Consulta del {fechaLarga(ficha.fecha_hora)}</h1>
-          <div className="ficha-insignias">
+      <CabeceraPerfil
+        migas={[
+          { texto: "Inicio", href: "/sistema" },
+          { texto: "Consulta clínica", href: "/sistema/consulta-clinica" },
+          { texto: `${p.apellidos}, ${p.nombres}`, href: `/sistema/pacientes/${p.id}` },
+          { texto: "Consulta" },
+        ]}
+        avatar={`${p.nombres} ${p.apellidos}`}
+        antetitulo={`${p.apellidos}, ${p.nombres}`}
+        titulo={`Consulta del ${fechaLarga(ficha.fecha_hora)}`}
+        insignias={
+          <>
             <Insignia tono={ficha.estado === "cerrada" ? "exito" : "atencion"}>{NOMBRE_ESTADO[ficha.estado]}</Insignia>
             {!p.activo && <Insignia tono="neutro">Paciente inactivo</Insignia>}
-          </div>
-        </div>
-        {ficha.estado === "cerrada" && hayRefraccion(ficha.refracciones.final) && (
-          <a href={`/api/consultas/${ficha.id}/receta`} target="_blank" rel="noopener noreferrer" className="btn btn-principal">
-            Imprimir receta
-          </a>
-        )}
-      </div>
-
-      <dl className="tarjeta ficha-resumen" aria-label="Datos de la consulta">
-        <div className="dato">
-          <dt>Edad</dt>
-          <dd>{textoEdad(p.edad)}</dd>
-        </div>
-        <div className="dato">
-          <dt>C.I.</dt>
-          <dd>{p.ci ?? "—"}</dd>
-        </div>
-        <div className="dato">
-          <dt>Ocupación</dt>
-          <dd>{p.ocupacion ?? "—"}</dd>
-        </div>
-        <div className="dato">
-          <dt>Profesional</dt>
-          <dd>{ficha.profesional}</dd>
-        </div>
-        <div className="dato">
-          <dt>Sucursal</dt>
-          <dd>{ficha.sucursal}</dd>
-        </div>
-        {ficha.cerrada_en && (
-          <div className="dato">
-            <dt>Cerrada</dt>
-            <dd>
-              {fechaLarga(ficha.cerrada_en)}
-              {ficha.cerrada_por ? ` · ${ficha.cerrada_por}` : ""}
-            </dd>
-          </div>
-        )}
-      </dl>
+          </>
+        }
+        datos={[
+          { titulo: "Edad", valor: textoEdad(p.edad) },
+          { titulo: "C.I.", valor: p.ci ?? "—" },
+          { titulo: "Ocupación", valor: p.ocupacion ?? "—" },
+          { titulo: "Profesional", valor: ficha.profesional },
+          { titulo: "Sucursal", valor: ficha.sucursal },
+          ...(ficha.cerrada_en
+            ? [{ titulo: "Cerrada", valor: `${fechaLarga(ficha.cerrada_en)}${ficha.cerrada_por ? ` · ${ficha.cerrada_por}` : ""}` }]
+            : []),
+        ]}
+        acciones={
+          ficha.estado === "cerrada" && hayRefraccion(ficha.refracciones.final) ? (
+            <a href={`/api/consultas/${ficha.id}/receta`} target="_blank" rel="noopener noreferrer" className="btn btn-principal">
+              Imprimir receta
+            </a>
+          ) : undefined
+        }
+      />
 
       {ficha.estado === "borrador" && !ficha.puede_editar && (
         <p className="aviso-duplicados" role="status">

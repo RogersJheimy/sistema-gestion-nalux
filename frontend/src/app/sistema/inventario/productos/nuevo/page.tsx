@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormularioProducto } from "@/components/inventario/FormularioProducto";
 import { SinAcceso } from "@/components/sistema/SinAcceso";
 import { useSesion } from "@/components/sistema/SesionProvider";
 import { useAvisos } from "@/components/ui/Avisos";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 /** Nuevo producto con sus variantes (inventario.editar). El stock inicial entra en la sucursal activa. */
 export default function NuevoProductoPage() {
@@ -17,14 +17,10 @@ export default function NuevoProductoPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <Link href="/sistema/inventario" className="enlace-volver">
-            ← Inventario
-          </Link>
-          <h1>Nuevo producto</h1>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Nuevo producto"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Inventario", href: "/sistema/inventario" }, { texto: "Nuevo producto" }]}
+      />
       <section className="tarjeta">
         <FormularioProducto
           alCancelar={() => router.push("/sistema/inventario")}

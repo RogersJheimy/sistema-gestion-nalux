@@ -12,6 +12,7 @@ import { Insignia } from "@/components/ui/Insignia";
 import { ModalConfirmacion } from "@/components/ui/ModalConfirmacion";
 import { api, ErrorApi, mensajeDeError } from "@/lib/api";
 import { fechaHora, type UsuarioFicha } from "@/lib/administracion";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 /**
  * Ficha y edición de un usuario (usuarios.administrar): datos, sucursales y casillas,
@@ -87,21 +88,10 @@ export default function UsuarioPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          {volver}
-          <h1>{u.nombre_completo}</h1>
-          <div className="ficha-insignias">
-            <Insignia tono={u.activo ? "exito" : "neutro"}>{u.activo ? "Activo" : "Inactivo"}</Insignia>
-            {u.es_administrador_general && <Insignia tono="dorado">Administrador general</Insignia>}
-            {esUnoMismo && <Insignia tono="info">Eres tú</Insignia>}
-          </div>
-          <p className="texto-suave" style={{ margin: "8px 0 0", fontSize: 14 }}>
-            Último ingreso: {fechaHora(u.ultimo_ingreso_en)} · Creado: {fechaHora(u.creado_en)}
-            {u.creado_por ? ` por ${u.creado_por}` : ""}
-          </p>
-        </div>
-        {puedeModificar && (
+      <EncabezadoPagina
+        titulo={u.nombre_completo}
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Administración", href: "/sistema/administracion" }, { texto: u.nombre_completo }]}
+        acciones={<>{puedeModificar && (
           <div className="botones-fila">
             <button type="button" className="btn btn-borde" onClick={() => setModal("contrasena")}>
               Restablecer contraseña
@@ -117,8 +107,20 @@ export default function UsuarioPage() {
               </Link>
             )}
           </div>
-        )}
-      </div>
+        )}</>}
+      >
+        {volver}
+          
+          <div className="ficha-insignias">
+            <Insignia tono={u.activo ? "exito" : "neutro"}>{u.activo ? "Activo" : "Inactivo"}</Insignia>
+            {u.es_administrador_general && <Insignia tono="dorado">Administrador general</Insignia>}
+            {esUnoMismo && <Insignia tono="info">Eres tú</Insignia>}
+          </div>
+          <p className="texto-suave" style={{ margin: "8px 0 0", fontSize: 14 }}>
+            Último ingreso: {fechaHora(u.ultimo_ingreso_en)} · Creado: {fechaHora(u.creado_en)}
+            {u.creado_por ? ` por ${u.creado_por}` : ""}
+          </p>
+      </EncabezadoPagina>
 
       <section className="tarjeta">
         {puedeModificar ? (

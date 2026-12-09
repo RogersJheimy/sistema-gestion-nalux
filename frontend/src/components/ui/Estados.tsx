@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Icono, type NombreIcono } from "@/components/Iconos";
+import { Ilustracion, type NombreIlustracion } from "./Ilustracion";
 
 /** Estados comunes de toda pantalla: cargando, vacío y error. */
 
@@ -16,21 +17,29 @@ export function EstadoVacio({
   titulo,
   descripcion,
   icono = "vacio",
+  ilustracion,
   accion,
 }: {
   titulo: string;
   descripcion?: string;
   icono?: NombreIcono;
+  /** Dibujo lineal grande en lugar del ícono (listados y pantallas vacías). */
+  ilustracion?: NombreIlustracion;
+  /** Acción sugerida (p. ej. el botón para crear el primero). */
   accion?: ReactNode;
 }) {
   return (
-    <div className="estado">
-      <span className="estado-icono">
-        <Icono nombre={icono} tamano={28} />
-      </span>
+    <div className={`estado${ilustracion ? " estado-ilustrado" : ""}`}>
+      {ilustracion ? (
+        <Ilustracion nombre={ilustracion} />
+      ) : (
+        <span className="estado-icono">
+          <Icono nombre={icono} tamano={28} />
+        </span>
+      )}
       <strong>{titulo}</strong>
       {descripcion && <p className="texto-suave">{descripcion}</p>}
-      {accion}
+      {accion && <div className="estado-accion">{accion}</div>}
     </div>
   );
 }

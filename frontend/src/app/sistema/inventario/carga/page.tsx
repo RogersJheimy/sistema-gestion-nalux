@@ -9,6 +9,7 @@ import { useAvisos } from "@/components/ui/Avisos";
 import { ModalConfirmacion } from "@/components/ui/ModalConfirmacion";
 import { api, ErrorApi, mensajeDeError } from "@/lib/api";
 import { bolivianos, NOMBRE_CATALOGO_CARGA, PERMISO_VER_COSTOS, type CatalogoCarga, type ResultadoCarga } from "@/lib/inventario";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
@@ -110,14 +111,11 @@ export default function CargaMasivaPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>Carga masiva de productos</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Registra muchos productos nuevos desde un Excel. Se guarda todo o nada: con un solo error no se guarda ninguna fila.
-          </p>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Carga masiva de productos"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Inventario", href: "/sistema/inventario" }, { texto: "Carga masiva de productos" }]}
+        descripcion={<>Registra muchos productos nuevos desde un Excel. Se guarda todo o nada: con un solo error no se guarda ninguna fila.</>}
+      />
       <NavInventario />
 
       <section className="tarjeta pila" aria-labelledby="paso-1">

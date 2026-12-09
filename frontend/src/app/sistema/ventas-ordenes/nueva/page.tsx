@@ -6,6 +6,8 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent 
 import { SinAcceso } from "@/components/sistema/SinAcceso";
 import { useSesion } from "@/components/sistema/SesionProvider";
 import { useAvisos } from "@/components/ui/Avisos";
+import { Avatar } from "@/components/ui/Avatar";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 import { Insignia } from "@/components/ui/Insignia";
 import { CamposLaboratorio } from "@/components/ventas/BloqueOrden";
 import { api, ErrorApi, mensajeDeError, type Pagina } from "@/lib/api";
@@ -254,18 +256,16 @@ function NuevaVenta() {
 
   return (
     <>
-      <Link href="/sistema/ventas-ordenes" className="enlace-volver">
-        ← Ventas
-      </Link>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>Nueva venta</h1>
-          <p className="texto-suave subtitulo-pagina">
+      <EncabezadoPagina
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Ventas y órdenes", href: "/sistema/ventas-ordenes" }, { texto: "Nueva venta" }]}
+        titulo="Nueva venta"
+        descripcion={
+          <>
             Se registra en <strong>{sucursalActiva?.nombre ?? "—"}</strong> a tu nombre. Los precios de productos y cristales salen del inventario y de las
             tarifas; no se editan.
-          </p>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {aviso && (
         <p className="aviso-carga aviso-carga-info" role="status">
@@ -275,12 +275,14 @@ function NuevaVenta() {
 
       <form className="venta-distribucion" onSubmit={registrar} noValidate>
         <div className="venta-columna">
-        <section className="tarjeta pila" aria-labelledby="venta-paciente">
-          <h2 id="venta-paciente" className="subtitulo-formulario">
-            1. Paciente (opcional)
+        <section className="tarjeta pila seccion-formulario" aria-labelledby="venta-paciente">
+          <h2 id="venta-paciente" className="titulo-paso">
+            <span className="numero-paso" aria-hidden="true">1</span>
+            Paciente <span className="etiqueta-opcional">Opcional</span>
           </h2>
           {paciente ? (
-            <div className="botones-fila items-centro">
+            <div className="paciente-elegido">
+              <Avatar nombre={paciente.nombre} />
               <strong>{paciente.nombre}</strong>
               <button
                 type="button"
@@ -304,20 +306,21 @@ function NuevaVenta() {
           {errores.pacienteId && <span className="campo-error">{errores.pacienteId}</span>}
         </section>
 
-        <section className="tarjeta pila" aria-labelledby="venta-agregar">
-          <h2 id="venta-agregar" className="subtitulo-formulario">
-            2. Qué se vende
+        <section className="tarjeta pila seccion-formulario" aria-labelledby="venta-agregar">
+          <h2 id="venta-agregar" className="titulo-paso">
+            <span className="numero-paso" aria-hidden="true">2</span>
+            Qué se vende
           </h2>
-          <div className="botones-fila" role="group" aria-label="Tipo de línea">
-            <button type="button" className={`btn ${agregando === "producto" ? "btn-principal" : "btn-borde"} btn-compacto`} onClick={() => setAgregando("producto")}>
+          <div className="selector-segmentos" role="group" aria-label="Tipo de línea">
+            <button type="button" className="segmento" aria-pressed={agregando === "producto"} onClick={() => setAgregando("producto")}>
               Producto
             </button>
             {puede("cotizador.usar") && (
-              <button type="button" className={`btn ${agregando === "cristal" ? "btn-principal" : "btn-borde"} btn-compacto`} onClick={() => setAgregando("cristal")}>
+              <button type="button" className="segmento" aria-pressed={agregando === "cristal"} onClick={() => setAgregando("cristal")}>
                 Cristal
               </button>
             )}
-            <button type="button" className={`btn ${agregando === "servicio" ? "btn-principal" : "btn-borde"} btn-compacto`} onClick={() => setAgregando("servicio")}>
+            <button type="button" className="segmento" aria-pressed={agregando === "servicio"} onClick={() => setAgregando("servicio")}>
               Servicio
             </button>
           </div>
@@ -464,9 +467,10 @@ function NuevaVenta() {
         </section>
 
         {hayCristales && (
-          <section className="tarjeta pila" aria-labelledby="venta-orden">
-            <h2 id="venta-orden" className="subtitulo-formulario">
-              3. Orden de trabajo
+          <section className="tarjeta pila seccion-formulario" aria-labelledby="venta-orden">
+            <h2 id="venta-orden" className="titulo-paso">
+              <span className="numero-paso" aria-hidden="true">3</span>
+              Orden de trabajo
             </h2>
             <p className="texto-suave m-0 fs-md">
               Se crea con la venta porque lleva cristales. La graduación se copia de los cristales y ya no se edita; los datos del laboratorio se pueden
@@ -514,9 +518,10 @@ function NuevaVenta() {
           </section>
         )}
 
-        <section className="tarjeta pila" aria-labelledby="venta-pago">
-          <h2 id="venta-pago" className="subtitulo-formulario">
-            {hayCristales ? 4 : 3}. Anticipo o pago (opcional)
+        <section className="tarjeta pila seccion-formulario" aria-labelledby="venta-pago">
+          <h2 id="venta-pago" className="titulo-paso">
+            <span className="numero-paso" aria-hidden="true">{hayCristales ? 4 : 3}</span>
+            Anticipo o pago <span className="etiqueta-opcional">Opcional</span>
           </h2>
           {opciones && opciones.mediosPago.length === 0 && (
             <p className="aviso-carga aviso-carga-atencion m-0">
@@ -589,7 +594,7 @@ function NuevaVenta() {
 
         {/* Resumen siempre a la vista: a la derecha en el escritorio, fijo abajo en el celular. */}
         <aside className="tarjeta resumen-venta" aria-label="Resumen de la venta">
-          <h2>Resumen</h2>
+          <h2>Resumen de la venta</h2>
           <p className="texto-suave m-0 fs-sm resumen-detalle">
             {lineas.length === 0 ? "Todavía no hay líneas." : `${lineas.length} línea${lineas.length === 1 ? "" : "s"}`}
           </p>
@@ -601,7 +606,7 @@ function NuevaVenta() {
             <dt>Saldo</dt>
             <dd>{bolivianos(Math.max(0, Math.round((total - anticipo) * 100) / 100))}</dd>
           </dl>
-          <button type="submit" className="btn btn-principal" disabled={enviando || !sucursalActiva}>
+          <button type="submit" className="btn btn-principal btn-confirmar-venta" disabled={enviando || !sucursalActiva}>
             {enviando ? "Registrando…" : "Registrar venta"}
           </button>
           <Link href="/sistema/ventas-ordenes" className="btn btn-borde resumen-detalle">

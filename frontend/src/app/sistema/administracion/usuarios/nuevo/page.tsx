@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormularioUsuario } from "@/components/administracion/FormularioUsuario";
 import { SinAcceso } from "@/components/sistema/SinAcceso";
 import { useSesion } from "@/components/sistema/SesionProvider";
 import { useAvisos } from "@/components/ui/Avisos";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 /** Crear usuario (usuarios.administrar): datos, contraseña inicial, sucursales, plantilla y casillas. */
 export default function NuevoUsuarioPage() {
@@ -16,14 +16,10 @@ export default function NuevoUsuarioPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <Link href="/sistema/administracion/usuarios" className="enlace-volver">
-            ← Usuarios
-          </Link>
-          <h1>Nuevo usuario</h1>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Nuevo usuario"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Administración", href: "/sistema/administracion" }, { texto: "Usuarios", href: "/sistema/administracion/usuarios" }, { texto: "Nuevo usuario" }]}
+      />
       <section className="tarjeta">
         <FormularioUsuario
           alCancelar={() => router.push("/sistema/administracion/usuarios")}

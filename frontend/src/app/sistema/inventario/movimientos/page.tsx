@@ -8,6 +8,7 @@ import { useSesion } from "@/components/sistema/SesionProvider";
 import { TablaDatos } from "@/components/ui/TablaDatos";
 import { api } from "@/lib/api";
 import { NOMBRE_MOVIMIENTO, type Movimiento, type OpcionesInventario, type TipoMovimiento } from "@/lib/inventario";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 const COLUMNAS = columnasMovimientos(true);
 
@@ -33,14 +34,11 @@ export default function MovimientosPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>Movimientos de inventario</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Entradas, salidas, ajustes y traspasos. No se editan ni se borran: un error se corrige con otro movimiento.
-          </p>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Movimientos de inventario"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Inventario", href: "/sistema/inventario" }, { texto: "Movimientos de inventario" }]}
+        descripcion={<>Entradas, salidas, ajustes y traspasos. No se editan ni se borran: un error se corrige con otro movimiento.</>}
+      />
       <NavInventario />
       <TablaDatos<Movimiento>
         panelFiltros={

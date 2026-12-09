@@ -22,6 +22,9 @@ import {
   type FichaVenta,
   type OpcionesVenta,
 } from "@/lib/ventas";
+import { Icono } from "@/components/Iconos";
+import { CabeceraPerfil } from "@/components/ui/CabeceraPerfil";
+import { LineaTiempo } from "@/components/ui/LineaTiempo";
 
 const FORMATO_MONTO = /^\d{1,8}([.,]\d{1,2})?$/;
 
@@ -64,75 +67,54 @@ function Ficha() {
 
   return (
     <>
-      <Link href="/sistema/ventas-ordenes" className="enlace-volver">
-        ← Ventas
-      </Link>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>
-            Venta {venta.numero}{" "}
-            {vigente ? (
-              venta.saldo > 0 ? (
-                <Insignia tono="atencion">Con saldo</Insignia>
+      <CabeceraPerfil
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Ventas y órdenes", href: "/sistema/ventas-ordenes" }, { texto: `Venta ${venta.numero}` }]}
+        icono={<Icono nombre="ventas" tamano={26} />}
+        antetitulo={`${fechaHora(venta.creado_en)} · ${venta.sucursal.nombre}`}
+        titulo={`Venta ${venta.numero}`}
+        insignias={
+          vigente ? (
+            venta.saldo > 0 ? (
+              <Insignia tono="atencion">Con saldo</Insignia>
+            ) : (
+              <Insignia tono="exito">Pagada</Insignia>
+            )
+          ) : (
+            <Insignia tono="error">Anulada</Insignia>
+          )
+        }
+        datos={[
+          {
+            titulo: "Paciente",
+            valor: venta.paciente ? (
+              puede("pacientes.ver") ? (
+                <Link href={`/sistema/pacientes/${venta.paciente.id}`}>{venta.paciente.nombre}</Link>
               ) : (
-                <Insignia tono="exito">Pagada</Insignia>
+                venta.paciente.nombre
               )
             ) : (
-              <Insignia tono="error">Anulada</Insignia>
-            )}
-          </h1>
-          <p className="texto-suave subtitulo-pagina">
-            {fechaHora(venta.creado_en)} · {venta.sucursal.nombre} · vendió {venta.vendedor.nombre}
-          </p>
-        </div>
-        {vigente && puede(PERMISO_ANULAR) && (
-          <button type="button" className="btn btn-borde" onClick={() => setAnulando(true)}>
-            Anular venta
-          </button>
-        )}
-      </div>
+              <span className="texto-suave">Sin paciente</span>
+            ),
+          },
+          { titulo: "Vendió", valor: venta.vendedor.nombre },
+          { titulo: "Total", valor: <span className="num">{bolivianos(venta.total)}</span> },
+          { titulo: "Pagado", valor: <span className="num">{bolivianos(venta.pagado)}</span> },
+          { titulo: "Saldo", valor: <strong className="num">{vigente ? bolivianos(venta.saldo) : "—"}</strong> },
+        ]}
+        acciones={
+          vigente && puede(PERMISO_ANULAR) ? (
+            <button type="button" className="btn btn-borde" onClick={() => setAnulando(true)}>
+              Anular venta
+            </button>
+          ) : undefined
+        }
+      />
 
       {venta.anulacion && (
         <p className="aviso-carga aviso-carga-atencion" role="status">
           Anulada el {fechaHora(venta.anulacion.en)} por {venta.anulacion.por}. Motivo: {venta.anulacion.motivo}
         </p>
       )}
-
-      <section className="tarjeta pila" aria-labelledby="venta-resumen">
-        <h2 id="venta-resumen" className="subtitulo-formulario">
-          Resumen
-        </h2>
-        <dl className="ficha-resumen">
-          <div className="dato">
-            <dt>Paciente</dt>
-            <dd>
-              {venta.paciente ? (
-                puede("pacientes.ver") ? (
-                  <Link href={`/sistema/pacientes/${venta.paciente.id}`}>{venta.paciente.nombre}</Link>
-                ) : (
-                  venta.paciente.nombre
-                )
-              ) : (
-                <span className="texto-suave">Sin paciente</span>
-              )}
-            </dd>
-          </div>
-          <div className="dato">
-            <dt>Total</dt>
-            <dd>{bolivianos(venta.total)}</dd>
-          </div>
-          <div className="dato">
-            <dt>Pagado</dt>
-            <dd>{bolivianos(venta.pagado)}</dd>
-          </div>
-          <div className="dato">
-            <dt>Saldo</dt>
-            <dd>
-              <strong>{vigente ? bolivianos(venta.saldo) : "—"}</strong>
-            </dd>
-          </div>
-        </dl>
-      </section>
 
       <section className="tarjeta pila" aria-labelledby="venta-lineas">
         <h2 id="venta-lineas" className="subtitulo-formulario">
@@ -197,34 +179,16 @@ function Ficha() {
             Todavía no hay pagos.
           </p>
         ) : (
-          <div className="tabla-caja">
-            <table className="tabla">
-              <thead>
-                <tr>
-                  <th scope="col">Fecha</th>
-                  <th scope="col">Tipo</th>
-                  <th scope="col">Medio</th>
-                  <th scope="col">Sucursal</th>
-                  <th scope="col">Registró</th>
-                  <th scope="col" className="num">
-                    Monto
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {venta.pagos.map((p) => (
-                  <tr key={p.id}>
-                    <td className="sin-corte">{fechaHora(p.creado_en)}</td>
-                    <td>{p.tipo === "reversion" ? <Insignia tono="error">Reversión</Insignia> : "Pago"}</td>
-                    <td>{p.medio_pago}</td>
-                    <td>{p.sucursal}</td>
-                    <td>{p.usuario}</td>
-                    <td className="num fw-600">{bolivianos(p.monto)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <LineaTiempo
+            etiqueta="Pagos, del más reciente al primero"
+            eventos={[...venta.pagos].reverse().map((p) => ({
+              id: p.id,
+              titulo: p.tipo === "reversion" ? `Reversión · ${p.medio_pago}` : `Pago · ${p.medio_pago}`,
+              valor: bolivianos(p.monto),
+              meta: `${fechaHora(p.creado_en)} · ${p.sucursal} · registró ${p.usuario}`,
+              tono: p.tipo === "reversion" ? "error" : "normal",
+            }))}
+          />
         )}
         {vigente && venta.saldo > 0 && puede(PERMISO_REGISTRAR) && <RegistrarPago venta={venta} alGuardar={setVenta} />}
       </section>

@@ -149,6 +149,33 @@ const TRAZOS = {
   filtro: <path d="M4 5h16M7 12h10M10 19h4" />,
   anterior: <path d="M15 6l-6 6 6 6" />,
   siguiente: <path d="M9 6l6 6-6 6" />,
+  mas: <path d="M12 5v14M5 12h14" />,
+  flechaDerecha: <path d="M5 12h14M13 6l6 6-6 6" />,
+  editar: (
+    <>
+      <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+      <path d="M13.5 6.5l4 4" />
+    </>
+  ),
+  calendario: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15" rx="2" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </>
+  ),
+  sucursal: (
+    <>
+      <path d="M4 10l1.5-5h13L20 10" />
+      <path d="M4 10h16v1a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 11v-1z" />
+      <path d="M5.5 13.5V20h13v-6.5M10 20v-4h4v4" />
+    </>
+  ),
+  reloj: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
+    </>
+  ),
 } as const;
 
 export type NombreIcono = keyof typeof TRAZOS;
@@ -164,7 +191,7 @@ export function Icono({ nombre, tamano = 20, className }: Props) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.8}
+      strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

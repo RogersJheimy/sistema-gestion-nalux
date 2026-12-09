@@ -11,6 +11,7 @@ import { ModalConfirmacion } from "@/components/ui/ModalConfirmacion";
 import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
 import { api } from "@/lib/api";
 import { PERMISO_ADMINISTRAR_CAJA as PERMISO_ADMINISTRAR, type TipoEgreso } from "@/lib/caja";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 type EstadoFiltro = "activos" | "inactivos" | "todos";
 
@@ -52,14 +53,11 @@ export default function TiposEgresoPage() {
       <Link href="/sistema/administracion" className="enlace-volver">
         ← Administración
       </Link>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>Tipos de egreso</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Conceptos que se eligen al registrar un egreso de caja (gastos menores, compra de insumos…).
-          </p>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Tipos de egreso"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Administración", href: "/sistema/administracion" }, { texto: "Tipos de egreso" }]}
+        descripcion={<>Conceptos que se eligen al registrar un egreso de caja (gastos menores, compra de insumos…).</>}
+      />
 
       {editando && (
         <div className="tarjeta">

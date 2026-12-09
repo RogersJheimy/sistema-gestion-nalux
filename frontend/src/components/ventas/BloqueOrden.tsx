@@ -9,6 +9,7 @@ import { Campo, useFormulario } from "@/components/ui/Formulario";
 import { Insignia } from "@/components/ui/Insignia";
 import { api, ErrorApi, mensajeDeError } from "@/lib/api";
 import { dioptria, dip, eje, fechaCorta, fechaHora, PERMISO_REGISTRAR, type EtapaOpcion, type FichaOrden } from "@/lib/ventas";
+import { LineaTiempo } from "@/components/ui/LineaTiempo";
 
 /** Tabla OD/OI con la graduación copiada en la orden (no se edita, decisión B4). */
 export function TablaGraduacion({ g }: { g: Pick<FichaOrden, "esfera_od" | "cilindro_od" | "eje_od" | "add_od" | "dip_od" | "esfera_oi" | "cilindro_oi" | "eje_oi" | "add_oi" | "dip_oi" | "dip_total"> }) {
@@ -161,17 +162,16 @@ export function BloqueOrden({ ordenId }: { ordenId: string }) {
             Sin etapas todavía (no hay etapas activas en Administración).
           </p>
         ) : (
-          <ol className="lista-historial">
-            {[...orden.historial].reverse().map((h) => (
-              <li key={h.id}>
-                <strong>{h.etapa}</strong>
-                {h.nota && <> · {h.nota}</>}
-                <span className="pie-meta">
-                  {fechaHora(h.creado_en)} · {h.usuario}
-                </span>
-              </li>
-            ))}
-          </ol>
+          <LineaTiempo
+            etiqueta="Historial de etapas, de la más reciente a la primera"
+            eventos={[...orden.historial].reverse().map((h, i) => ({
+              id: h.id,
+              titulo: h.etapa,
+              detalle: h.nota ?? undefined,
+              meta: `${fechaHora(h.creado_en)} · ${h.usuario}`,
+              tono: i === 0 ? "actual" : "normal",
+            }))}
+          />
         )}
       </div>
     </section>

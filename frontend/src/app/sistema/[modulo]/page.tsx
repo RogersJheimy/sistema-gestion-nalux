@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buscarModulo, MODULOS } from "@/lib/modulos";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 export function generateStaticParams() {
   return MODULOS.filter((m) => !m.disponible).map((m) => ({ modulo: m.slug }));
@@ -18,12 +19,12 @@ export default async function ModuloEnPreparacion({
 
   return (
     <>
-      <div>
-        <h1>{datos.nombre}</h1>
-        <p className="texto-suave subtitulo-pagina">
-          {datos.descripcion}
-        </p>
-      </div>
+      <EncabezadoPagina
+        titulo={datos.nombre}
+        editorial
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: datos.nombre }]}
+        descripcion={datos.descripcion}
+      />
       <div className="tarjeta" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <strong>Módulo en preparación</strong>
         <p className="texto-suave m-0">

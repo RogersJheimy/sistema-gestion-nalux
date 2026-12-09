@@ -4,24 +4,31 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SinAcceso } from "@/components/sistema/SinAcceso";
 import { useSesion } from "@/components/sistema/SesionProvider";
+import { Avatar } from "@/components/ui/Avatar";
 import { Insignia } from "@/components/ui/Insignia";
 import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
 import { api, type Pagina } from "@/lib/api";
 import { fechaHora, type EstadoFiltro, type Plantilla, type Sucursal, type UsuarioListado } from "@/lib/administracion";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 const COLUMNAS: Columna<UsuarioListado>[] = [
   {
-    clave: "nombre_completo", sinCorte: true,
+    clave: "nombre_completo",
     titulo: "Nombre",
     ordenable: true,
     celda: (u) => (
-      <Link href={`/sistema/administracion/usuarios/${u.id}`} className="enlace-fila">
-        {u.nombre_completo}
-      </Link>
+      <span className="celda-persona">
+        <Avatar nombre={u.nombre_completo} tamano="sm" />
+        <span className="celda-persona-texto">
+          <Link href={`/sistema/administracion/usuarios/${u.id}`} className="enlace-fila">
+            {u.nombre_completo}
+          </Link>
+          <span className="celda-persona-detalle">{u.correo}</span>
+        </span>
+      </span>
     ),
   },
   { clave: "nombre_usuario", sinCorte: true, titulo: "Usuario", ordenable: true, celda: (u) => u.nombre_usuario ?? "—" },
-  { clave: "correo", prioridad: "secundaria", titulo: "Correo", ordenable: true },
   {
     clave: "plantilla",
     titulo: "Rol",
@@ -53,17 +60,13 @@ export default function UsuariosPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <Link href="/sistema/administracion" className="enlace-volver">
-            ← Administración
-          </Link>
-          <h1>Usuarios</h1>
-        </div>
-        <Link href="/sistema/administracion/usuarios/nuevo" className="btn btn-principal">
+      <EncabezadoPagina
+        titulo="Usuarios"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Administración", href: "/sistema/administracion" }, { texto: "Usuarios" }]}
+        acciones={<><Link href="/sistema/administracion/usuarios/nuevo" className="btn btn-principal">
           Nuevo usuario
-        </Link>
-      </div>
+        </Link></>}
+      />
 
       <TablaDatos<UsuarioListado>
         panelFiltros={

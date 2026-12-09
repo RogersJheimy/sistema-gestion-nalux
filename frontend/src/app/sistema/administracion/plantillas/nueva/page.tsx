@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormularioPlantilla } from "@/components/administracion/FormularioPlantilla";
 import { SinAcceso } from "@/components/sistema/SinAcceso";
 import { useSesion } from "@/components/sistema/SesionProvider";
 import { useAvisos } from "@/components/ui/Avisos";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 export default function NuevaPlantillaPage() {
   const { puede } = useSesion();
@@ -15,14 +15,10 @@ export default function NuevaPlantillaPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <Link href="/sistema/administracion/plantillas" className="enlace-volver">
-            ← Plantillas de rol
-          </Link>
-          <h1>Nueva plantilla</h1>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Nueva plantilla"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Administración", href: "/sistema/administracion" }, { texto: "Plantillas de rol", href: "/sistema/administracion/plantillas" }, { texto: "Nueva plantilla" }]}
+      />
       <section className="tarjeta">
         <FormularioPlantilla
           alCancelar={() => router.push("/sistema/administracion/plantillas")}

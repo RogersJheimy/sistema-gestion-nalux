@@ -4,20 +4,20 @@
    (líneas finas, detalles, hover). Cinzel para titulares y marca.
    ========================================================== */
 .w-pagina {
-  --w-negro: #0a0a0a;
-  --w-negro-2: #121110;
-  --w-blanco: #fbf9f4;
-  --w-papel: #f4f1ea;
-  --w-tinta: #151412;
-  --w-tinta-suave: #5f5b53;
-  --w-sobre-negro: #c9c5bb;
+  --w-negro: var(--marca-negro);
+  --w-negro-2: var(--marca-negro-2);
+  --w-blanco: var(--marca-blanco);
+  --w-papel: var(--marca-papel);
+  --w-tinta: var(--marca-tinta);
+  --w-tinta-suave: var(--marca-tinta-suave);
+  --w-sobre-negro: var(--marca-sobre-negro);
   --w-linea: #e3ded2;
   --w-linea-negra: rgba(255, 255, 255, 0.12);
-  --w-dorado: #d0ad5c;
-  --w-dorado-texto: #7a5d17; /* dorado legible sobre claro */
+  --w-dorado: var(--marca-dorado);
+  --w-dorado-texto: var(--marca-dorado-texto);
   --w-ancho: 1280px;
   --w-margen: clamp(20px, 5vw, 56px);
-  --w-curva: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --w-curva: var(--curva);
   background: var(--w-blanco);
   color: var(--w-tinta);
   font-family: var(--font-ui), system-ui, sans-serif;

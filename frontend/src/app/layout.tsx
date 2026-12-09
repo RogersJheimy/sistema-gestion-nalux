@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cinzel, Inter } from "next/font/google";
+import "./tokens.css";
 import "./globals.css";
 
 const marca = Cinzel({

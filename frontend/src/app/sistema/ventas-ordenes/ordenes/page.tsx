@@ -9,6 +9,8 @@ import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
 import { NavVentas } from "@/components/ventas/NavVentas";
 import { api } from "@/lib/api";
 import { fechaCorta, fechaHora, PERMISO_VER, type EtapaOpcion, type OrdenListado } from "@/lib/ventas";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
+import { GrupoChips } from "@/components/ui/Chips";
 
 const COLUMNAS: Columna<OrdenListado>[] = [
   {
@@ -21,9 +23,9 @@ const COLUMNAS: Columna<OrdenListado>[] = [
       </Link>
     ),
   },
-  { clave: "fecha", sinCorte: true, titulo: "Fecha", ordenable: true, celda: (o) => <span className="sin-corte">{fechaHora(o.creado_en)}</span> },
+  { clave: "fecha", prioridad: "secundaria", sinCorte: true, titulo: "Fecha", ordenable: true, celda: (o) => <span className="sin-corte">{fechaHora(o.creado_en)}</span> },
   { clave: "venta", prioridad: "secundaria", sinCorte: true, titulo: "Venta", celda: (o) => <span className="sin-corte">{o.venta_numero}</span> },
-  { clave: "paciente", sinCorte: true, titulo: "Paciente", celda: (o) => o.paciente ?? <span className="texto-suave">Sin paciente</span> },
+  { clave: "paciente", titulo: "Paciente", celda: (o) => o.paciente ?? <span className="texto-suave">Sin paciente</span> },
   { clave: "sucursal", prioridad: "terciaria", titulo: "Sucursal", celda: (o) => o.sucursal },
   { clave: "laboratorio", prioridad: "secundaria", titulo: "Laboratorio", celda: (o) => o.laboratorio ?? <span className="texto-suave">—</span> },
   { clave: "prometida", sinCorte: true, titulo: "Prometida", ordenable: true, celda: (o) => <span className="sin-corte">{fechaCorta(o.fecha_prometida)}</span> },
@@ -67,28 +69,17 @@ export default function OrdenesPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>Ventas y órdenes</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Cada venta con cristales genera su orden de trabajo. Abre la orden para cambiar su etapa o imprimirla.
-          </p>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Ventas y órdenes"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Ventas y órdenes", href: "/sistema/ventas-ordenes" }, { texto: "Ventas y órdenes" }]}
+        descripcion={<>Cada venta con cristales genera su orden de trabajo. Abre la orden para cambiar su etapa o imprimirla.</>}
+      />
       <NavVentas />
 
       <TablaDatos<OrdenListado>
         panelFiltros={
-          <div className="barra-filtros" role="group" aria-label="Filtros del listado">
-            <label>
-              <span>Estado</span>
-              <select value={estado} onChange={(e) => setEstado(e.target.value as typeof estado)}>
-                <option value="pendientes">Pendientes</option>
-                <option value="cerradas">Cerradas</option>
-                <option value="anuladas">De ventas anuladas</option>
-                <option value="todas">Todas</option>
-              </select>
-            </label>
+          <div className="barra-filtros barra-chips" role="group" aria-label="Filtros del listado">
+            <GrupoChips etiqueta="Estado" valor={estado} alCambiar={(x) => setEstado(x as typeof estado)} opciones={[{ valor: "pendientes", texto: "Pendientes" }, { valor: "cerradas", texto: "Cerradas" }, { valor: "anuladas", texto: "De ventas anuladas" }, { valor: "todas", texto: "Todas" }]} />
             <label>
               <span>Etapa</span>
               <select value={etapaId} onChange={(e) => setEtapaId(e.target.value)}>

@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { BarraSesion } from "@/components/BarraSesion";
 import { Sidebar } from "@/components/Sidebar";
 import { moduloDeRuta } from "@/lib/modulos";
+import { BuscadorGlobal } from "./BuscadorGlobal";
 import { useSesion } from "./SesionProvider";
 import { SinAcceso } from "./SinAcceso";
 
@@ -43,6 +44,7 @@ export function EstructuraSistema({ children }: { children: ReactNode }) {
           {permitido ? children : <SinAcceso seccion={modulo?.nombre} />}
         </main>
       </div>
+      <BuscadorGlobal />
     </>
   );
 }

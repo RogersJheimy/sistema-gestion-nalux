@@ -9,30 +9,33 @@
    ========================================================== */
 :root {
   /* Marca */
-  --negro: #0a0a0a;
-  --carbon: #161616;
+  --negro: var(--marca-negro);
+  --carbon: var(--marca-negro-2);
   --grafito: #2a2a2a;
-  --dorado: #d0ad5c;
-  --dorado-claro: #e8cf8f;
-  --dorado-profundo: #7a5d17; /* 5,2:1 sobre --dorado-fondo y 6,4:1 sobre blanco */
+  --dorado: var(--marca-dorado);
+  --dorado-claro: var(--marca-dorado-claro);
+  --dorado-profundo: var(--marca-dorado-texto); /* 5,2:1 sobre --dorado-fondo y 6,4:1 sobre blanco */
   --blanco: #ffffff;
-  --marfil: #f7f5ef;
+  --marfil: var(--marca-papel);
   --texto-sobre-negro: #bdbab2;
 
   /* Semánticas: tema claro */
   --fondo: var(--marfil);
-  --superficie: var(--blanco);
-  --superficie-suave: #faf8f3;
-  --linea: #e7e3d8;
-  --borde-control: #d8d3c4;
-  --texto: #1f1e1b;
-  --texto-suave: #5c5a55;
+  --superficie: #fffdf9;
+  --superficie-suave: var(--marca-blanco);
+  --superficie-elevada: #ffffff;
+  --linea: #e8e3d7;
+  --linea-suave: #f0ece2;
+  --borde-control: #d6d0c1;
+  --texto: var(--marca-tinta);
+  --texto-suave: #5c5850;
   --enlace: var(--dorado-profundo);
   --enlace-hover: #5e4712;
   --foco: var(--dorado-profundo);
   --boton-principal-fondo: var(--negro);
-  --boton-principal-texto: var(--dorado);
-  --sombra: 0 8px 28px rgba(10, 10, 10, 0.14);
+  --boton-principal-texto: var(--marca-blanco);
+  --anillo-foco: 0 0 0 3px rgba(208, 173, 92, 0.35);
+  --sombra: 0 18px 48px -12px rgba(21, 20, 18, 0.22);
 
   /* Estados: texto ≥ 4,5:1 sobre su propio fondo (insignias y avisos) */
   --exito: #24693f;
@@ -69,12 +72,12 @@
   --esp-10: 40px;
 
   /* Radios y sombras */
-  --radio-sm: 8px;
-  --radio: 10px;
-  --radio-tarjeta: 14px;
+  --radio-sm: 6px;
+  --radio: 8px;
+  --radio-tarjeta: 12px;
   --radio-pildora: 999px;
-  --sombra-sm: 0 1px 2px rgba(10, 10, 10, 0.06);
-  --sombra-md: 0 4px 14px rgba(10, 10, 10, 0.08);
+  --sombra-sm: 0 1px 2px rgba(21, 20, 18, 0.05), 0 0 0 1px rgba(21, 20, 18, 0.02);
+  --sombra-md: 0 10px 30px -12px rgba(21, 20, 18, 0.16), 0 2px 6px rgba(21, 20, 18, 0.04);
 
   /* Controles: 44 px es el objetivo táctil mínimo del sistema */
   --alto-control: 44px;
@@ -87,21 +90,24 @@
 /* Tema oscuro del sistema: contraste revisado (texto ≥ 7:1, texto suave ≥ 4.5:1 sobre --superficie). */
 html[data-tema="oscuro"] .sistema {
   color-scheme: dark;
-  --fondo: #0f0f0f;
-  --superficie: #1a1a19;
-  --superficie-suave: #222220;
-  --linea: #2f2e2a;
-  --borde-control: #45433d;
-  --texto: #eeece6;
-  --texto-suave: #b0ada4;
+  --fondo: #0b0b0a;
+  --superficie: #141412;
+  --superficie-suave: #1b1a17;
+  --superficie-elevada: #1e1d1a;
+  --linea: #2a2823;
+  --linea-suave: #211f1c;
+  --borde-control: #403d36;
+  --texto: #efece4;
+  --texto-suave: #b2ada2;
   --enlace: var(--dorado);
   --enlace-hover: var(--dorado-claro);
   --foco: var(--dorado);
   --boton-principal-fondo: var(--dorado);
   --boton-principal-texto: var(--negro);
-  --sombra: 0 8px 28px rgba(0, 0, 0, 0.55);
-  --sombra-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --sombra-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --anillo-foco: 0 0 0 3px rgba(208, 173, 92, 0.3);
+  --sombra: 0 18px 48px -12px rgba(0, 0, 0, 0.7);
+  --sombra-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.02);
+  --sombra-md: 0 12px 32px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.03);
 
   --exito: #7ccc9a;
   --exito-fondo: #17301f;

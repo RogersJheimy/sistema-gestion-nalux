@@ -7,6 +7,7 @@ import { useSesion } from "@/components/sistema/SesionProvider";
 import { Insignia } from "@/components/ui/Insignia";
 import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
 import type { EstadoFiltro, Plantilla } from "@/lib/administracion";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 const COLUMNAS: Columna<Plantilla>[] = [
   {
@@ -33,20 +34,14 @@ export default function PlantillasPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <Link href="/sistema/administracion" className="enlace-volver">
-            ← Administración
-          </Link>
-          <h1>Plantillas de rol</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Cambiar una plantilla no cambia a los usuarios ya creados: sus permisos se guardan en cada usuario.
-          </p>
-        </div>
-        <Link href="/sistema/administracion/plantillas/nueva" className="btn btn-principal">
+      <EncabezadoPagina
+        titulo="Plantillas de rol"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Administración", href: "/sistema/administracion" }, { texto: "Plantillas de rol" }]}
+        descripcion={<>Cambiar una plantilla no cambia a los usuarios ya creados: sus permisos se guardan en cada usuario.</>}
+        acciones={<><Link href="/sistema/administracion/plantillas/nueva" className="btn btn-principal">
           Nueva plantilla
-        </Link>
-      </div>
+        </Link></>}
+      />
       <div className="barra-filtros" role="group" aria-label="Filtros del listado">
         <label>
           <span>Estado</span>

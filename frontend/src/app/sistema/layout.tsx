@@ -3,6 +3,7 @@ import { SesionProvider } from "@/components/sistema/SesionProvider";
 import { AvisosProvider } from "@/components/ui/Avisos";
 import { EtiquetasTablas } from "@/components/ui/EtiquetasTablas";
 import { SCRIPT_PREFERENCIAS } from "@/lib/preferencias";
+import "../sistema.css";
 
 /**
  * Estructura del panel administrativo.

@@ -416,12 +416,15 @@ Implementado en H12 (09/12/2026). Preguntas para la dueña:
 
 **Sistema de diseño (08/12/2026, aplicado sin cambiar reglas de negocio, API ni base de datos):** tokens de tipografía, espaciado, radios, sombras y alto de controles en `frontend/src/app/globals.css` (`:root`); objetivo táctil de 44 px; contraste WCAG AA en ambos temas; tablas que en el celular se ven como tarjetas; filtros plegables en el celular; resumen fijo en la venta nueva; accesos directos a los flujos diarios en el inicio; "Cerrar consulta" separado de "Guardar".
 
+**Rediseño del sistema interno (09/12/2026, aprobado por Roger; sin cambiar reglas, API ni base de datos):** el sistema usa el mismo lenguaje que la web pública. Tokens de marca compartidos en `frontend/src/app/tokens.css` (negro profundo, blanco cálido, dorado como acento fino; movimiento de 150–200 ms) y la capa visual del sistema en `frontend/src/app/sistema.css`. Cinzel solo en la marca y en los títulos de inicio y de las páginas principales de módulo; Inter en todo lo demás. Inicio tipo panel: saludo con fecha y sucursal, accesos rápidos, indicadores con comparación (hoy vs. ayer, mes vs. el mismo tramo del mes anterior) y mini gráficos con datos reales de los reportes (solo con `reportes.ver`). Encabezado común con migas de pan en todas las páginas; fichas de paciente, venta y consulta con cabecera tipo perfil; línea de tiempo de etapas y pagos; avatares con iniciales en pacientes y usuarios; filtros cortos como chips; estados vacíos con ilustración; esqueletos de carga; acciones de la consulta fijas al pie; buscador global con Ctrl+K (pacientes, productos y ventas, con los listados existentes).
+
 Dudas nuevas para la dueña:
 
 | # | Pregunta | Estado |
 |---|---|---|
 | D7 | ¿Qué accesos directos quiere en el inicio y en qué orden? Hoy: buscar paciente, nueva consulta, cotizar, nueva venta y ver caja, según los permisos de cada persona | [P] |
 | D8 | En el celular, ¿qué datos de un paciente deben verse primero en la lista? Hoy: nombre, C.I., celular, edad, tipo, sucursal y estado | [P] |
+| D9 | ¿Qué indicadores quiere ver primero en el inicio? Hoy la cifra destacada es "Ventas de hoy"; las comparaciones y tendencias solo las ve quien tiene permiso de reportes | [P] |
 
 ---
 

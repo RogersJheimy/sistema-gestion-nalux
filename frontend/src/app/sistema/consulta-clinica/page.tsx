@@ -6,6 +6,8 @@ import { useSesion } from "@/components/sistema/SesionProvider";
 import { Insignia } from "@/components/ui/Insignia";
 import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
 import { fechaHora, NOMBRE_ESTADO, type ConsultaListado, type EstadoConsulta } from "@/lib/clinica";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
+import { GrupoChips } from "@/components/ui/Chips";
 
 const COLUMNAS: Columna<ConsultaListado>[] = [
   {
@@ -49,31 +51,22 @@ export default function ConsultasPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>Consulta clínica</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Consultas de la óptica. Un borrador lo completa quien lo abrió; una consulta cerrada ya no se edita, solo admite notas.
-          </p>
-        </div>
-        {puede("clinica.registrar") && (
+      <EncabezadoPagina
+        titulo="Consulta clínica"
+        editorial
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Consulta clínica" }]}
+        descripcion={<>Consultas de la óptica. Un borrador lo completa quien lo abrió; una consulta cerrada ya no se edita, solo admite notas.</>}
+        acciones={<>{puede("clinica.registrar") && (
           <Link href="/sistema/consulta-clinica/nueva" className="btn btn-principal">
             Nueva consulta
           </Link>
-        )}
-      </div>
+        )}</>}
+      />
 
       <TablaDatos<ConsultaListado>
         panelFiltros={
-          <div className="barra-filtros" role="group" aria-label="Filtros del listado">
-            <label>
-              <span>Estado</span>
-              <select value={estado} onChange={(e) => setEstado(e.target.value as EstadoConsulta | "")}>
-                <option value="">Todos</option>
-                <option value="borrador">Borradores</option>
-                <option value="cerrada">Cerradas</option>
-              </select>
-            </label>
+          <div className="barra-filtros barra-chips" role="group" aria-label="Filtros del listado">
+            <GrupoChips etiqueta="Estado" valor={estado} alCambiar={(x) => setEstado(x as typeof estado)} opciones={[{ valor: "", texto: "Todos" }, { valor: "borrador", texto: "Borradores" }, { valor: "cerrada", texto: "Cerradas" }]} />
             <label>
               <span>Desde</span>
               <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />

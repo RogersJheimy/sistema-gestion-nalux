@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FormularioPaciente } from "@/components/pacientes/FormularioPaciente";
@@ -10,6 +9,7 @@ import { useAvisos } from "@/components/ui/Avisos";
 import { EstadoCarga, EstadoError } from "@/components/ui/Estados";
 import { api, mensajeDeError } from "@/lib/api";
 import { datosDesdeFicha, type PacienteFicha } from "@/lib/pacientes";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 /** Editar datos del paciente (pacientes.editar). Se envían todos los datos; la API audita solo lo que cambió. */
 export default function EditarPacientePage() {
@@ -35,14 +35,10 @@ export default function EditarPacientePage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <Link href={`/sistema/pacientes/${id}`} className="enlace-volver">
-            ← Ficha del paciente
-          </Link>
-          <h1>Editar paciente</h1>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Editar paciente"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Pacientes", href: "/sistema/pacientes" }, { texto: "Ficha del paciente", href: `/sistema/pacientes/${id}` }, { texto: "Editar paciente" }]}
+      />
       <section className="tarjeta">
         {error ? (
           <EstadoError mensaje={error} alReintentar={() => setReintento((n) => n + 1)} />

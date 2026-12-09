@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SinAcceso } from "@/components/sistema/SinAcceso";
 import { useSesion } from "@/components/sistema/SesionProvider";
@@ -8,6 +7,7 @@ import { Insignia } from "@/components/ui/Insignia";
 import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
 import { api } from "@/lib/api";
 import { fechaHora, NOMBRE_ACCION, NOMBRE_ENTIDAD, type RegistroAuditoria } from "@/lib/administracion";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 type Filtros = { usuarios: { id: string; nombre_completo: string; activo: boolean }[]; entidades: string[]; acciones: string[] };
 
@@ -71,17 +71,11 @@ export default function AuditoriaPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <Link href="/sistema/administracion" className="enlace-volver">
-            ← Administración
-          </Link>
-          <h1>Auditoría</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Registro de lo que se hace en el sistema. No se puede editar ni borrar.
-          </p>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Auditoría"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Administración", href: "/sistema/administracion" }, { texto: "Auditoría" }]}
+        descripcion={<>Registro de lo que se hace en el sistema. No se puede editar ni borrar.</>}
+      />
       <TablaDatos<RegistroAuditoria>
         panelFiltros={
           <div className="barra-filtros" role="group" aria-label="Filtros de la auditoría">

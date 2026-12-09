@@ -9,6 +9,7 @@ import { Campo, ErrorFormulario, useFormulario } from "@/components/ui/Formulari
 import { api, type Pagina } from "@/lib/api";
 import type { FichaConsulta } from "@/lib/clinica";
 import { textoEdad, type PacienteListado } from "@/lib/pacientes";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 type Valores = { motivo: string };
 
@@ -78,18 +79,12 @@ function NuevaConsulta() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <Link href="/sistema/consulta-clinica" className="enlace-volver">
-            ← Consulta clínica
-          </Link>
-          <h1>Nueva consulta</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Se registra en {sucursalActiva ? <strong>{sucursalActiva.nombre}</strong> : "la sucursal activa"}. Los antecedentes y la última refracción
-            final del paciente se copian para que solo actualices lo que cambió.
-          </p>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Nueva consulta"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Consulta clínica", href: "/sistema/consulta-clinica" }, { texto: "Nueva consulta" }]}
+        descripcion={<>Se registra en {sucursalActiva ? <strong>{sucursalActiva.nombre}</strong> : "la sucursal activa"}. Los antecedentes y la última refracción
+            final del paciente se copian para que solo actualices lo que cambió.</>}
+      />
 
       <form className="tarjeta formulario-grilla" onSubmit={f.enviar} noValidate>
         <div className="campo campo-ancho">

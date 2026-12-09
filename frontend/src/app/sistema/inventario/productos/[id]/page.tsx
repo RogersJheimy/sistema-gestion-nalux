@@ -23,6 +23,7 @@ import {
   type OpcionesInventario,
   type ProductoFicha,
 } from "@/lib/inventario";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 const COLUMNAS_MOVIMIENTOS = columnasMovimientos(false);
 
@@ -103,19 +104,10 @@ export default function FichaProductoPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <Link href="/sistema/inventario" className="enlace-volver">
-            ← Inventario
-          </Link>
-          <h1>{p.descripcion}</h1>
-          <div className="ficha-insignias">
-            <Insignia tono="dorado">{p.codigo_modelo}</Insignia>
-            <Insignia tono={p.controla_stock ? "neutro" : "info"}>{p.controla_stock ? p.categoria : `${p.categoria} · por pedido`}</Insignia>
-            <Insignia tono={p.activo ? "exito" : "neutro"}>{p.activo ? "Activo" : "Inactivo"}</Insignia>
-          </div>
-        </div>
-        <div className="botones-fila">
+      <EncabezadoPagina
+        titulo={p.descripcion}
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Inventario", href: "/sistema/inventario" }, { texto: p.descripcion }]}
+        acciones={<><div className="botones-fila">
           {puedeMover && p.activo && (
             <button type="button" className="btn btn-principal" onClick={() => setMoviendo(resaltada ?? p.variantes[0]?.id ?? "")}>
               Registrar movimiento
@@ -134,8 +126,14 @@ export default function FichaProductoPage() {
               {p.activo ? "Desactivar" : "Reactivar"}
             </button>
           )}
-        </div>
-      </div>
+        </div></>}
+      >
+        <div className="ficha-insignias">
+            <Insignia tono="dorado">{p.codigo_modelo}</Insignia>
+            <Insignia tono={p.controla_stock ? "neutro" : "info"}>{p.controla_stock ? p.categoria : `${p.categoria} · por pedido`}</Insignia>
+            <Insignia tono={p.activo ? "exito" : "neutro"}>{p.activo ? "Activo" : "Inactivo"}</Insignia>
+          </div>
+      </EncabezadoPagina>
 
       <dl className="tarjeta ficha-resumen" aria-label="Datos del producto">
         <Dato titulo="Tipo de montura">{p.tipo_montura ?? "—"}</Dato>

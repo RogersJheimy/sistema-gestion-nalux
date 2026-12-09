@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { SinAcceso } from "@/components/sistema/SinAcceso";
 import { useSesion } from "@/components/sistema/SesionProvider";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 type Seccion = { href: string; titulo: string; descripcion: string; permisos: string[] };
 
@@ -65,12 +66,12 @@ export default function AdministracionPage() {
 
   return (
     <>
-      <div>
-        <h1>Administración</h1>
-        <p className="texto-suave subtitulo-pagina">
-          Usuarios, permisos, sucursales y configuración de tu óptica.
-        </p>
-      </div>
+      <EncabezadoPagina
+        titulo="Administración"
+        editorial
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Administración" }]}
+        descripcion="Usuarios, permisos, sucursales y configuración de tu óptica."
+      />
       <div className="grilla-secciones">
         {visibles.map((s) => (
           <Link key={s.href} href={s.href} className="tarjeta tarjeta-seccion">

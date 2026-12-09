@@ -7,6 +7,7 @@ import { useSesion } from "@/components/sistema/SesionProvider";
 import { Insignia } from "@/components/ui/Insignia";
 import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
 import { estadoSucursal, fechaCorta, NOMBRE_TIPO_SUCURSAL, type EstadoFiltro, type Sucursal, type TipoSucursal } from "@/lib/administracion";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 const COLUMNAS: Columna<Sucursal>[] = [
   {
@@ -43,20 +44,14 @@ export default function SucursalesPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <Link href="/sistema/administracion" className="enlace-volver">
-            ← Administración
-          </Link>
-          <h1>Sucursales y campañas</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Una campaña funciona como otra sucursal; cuando termina, deja de poder elegirse para trabajar.
-          </p>
-        </div>
-        <Link href="/sistema/administracion/sucursales/nueva" className="btn btn-principal">
+      <EncabezadoPagina
+        titulo="Sucursales y campañas"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Administración", href: "/sistema/administracion" }, { texto: "Sucursales y campañas" }]}
+        descripcion={<>Una campaña funciona como otra sucursal; cuando termina, deja de poder elegirse para trabajar.</>}
+        acciones={<><Link href="/sistema/administracion/sucursales/nueva" className="btn btn-principal">
           Nueva sucursal o campaña
-        </Link>
-      </div>
+        </Link></>}
+      />
       <div className="barra-filtros" role="group" aria-label="Filtros del listado">
         <label>
           <span>Tipo</span>

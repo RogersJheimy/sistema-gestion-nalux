@@ -12,6 +12,7 @@ import { ModalConfirmacion } from "@/components/ui/ModalConfirmacion";
 import { OrdenesPagosPaciente } from "@/components/ventas/OrdenesPagosPaciente";
 import { api, ErrorApi, mensajeDeError } from "@/lib/api";
 import { fechaCorta, NOMBRE_TIPO, textoEdad, type PacienteFicha } from "@/lib/pacientes";
+import { CabeceraPerfil } from "@/components/ui/CabeceraPerfil";
 
 type Pestana = { clave: string; titulo: string };
 
@@ -79,38 +80,48 @@ export default function FichaPacientePage() {
   const p = paciente;
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <Link href="/sistema/pacientes" className="enlace-volver">
-            ← Pacientes
-          </Link>
-          <h1>
-            {p.apellidos}, {p.nombres}
-          </h1>
-          <div className="ficha-insignias">
+      <CabeceraPerfil
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Pacientes", href: "/sistema/pacientes" }, { texto: `${p.apellidos}, ${p.nombres}` }]}
+        avatar={`${p.nombres} ${p.apellidos}`}
+        titulo={`${p.apellidos}, ${p.nombres}`}
+        insignias={
+          <>
             <Insignia tono={p.tipo === "propio" ? "dorado" : "info"}>{NOMBRE_TIPO[p.tipo]}</Insignia>
             <Insignia tono={p.activo ? "exito" : "neutro"}>{p.activo ? "Activo" : "Inactivo"}</Insignia>
-          </div>
-        </div>
-        {puede("pacientes.editar") && (
-          <div className="botones-fila">
-            <Link href={`/sistema/pacientes/${p.id}/editar`} className="btn btn-principal">
-              Editar
-            </Link>
-            <button type="button" className="btn btn-borde" onClick={() => setCambiarEstado(true)}>
-              {p.activo ? "Desactivar" : "Reactivar"}
-            </button>
-          </div>
-        )}
-      </div>
-
-      <dl className="tarjeta ficha-resumen" aria-label="Resumen del paciente">
-        <Dato titulo="Nº HC">{p.nro_historia ?? "—"}</Dato>
-        <Dato titulo="C.I.">{p.ci ?? "—"}</Dato>
-        <Dato titulo="Edad">{textoEdad(p.edad)}</Dato>
-        <Dato titulo="Celular">{p.celular ?? "—"}</Dato>
-        <Dato titulo="Ocupación">{p.ocupacion ?? "—"}</Dato>
-      </dl>
+          </>
+        }
+        datos={[
+          { titulo: "Nº HC", valor: p.nro_historia ?? "—" },
+          { titulo: "C.I.", valor: p.ci ?? "—" },
+          { titulo: "Edad", valor: textoEdad(p.edad) },
+          { titulo: "Celular", valor: p.celular ?? "—" },
+          { titulo: "Ocupación", valor: p.ocupacion ?? "—" },
+        ]}
+        acciones={
+          <>
+            {p.activo && puede("clinica.registrar") && (
+              <Link href={`/sistema/consulta-clinica/nueva?paciente=${p.id}`} className="btn btn-borde">
+                Nueva consulta
+              </Link>
+            )}
+            {p.activo && puede("ventas.registrar") && (
+              <Link href={`/sistema/ventas-ordenes/nueva?paciente=${p.id}`} className="btn btn-borde">
+                Nueva venta
+              </Link>
+            )}
+            {puede("pacientes.editar") && (
+              <>
+                <Link href={`/sistema/pacientes/${p.id}/editar`} className="btn btn-principal">
+                  Editar
+                </Link>
+                <button type="button" className="btn btn-borde" onClick={() => setCambiarEstado(true)}>
+                  {p.activo ? "Desactivar" : "Reactivar"}
+                </button>
+              </>
+            )}
+          </>
+        }
+      />
 
       <div className="pestanas" role="tablist" aria-label="Secciones de la ficha">
         {pestanas.map((t) => (

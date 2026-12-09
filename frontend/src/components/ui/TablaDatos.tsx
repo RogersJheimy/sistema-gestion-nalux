@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import { Icono } from "@/components/Iconos";
 import { api, mensajeDeError, type Pagina } from "@/lib/api";
-import { EstadoCarga, EstadoError, EstadoVacio } from "./Estados";
+import { EstadoError, EstadoVacio } from "./Estados";
+import { EsqueletoTabla } from "./Esqueleto";
+import type { NombreIlustracion } from "./Ilustracion";
 import { FiltrosPlegables } from "./FiltrosPlegables";
 
 /**
@@ -26,6 +28,11 @@ export type Columna<T> = {
   prioridad?: "secundaria" | "terciaria";
   /** No partir el contenido en varias líneas (nombres, fechas, códigos, cifras). */
   sinCorte?: boolean;
+  /**
+   * Columna de acciones de la fila: en el escritorio con mouse aparecen al pasar sobre la fila
+   * (o al enfocarlas con el teclado); en pantallas táctiles se ven siempre.
+   */
+  acciones?: boolean;
 };
 
 /** Clases de una celda según su alineación, prioridad y corte. */
@@ -34,6 +41,7 @@ function clasesColumna<T>(c: Columna<T>): string | undefined {
     c.alinear ? `alinear-${c.alinear}` : "",
     c.prioridad ? `col-${c.prioridad}` : "",
     c.sinCorte || c.alinear === "derecha" ? "sin-corte" : "",
+    c.acciones ? "celda-acciones" : "",
   ].filter(Boolean);
   return clases.length ? clases.join(" ") : undefined;
 }
@@ -51,7 +59,7 @@ type Props<T> = {
   tamanoInicial?: number;
   /** Filtros propios del listado (se envían como parámetros). Al cambiar, se vuelve a la página 1. */
   filtros?: Record<string, string | number | boolean | undefined>;
-  vacio?: { titulo: string; descripcion?: string };
+  vacio?: { titulo: string; descripcion?: string; ilustracion?: NombreIlustracion; accion?: ReactNode };
   /** Botones a la derecha del buscador (exportar, nuevo…). */
   acciones?: ReactNode;
   /** Controles de filtro (debajo del buscador; plegados en el celular). */
@@ -167,12 +175,13 @@ export function TablaDatos<T>({
         {error ? (
           <EstadoError mensaje={error} alReintentar={() => setReintento((n) => n + 1)} />
         ) : !resultado && cargando ? (
-          <EstadoCarga />
+          <EsqueletoTabla columnas={Math.min(columnas.length, 6)} />
         ) : datos.length === 0 ? (
           <EstadoVacio
             titulo={busqueda ? "Sin resultados" : vacio.titulo}
-            descripcion={busqueda ? `No hay registros que coincidan con "${busqueda}".` : vacio.descripcion}
-            icono={busqueda ? "buscar" : "vacio"}
+            descripcion={busqueda ? `No hay registros que coincidan con "${busqueda}". Revisa lo escrito o prueba con menos palabras.` : vacio.descripcion}
+            ilustracion={busqueda ? "buscar" : (vacio.ilustracion ?? "carpeta")}
+            accion={busqueda ? undefined : vacio.accion}
           />
         ) : (
           <table className={`tabla${cargando ? " tabla-actualizando" : ""}`} aria-label={etiqueta}>
@@ -195,6 +204,8 @@ export function TablaDatos<T>({
                             {activa ? (orden!.direccion === "asc" ? ", orden ascendente" : ", orden descendente") : ", ordenar"}
                           </span>
                         </button>
+                      ) : c.acciones ? (
+                        <span className="solo-lector">{c.titulo}</span>
                       ) : (
                         c.titulo
                       )}

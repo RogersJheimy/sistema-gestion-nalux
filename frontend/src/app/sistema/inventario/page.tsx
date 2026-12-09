@@ -12,6 +12,8 @@ import { Insignia } from "@/components/ui/Insignia";
 import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
 import { api } from "@/lib/api";
 import { bolivianos, nombreVariante, PERMISO_VER_COSTOS, type OpcionesInventario, type VarianteListado } from "@/lib/inventario";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
+import { GrupoChips } from "@/components/ui/Chips";
 
 type EstadoFiltro = "activos" | "inactivos" | "todos";
 
@@ -107,7 +109,7 @@ export default function InventarioPage() {
     if (puede("inventario.carga_masiva")) {
       return (
         <>
-          <h1>Inventario</h1>
+          <EncabezadoPagina titulo="Inventario" editorial migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Inventario" }]} />
           <NavInventario />
           <div className="tarjeta">
             <p className="m-0">
@@ -143,19 +145,17 @@ export default function InventarioPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>Inventario</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Productos y sus variantes, con el stock de cada sucursal. El stock solo cambia con movimientos.
-          </p>
-        </div>
-        {puede("inventario.editar") && (
+      <EncabezadoPagina
+        titulo="Inventario"
+        editorial
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Inventario" }]}
+        descripcion={<>Productos y sus variantes, con el stock de cada sucursal. El stock solo cambia con movimientos.</>}
+        acciones={<>{puede("inventario.editar") && (
           <Link href="/sistema/inventario/productos/nuevo" className="btn btn-principal">
             Nuevo producto
           </Link>
-        )}
-      </div>
+        )}</>}
+      />
 
       <NavInventario />
 
@@ -163,7 +163,7 @@ export default function InventarioPage() {
 
       <TablaDatos<VarianteListado>
         panelFiltros={
-          <div className="barra-filtros" role="group" aria-label="Filtros del listado">
+          <div className="barra-filtros barra-chips" role="group" aria-label="Filtros del listado">
             <label>
               <span>Categoría</span>
               <select value={filtro.categoriaId} onChange={cambiar("categoriaId")}>
@@ -194,14 +194,7 @@ export default function InventarioPage() {
                 ))}
               </select>
             </label>
-            <label>
-              <span>Estado</span>
-              <select value={estado} onChange={(e) => setEstado(e.target.value as EstadoFiltro)}>
-                <option value="activos">Activos</option>
-                <option value="inactivos">Inactivos</option>
-                <option value="todos">Todos</option>
-              </select>
-            </label>
+            <GrupoChips etiqueta="Estado" valor={estado} alCambiar={(x) => setEstado(x as typeof estado)} opciones={[{ valor: "activos", texto: "Activos" }, { valor: "inactivos", texto: "Inactivos" }, { valor: "todos", texto: "Todos" }]} />
             <label className="casilla filtro-casilla">
               <input type="checkbox" checked={stockBajo} onChange={(e) => setStockBajo(e.target.checked)} />
               Solo stock bajo

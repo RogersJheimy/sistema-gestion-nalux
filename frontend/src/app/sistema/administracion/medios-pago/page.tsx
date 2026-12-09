@@ -11,6 +11,7 @@ import { ModalConfirmacion } from "@/components/ui/ModalConfirmacion";
 import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
 import { api } from "@/lib/api";
 import { PERMISO_ADMINISTRAR, type MedioPago } from "@/lib/ventas";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 type EstadoFiltro = "activos" | "inactivos" | "todos";
 
@@ -52,14 +53,11 @@ export default function MediosPagoPage() {
       <Link href="/sistema/administracion" className="enlace-volver">
         ← Administración
       </Link>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>Medios de pago</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Formas de cobro que se eligen al registrar un anticipo o un pago. La caja los usa para separar los ingresos y egresos.
-          </p>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Medios de pago"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Administración", href: "/sistema/administracion" }, { texto: "Medios de pago" }]}
+        descripcion={<>Formas de cobro que se eligen al registrar un anticipo o un pago. La caja los usa para separar los ingresos y egresos.</>}
+      />
 
       {editando && (
         <div className="tarjeta">

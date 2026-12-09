@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FormularioMaterial, FormularioTarifa } from "@/components/cotizador/Formularios";
@@ -14,6 +13,7 @@ import { ModalConfirmacion } from "@/components/ui/ModalConfirmacion";
 import { api, ErrorApi, mensajeDeError } from "@/lib/api";
 import { PERMISO_ADMINISTRAR, PERMISO_USAR, rangoDioptrias, type FichaMaterial, type OpcionesCotizador, type Tarifa } from "@/lib/cotizador";
 import { bolivianos } from "@/lib/inventario";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 const fecha = (f: string) => new Date(`${f}T12:00:00Z`).toLocaleDateString("es-BO", { timeZone: "UTC" });
 
@@ -66,20 +66,12 @@ export default function FichaMaterialPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <Link href="/sistema/cotizador/materiales" className="enlace-volver">
-            ← Materiales y precios
-          </Link>
-          <h1>
-            {material.codigo} · {material.nombre}
-          </h1>
-          <p className="texto-suave subtitulo-pagina">
-            {[material.tipo_lente, material.tratamiento].filter(Boolean).join(" · ") || "Sin clasificación"}{" "}
-            {!material.activo && <Insignia tono="neutro">Inactivo</Insignia>}
-          </p>
-        </div>
-        {administrar && (
+      <EncabezadoPagina
+        titulo={<>{material.codigo} · {material.nombre}</>}
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Cotizador", href: "/sistema/cotizador" }, { texto: "Materiales y precios", href: "/sistema/cotizador/materiales" }, { texto: `${material.codigo} · ${material.nombre}` }]}
+        descripcion={<>{[material.tipo_lente, material.tratamiento].filter(Boolean).join(" · ") || "Sin clasificación"}{" "}
+            {!material.activo && <Insignia tono="neutro">Inactivo</Insignia>}</>}
+        acciones={<>{administrar && (
           <div className="botones-fila">
             <button type="button" className="btn btn-borde" onClick={() => setEditando(true)}>
               Editar material
@@ -88,8 +80,8 @@ export default function FichaMaterialPage() {
               {material.activo ? "Desactivar" : "Reactivar"}
             </button>
           </div>
-        )}
-      </div>
+        )}</>}
+      />
       <NavCotizador />
 
       {editando && (

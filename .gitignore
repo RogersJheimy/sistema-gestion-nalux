@@ -17,3 +17,6 @@ almacen/
 # Configuración personal de VS Code. Se comparte solo la tarea para levantar el sistema.
 .vscode/*
 !.vscode/tasks.json
+
+# Capturas de revisión de diseño (locales)
+.capturas-diseno/

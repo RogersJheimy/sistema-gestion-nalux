@@ -1,0 +1,24 @@
+/* ==========================================================
+   Tokens de marca NALUX compartidos por la web pública (web.css, prefijo w-)
+   y el sistema interno (globals.css + sistema.css). Un solo lugar para el
+   negro, el blanco cálido, el dorado, las curvas y las duraciones.
+   ========================================================== */
+:root {
+  --marca-negro: #0a0a0a;
+  --marca-negro-2: #121110;
+  --marca-negro-3: #1a1917;
+  --marca-blanco: #fbf9f4;   /* blanco cálido de la web */
+  --marca-papel: #f4f1ea;
+  --marca-tinta: #151412;
+  --marca-tinta-suave: #5f5b53;
+  --marca-sobre-negro: #c9c5bb;
+  --marca-dorado: #d0ad5c;
+  --marca-dorado-claro: #e2c584;
+  --marca-dorado-texto: #7a5d17; /* dorado legible sobre claro (≥ 5:1) */
+
+  /* Movimiento: transiciones cortas; prefers-reduced-motion las apaga. */
+  --curva: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-rapida: 150ms;
+  --dur: 200ms;
+  --dur-lenta: 320ms;
+}

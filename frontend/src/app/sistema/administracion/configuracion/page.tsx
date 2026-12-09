@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SinAcceso } from "@/components/sistema/SinAcceso";
 import { useSesion } from "@/components/sistema/SesionProvider";
@@ -10,6 +9,7 @@ import { Campo, useFormulario, type Errores } from "@/components/ui/Formulario";
 import { ModalConfirmacion } from "@/components/ui/ModalConfirmacion";
 import { api, mensajeDeError } from "@/lib/api";
 import { fechaHora, type DatosOrganizacion } from "@/lib/administracion";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 type Datos = {
   nombre: string;
@@ -69,14 +69,10 @@ export default function ConfiguracionPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <Link href="/sistema/administracion" className="enlace-volver">
-            ← Administración
-          </Link>
-          <h1>Configuración de la óptica</h1>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Configuración de la óptica"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Administración", href: "/sistema/administracion" }, { texto: "Configuración de la óptica" }]}
+      />
       {error ? (
         <div className="tarjeta">
           <EstadoError mensaje={error} alReintentar={() => setReintento((n) => n + 1)} />

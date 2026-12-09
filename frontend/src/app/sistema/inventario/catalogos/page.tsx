@@ -11,6 +11,7 @@ import { ModalConfirmacion } from "@/components/ui/ModalConfirmacion";
 import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
 import { api } from "@/lib/api";
 import { CATALOGOS, NOMBRE_CATALOGO, NOMBRE_CATALOGO_PLURAL, type Catalogo, type Categoria, type Proveedor, type ValorCatalogo } from "@/lib/inventario";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 type Seccion = "categoria" | Catalogo | "proveedor";
 type Fila = Categoria | ValorCatalogo | Proveedor;
@@ -98,14 +99,11 @@ export default function CatalogosPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>Catálogos de inventario</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Los valores que se eligen al registrar productos. Un valor desactivado deja de ofrecerse, pero los productos que lo usan lo conservan.
-          </p>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Catálogos de inventario"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Inventario", href: "/sistema/inventario" }, { texto: "Catálogos de inventario" }]}
+        descripcion={<>Los valores que se eligen al registrar productos. Un valor desactivado deja de ofrecerse, pero los productos que lo usan lo conservan.</>}
+      />
       <NavInventario />
 
       <div className="pestanas pestanas-secundarias" role="tablist" aria-label="Catálogos">

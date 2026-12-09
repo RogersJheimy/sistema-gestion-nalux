@@ -2,11 +2,13 @@
 
 import { useId } from "react";
 import { Icono } from "@/components/Iconos";
+import { abrirBuscadorGlobal } from "@/components/sistema/BuscadorGlobal";
 import { useSesion } from "@/components/sistema/SesionProvider";
+import { Avatar } from "@/components/ui/Avatar";
 
 type Props = { menuAbierto: boolean; alAbrirMenu: () => void };
 
-/** Barra superior: menú (celular), óptica, sucursal activa, tema, usuario y salir. */
+/** Barra superior: menú (celular), óptica, búsqueda global (Ctrl+K), sucursal activa, tema, usuario y salir. */
 export function BarraSesion({ menuAbierto, alAbrirMenu }: Props) {
   const idSucursal = useId();
   const { sesion, sucursalActiva, cambiarSucursal, tema, cambiarTema, cerrarSesion } = useSesion();
@@ -26,6 +28,11 @@ export function BarraSesion({ menuAbierto, alAbrirMenu }: Props) {
           <Icono nombre="menu" />
         </button>
         <span className="barra-optica">{sesion.organizacion.nombre}</span>
+        <button type="button" className="barra-buscar" onClick={abrirBuscadorGlobal} aria-label="Buscar pacientes, productos o ventas (Ctrl+K)">
+          <Icono nombre="buscar" tamano={18} />
+          <span className="barra-buscar-texto">Buscar…</span>
+          <kbd className="atajo-teclado barra-buscar-atajo">Ctrl K</kbd>
+        </button>
       </div>
 
       <div className="barra-derecha">
@@ -59,7 +66,8 @@ export function BarraSesion({ menuAbierto, alAbrirMenu }: Props) {
         </button>
 
         <span className="barra-usuario" title={sesion.usuario.correo}>
-          {sesion.usuario.nombreCompleto}
+          <Avatar nombre={sesion.usuario.nombreCompleto} tamano="sm" />
+          <span className="barra-usuario-nombre">{sesion.usuario.nombreCompleto}</span>
         </span>
 
         <button type="button" className="btn btn-borde btn-compacto barra-salir" onClick={cerrarSesion} aria-label="Salir">

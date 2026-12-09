@@ -8,6 +8,8 @@ import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
 import { NavVentas } from "@/components/ventas/NavVentas";
 import { bolivianos } from "@/lib/inventario";
 import { fechaHora, PERMISO_REGISTRAR, type VentaListado } from "@/lib/ventas";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
+import { GrupoChips } from "@/components/ui/Chips";
 
 const COLUMNAS: Columna<VentaListado>[] = [
   {
@@ -69,40 +71,24 @@ export default function VentasPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>Ventas y órdenes</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Ventas con su anticipo y saldo. Una venta no se borra: se anula con un motivo y se devuelven el stock y los pagos.
-          </p>
-        </div>
-        {puede(PERMISO_REGISTRAR) && (
+      <EncabezadoPagina
+        titulo="Ventas y órdenes"
+        editorial
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Ventas y órdenes" }]}
+        descripcion={<>Ventas con su anticipo y saldo. Una venta no se borra: se anula con un motivo y se devuelven el stock y los pagos.</>}
+        acciones={<>{puede(PERMISO_REGISTRAR) && (
           <Link href="/sistema/ventas-ordenes/nueva" className="btn btn-principal">
             Nueva venta
           </Link>
-        )}
-      </div>
+        )}</>}
+      />
       <NavVentas />
 
       <TablaDatos<VentaListado>
         panelFiltros={
-          <div className="barra-filtros" role="group" aria-label="Filtros del listado">
-            <label>
-              <span>Estado</span>
-              <select value={estado} onChange={(e) => setEstado(e.target.value as typeof estado)}>
-                <option value="">Todas</option>
-                <option value="vigentes">Vigentes</option>
-                <option value="anuladas">Anuladas</option>
-              </select>
-            </label>
-            <label>
-              <span>Saldo</span>
-              <select value={saldo} onChange={(e) => setSaldo(e.target.value as typeof saldo)}>
-                <option value="">Todas</option>
-                <option value="con_saldo">Con saldo pendiente</option>
-                <option value="pagadas">Pagadas</option>
-              </select>
-            </label>
+          <div className="barra-filtros barra-chips" role="group" aria-label="Filtros del listado">
+            <GrupoChips etiqueta="Estado" valor={estado} alCambiar={(x) => setEstado(x as typeof estado)} opciones={[{ valor: "", texto: "Todas" }, { valor: "vigentes", texto: "Vigentes" }, { valor: "anuladas", texto: "Anuladas" }]} />
+            <GrupoChips etiqueta="Saldo" valor={saldo} alCambiar={(x) => setSaldo(x as typeof saldo)} opciones={[{ valor: "", texto: "Todas" }, { valor: "con_saldo", texto: "Con saldo pendiente" }, { valor: "pagadas", texto: "Pagadas" }]} />
             {sesion.sucursales.length > 1 && (
               <label>
                 <span>Sucursal</span>

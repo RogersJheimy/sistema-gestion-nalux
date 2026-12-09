@@ -12,6 +12,7 @@ import { Insignia } from "@/components/ui/Insignia";
 import { ModalConfirmacion } from "@/components/ui/ModalConfirmacion";
 import { api, ErrorApi, mensajeDeError } from "@/lib/api";
 import type { Plantilla } from "@/lib/administracion";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 /** Editar una plantilla de rol, o desactivarla (no se borra: la referencian los usuarios). */
 export default function PlantillaPage() {
@@ -58,21 +59,22 @@ export default function PlantillaPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          {volver}
-          <h1>{p.nombre}</h1>
+      <EncabezadoPagina
+        titulo={p.nombre}
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Administración", href: "/sistema/administracion" }, { texto: p.nombre }]}
+        acciones={<><button type="button" className={`btn ${p.activo ? "btn-peligro" : "btn-borde-dorado"}`} onClick={() => setConfirmar(true)}>
+          {p.activo ? "Desactivar" : "Reactivar"}
+        </button></>}
+      >
+        {volver}
+          
           <div className="ficha-insignias">
             <Insignia tono={p.activo ? "exito" : "neutro"}>{p.activo ? "Activa" : "Desactivada"}</Insignia>
             <Insignia tono="info">
               {p.cantidad_usuarios} {p.cantidad_usuarios === 1 ? "usuario activo con esta plantilla" : "usuarios activos con esta plantilla"}
             </Insignia>
           </div>
-        </div>
-        <button type="button" className={`btn ${p.activo ? "btn-peligro" : "btn-borde-dorado"}`} onClick={() => setConfirmar(true)}>
-          {p.activo ? "Desactivar" : "Reactivar"}
-        </button>
-      </div>
+      </EncabezadoPagina>
       <section className="tarjeta">
         <FormularioPlantilla
           key={`${p.id}-${p.permisos.join(",")}-${p.nombre}`}

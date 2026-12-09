@@ -25,6 +25,7 @@ import {
 } from "@/lib/caja";
 import { bolivianos } from "@/lib/inventario";
 import { fechaHora } from "@/lib/ventas";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -175,20 +176,18 @@ export default function CajaPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>Caja</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Cada pago de una venta entra solo como ingreso; al anular una venta, sus pagos salen como egreso. Los egresos manuales se anulan con un
-            motivo, no se borran.
-          </p>
-        </div>
-        {registraEgreso && !registrando && (
+      <EncabezadoPagina
+        titulo="Caja"
+        editorial
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Caja" }]}
+        descripcion={<>Cada pago de una venta entra solo como ingreso; al anular una venta, sus pagos salen como egreso. Los egresos manuales se anulan con un
+            motivo, no se borran.</>}
+        acciones={<>{registraEgreso && !registrando && (
           <button type="button" className="btn btn-principal" onClick={() => setRegistrando(true)}>
             Registrar egreso
           </button>
-        )}
-      </div>
+        )}</>}
+      />
 
       {vePropia && veSucursal && (
         <div className="pestanas" role="tablist" aria-label="Vista de la caja">

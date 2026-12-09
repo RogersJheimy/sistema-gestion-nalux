@@ -11,6 +11,7 @@ import { Insignia } from "@/components/ui/Insignia";
 import { TablaDatos, type Columna } from "@/components/ui/TablaDatos";
 import { api } from "@/lib/api";
 import { PERMISO_ADMINISTRAR, PERMISO_USAR, type MaterialListado, type OpcionesCotizador } from "@/lib/cotizador";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 type EstadoFiltro = "activos" | "inactivos" | "todos";
 
@@ -58,14 +59,11 @@ export default function MaterialesPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <h1>Materiales y precios</h1>
-          <p className="texto-suave subtitulo-pagina">
-            Cada material tiene su tabla de precios por rangos de esfera y cilindro. Abre un material para ver o editar sus tarifas.
-          </p>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Materiales y precios"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Cotizador", href: "/sistema/cotizador" }, { texto: "Materiales y precios" }]}
+        descripcion={<>Cada material tiene su tabla de precios por rangos de esfera y cilindro. Abre un material para ver o editar sus tarifas.</>}
+      />
       <NavCotizador />
 
       {nuevo && (

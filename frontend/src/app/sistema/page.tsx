@@ -1,44 +1,72 @@
 "use client";
 
 import Link from "next/link";
-import { Icono } from "@/components/Iconos";
+import { Icono, type NombreIcono } from "@/components/Iconos";
 import { useSesion } from "@/components/sistema/SesionProvider";
 import { PanelInicio } from "@/components/reportes/PanelInicio";
 import { ParaContinuar } from "@/components/reportes/ParaContinuar";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 import { EstadoVacio } from "@/components/ui/Estados";
 import { MODULOS } from "@/lib/modulos";
-import type { NombreIcono } from "@/components/Iconos";
 
-/** Accesos directos a los flujos diarios de la óptica (basta uno de los permisos). */
-const ACCESOS: { titulo: string; ruta: string; icono: NombreIcono; permisos: string[] }[] = [
-  { titulo: "Buscar paciente", ruta: "/sistema/pacientes", icono: "pacientes", permisos: ["pacientes.ver"] },
-  { titulo: "Nueva consulta", ruta: "/sistema/consulta-clinica/nueva", icono: "clinica", permisos: ["clinica.registrar"] },
-  { titulo: "Cotizar", ruta: "/sistema/cotizador", icono: "cotizador", permisos: ["cotizador.usar"] },
-  { titulo: "Nueva venta", ruta: "/sistema/ventas-ordenes/nueva", icono: "ventas", permisos: ["ventas.registrar"] },
-  { titulo: "Ver caja", ruta: "/sistema/caja", icono: "caja", permisos: ["caja.ver_propia", "caja.ver_sucursal"] },
+/** Accesos directos a los flujos diarios (basta uno de los permisos). Orden: pregunta D7 a la dueña. */
+const ACCESOS: { titulo: string; detalle: string; ruta: string; icono: NombreIcono; permisos: string[] }[] = [
+  { titulo: "Buscar paciente", detalle: "Por nombre, C.I. o celular", ruta: "/sistema/pacientes", icono: "pacientes", permisos: ["pacientes.ver"] },
+  { titulo: "Nueva consulta", detalle: "Historia clínica del paciente", ruta: "/sistema/consulta-clinica/nueva", icono: "clinica", permisos: ["clinica.registrar"] },
+  { titulo: "Cotizar", detalle: "Cristales según la medida", ruta: "/sistema/cotizador", icono: "cotizador", permisos: ["cotizador.usar"] },
+  { titulo: "Nueva venta", detalle: "Productos, cristales y anticipo", ruta: "/sistema/ventas-ordenes/nueva", icono: "ventas", permisos: ["ventas.registrar"] },
+  { titulo: "Ver caja", detalle: "Lo cobrado y los egresos", ruta: "/sistema/caja", icono: "caja", permisos: ["caja.ver_propia", "caja.ver_sucursal"] },
 ];
 
+const ZONA = "America/La_Paz";
+
+function saludo(): string {
+  const h = Number(new Intl.DateTimeFormat("es-BO", { timeZone: ZONA, hour: "numeric", hourCycle: "h23" }).format(new Date()));
+  return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
+}
+
+function fechaLarga(): string {
+  const texto = new Intl.DateTimeFormat("es-BO", { timeZone: ZONA, weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
+  return texto[0].toUpperCase() + texto.slice(1);
+}
+
 export default function InicioSistema() {
-  const { sesion, puede } = useSesion();
+  const { sesion, puede, sucursalActiva } = useSesion();
   const modulos = MODULOS.filter((m) => puede(...m.permisos));
   const nombre = sesion.usuario.nombreCompleto.split(" ")[0];
   const accesos = ACCESOS.filter((a) => puede(...a.permisos));
 
   return (
     <>
-      <div>
-        <h1>Hola, {nombre}</h1>
-        <p className="texto-suave subtitulo-pagina">Lo de hoy en tu sucursal y accesos directos a lo que más usas.</p>
-      </div>
+      <EncabezadoPagina
+        editorial
+        antetitulo={
+          <>
+            {fechaLarga()}
+            {sucursalActiva && (
+              <span className="antetitulo-sucursal">
+                <span aria-hidden="true"> · </span>
+                {sucursalActiva.nombre}
+              </span>
+            )}
+          </>
+        }
+        titulo={`${saludo()}, ${nombre}`}
+        descripcion="Lo de hoy en tu sucursal, cómo va frente a ayer y al mes anterior, y lo que quedó pendiente."
+      />
 
       {accesos.length > 0 && (
-        <nav aria-label="Accesos directos" className="accesos-rapidos">
+        <nav aria-label="Accesos directos" className="accesos">
           {accesos.map((a, i) => (
-            <Link key={a.ruta} href={a.ruta} className={`acceso-rapido${i === 0 ? " acceso-rapido-principal" : ""}`}>
-              <span className="icono-modulo" aria-hidden="true">
-                <Icono nombre={a.icono} tamano={20} />
+            <Link key={a.ruta} href={a.ruta} className={`acceso${i === 0 ? " acceso-principal" : ""}`}>
+              <span className="acceso-icono" aria-hidden="true">
+                <Icono nombre={a.icono} tamano={22} />
               </span>
-              {a.titulo}
+              <span className="acceso-texto">
+                <span className="acceso-titulo">{a.titulo}</span>
+                <span className="acceso-detalle">{a.detalle}</span>
+              </span>
+              <Icono nombre="flechaDerecha" tamano={16} className="acceso-flecha" />
             </Link>
           ))}
         </nav>
@@ -49,7 +77,7 @@ export default function InicioSistema() {
       {modulos.length === 0 ? (
         <div className="tarjeta">
           <EstadoVacio
-            icono="candado"
+            ilustracion="candado"
             titulo="Todavía no tienes módulos asignados"
             descripcion="Pide a la administración de la óptica que marque las secciones a las que necesitas entrar."
           />
@@ -59,8 +87,8 @@ export default function InicioSistema() {
       )}
 
       {puede("configuracion.administrar") && (
-        <section className="panel-negro">
-          <h2>Para configurar el sistema necesitamos de NALUX</h2>
+        <section className="nota-configuracion" aria-labelledby="titulo-configurar">
+          <h2 id="titulo-configurar">Para configurar el sistema necesitamos de NALUX</h2>
           <ul>
             <li>Ficha de consulta que usan hoy (en blanco)</li>
             <li>Lista de precios de monturas, cristales y tratamientos</li>

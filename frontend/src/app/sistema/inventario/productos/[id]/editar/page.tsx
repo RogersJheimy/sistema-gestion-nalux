@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FormularioProducto } from "@/components/inventario/FormularioProducto";
@@ -10,6 +9,7 @@ import { useAvisos } from "@/components/ui/Avisos";
 import { EstadoCarga, EstadoError } from "@/components/ui/Estados";
 import { api, mensajeDeError } from "@/lib/api";
 import type { ProductoFicha } from "@/lib/inventario";
+import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
 /** Editar producto y variantes (inventario.editar). El stock no se edita aquí: se cambia con movimientos. */
 export default function EditarProductoPage() {
@@ -35,14 +35,10 @@ export default function EditarProductoPage() {
 
   return (
     <>
-      <div className="pagina-encabezado">
-        <div>
-          <Link href={`/sistema/inventario/productos/${id}`} className="enlace-volver">
-            ← Ficha del producto
-          </Link>
-          <h1>Editar producto</h1>
-        </div>
-      </div>
+      <EncabezadoPagina
+        titulo="Editar producto"
+        migas={[{ texto: "Inicio", href: "/sistema" }, { texto: "Inventario", href: "/sistema/inventario" }, { texto: "Ficha del producto", href: `/sistema/inventario/productos/${id}` }, { texto: "Editar producto" }]}
+      />
       <section className="tarjeta">
         {error ? (
           <EstadoError mensaje={error} alReintentar={() => setReintento((n) => n + 1)} />
