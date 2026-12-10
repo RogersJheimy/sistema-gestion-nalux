@@ -257,43 +257,73 @@ export class CargaService {
     }
     const id = (tipo: CatalogoCarga, nombre: string | null) => (nombre ? ids[tipo].get(normalizar(nombre))! : null);
 
-    // 2. Productos y variantes, agrupados por código de modelo.
-    const porModelo = new Map<string, FilaCarga[]>();
-    for (const f of filas) porModelo.set(f.codigo_modelo, [...(porModelo.get(f.codigo_modelo) ?? []), f]);
-    for (const [codigo, grupo] of porModelo) {
-      const f = grupo[0];
-      const [{ id: productoId }]: { id: string }[] = await this.m.query(
-        `INSERT INTO productos (organizacion_id, codigo_modelo, descripcion, categoria_id, tipo_montura_id, material_id, marca_id, proveedor_id, creado_por)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+    // 2. Productos, variantes y stock inicial en bloque (unnest), no fila por fila (revisión
+    //    general M5): tres INSERT para todo el archivo. Un producto por código de modelo, con los
+    //    datos de su primera fila (la validación ya exigió que coincidan).
+    const porModelo = new Map<string, FilaCarga>();
+    for (const f of filas) if (!porModelo.has(f.codigo_modelo)) porModelo.set(f.codigo_modelo, f);
+    const modelos = [...porModelo.values()];
+    const productos: { id: string; codigo_modelo: string }[] = await this.m.query(
+      `INSERT INTO productos (organizacion_id, codigo_modelo, descripcion, categoria_id, tipo_montura_id, material_id, marca_id, proveedor_id, creado_por)
+       SELECT $1, d.codigo, d.descripcion, d.categoria, d.tipo_montura, d.material, d.marca, d.proveedor, $2
+         FROM unnest($3::text[], $4::text[], $5::uuid[], $6::uuid[], $7::uuid[], $8::uuid[], $9::uuid[])
+              AS d(codigo, descripcion, categoria, tipo_montura, material, marca, proveedor)
+       RETURNING id, codigo_modelo`,
+      [
+        sesion.organizacionId,
+        sesion.usuarioId,
+        modelos.map((f) => f.codigo_modelo),
+        modelos.map((f) => f.descripcion),
+        modelos.map((f) => id('categoria', f.categoria)),
+        modelos.map((f) => id('tipo_montura', f.tipo_montura)),
+        modelos.map((f) => id('material', f.material)),
+        modelos.map((f) => id('marca', f.marca)),
+        modelos.map((f) => id('proveedor', f.proveedor)),
+      ],
+    );
+    const productoDe = new Map(productos.map((p) => [p.codigo_modelo, p.id]));
+
+    const escritos = new Set(filas.map((f) => f.codigo_interno).filter((c): c is string => !!c));
+    const generados = await this.productos.generarCodigosInternos(filas.filter((f) => !f.codigo_interno).length, escritos);
+    const codigos = filas.map((f) => f.codigo_interno || generados.shift()!);
+    const variantes: { id: string; codigo_interno: string }[] = await this.productos.unicidadVariante(() =>
+      this.m.query(
+        `INSERT INTO variantes (organizacion_id, producto_id, color_id, talla_id, codigo_interno, codigo_barras, precio_compra, precio_venta, stock_minimo)
+         SELECT $1, d.producto, d.color, d.talla, d.codigo, d.barras, d.compra, d.venta, d.minimo
+           FROM unnest($2::uuid[], $3::uuid[], $4::uuid[], $5::text[], $6::text[], $7::numeric[], $8::numeric[], $9::int[])
+                AS d(producto, color, talla, codigo, barras, compra, venta, minimo)
+         RETURNING id, codigo_interno`,
         [
           sesion.organizacionId,
-          codigo,
-          f.descripcion,
-          id('categoria', f.categoria),
-          id('tipo_montura', f.tipo_montura),
-          id('material', f.material),
-          id('marca', f.marca),
-          id('proveedor', f.proveedor),
+          filas.map((f) => productoDe.get(f.codigo_modelo)!),
+          filas.map((f) => id('color', f.color)),
+          filas.map((f) => id('talla', f.talla)),
+          codigos,
+          filas.map((f) => f.codigo_barras),
+          filas.map((f) => (costos ? f.precio_compra : null)),
+          filas.map((f) => f.precio_venta),
+          filas.map((f) => f.stock_minimo),
+        ],
+      ),
+    );
+    const varianteDe = new Map(variantes.map((v) => [v.codigo_interno, v.id]));
+
+    const conStock = filas.map((f, i) => ({ f, codigo: codigos[i] })).filter(({ f }) => f.stock_inicial);
+    if (conStock.length) {
+      // El trigger aplicar_movimiento_stock() actualiza stock con cada fila, como en una entrada normal.
+      await this.m.query(
+        `INSERT INTO movimientos_stock (organizacion_id, variante_id, sucursal_id, tipo, cantidad, motivo, usuario_id)
+         SELECT $1, d.variante, $2, 'entrada', d.cantidad, d.motivo, $3
+           FROM unnest($4::uuid[], $5::int[], $6::text[]) AS d(variante, cantidad, motivo)`,
+        [
+          sesion.organizacionId,
+          sesion.sucursalId,
           sesion.usuarioId,
+          conStock.map(({ codigo }) => varianteDe.get(codigo)!),
+          conStock.map(({ f }) => f.stock_inicial),
+          conStock.map(({ f }) => `Carga masiva (fila ${f.fila})`),
         ],
       );
-      for (const v of grupo) {
-        const varianteId = await this.productos.insertarVariante(
-          sesion,
-          productoId,
-          {
-            colorId: id('color', v.color),
-            tallaId: id('talla', v.talla),
-            codigoInterno: v.codigo_interno,
-            codigoBarras: v.codigo_barras,
-            precioCompra: v.precio_compra,
-            precioVenta: v.precio_venta,
-            stockMinimo: v.stock_minimo,
-          },
-          costos,
-        );
-        if (v.stock_inicial) await this.productos.entradaInicial(sesion, varianteId, v.stock_inicial, `Carga masiva (fila ${v.fila})`);
-      }
     }
     await registrarAuditoria(this.m, sesion, 'carga_masiva', 'inventario', null, {
       filas: resultado.filas,

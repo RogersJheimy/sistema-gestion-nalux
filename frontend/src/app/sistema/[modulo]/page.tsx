@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buscarModulo, MODULOS } from "@/lib/modulos";
+import { buscarModulo } from "@/lib/modulos";
 import { EncabezadoPagina } from "@/components/ui/EncabezadoPagina";
 
-export function generateStaticParams() {
-  return MODULOS.filter((m) => !m.disponible).map((m) => ({ modulo: m.slug }));
-}
+// Se genera en cada petición (no en la compilación): así lleva el nonce de la CSP de producción.
+export const dynamic = "force-dynamic";
 
 /** Pantalla provisional para los módulos que todavía no tienen contenido. */
 export default async function ModuloEnPreparacion({
@@ -15,7 +14,7 @@ export default async function ModuloEnPreparacion({
 }) {
   const { modulo } = await params;
   const datos = buscarModulo(modulo);
-  if (!datos) notFound();
+  if (!datos || datos.disponible) notFound();
 
   return (
     <>

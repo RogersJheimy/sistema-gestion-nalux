@@ -1,7 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve, sep } from 'node:path';
 import type { EntityManager } from 'typeorm';
 import { tipoDeImagen } from '../administracion/organizacion.service';
 import type { Sesion } from '../auth/sesion';
@@ -11,7 +9,7 @@ import { errorDeCampo, errorPostgres, prohibido } from '../comun/errores';
 import { generarExportacion, type ArchivoGenerado, type ColumnaExportacion } from '../comun/exportacion';
 import { paginar, patronContiene, type Pagina } from '../comun/paginacion';
 import { tienePermiso } from '../comun/permisos';
-import { carpetaArchivos } from '../clinica/adjuntos.service';
+import { guardarEnAlmacen, leerDelAlmacen } from '../comun/almacen';
 import { BaseDatosService } from '../contexto/base-datos.service';
 import type { AlcanceCaja, AnularEgresoDto, ConsultaCajaDto, EgresoDto, ExportarCajaDto } from './caja.dto';
 
@@ -266,18 +264,16 @@ export class CajaService {
         comprobante?.nombre ?? null,
       ],
     );
-    // Primero la fila; si falla la escritura del archivo, la transacción se revierte.
-    if (comprobante && archivo) {
-      const destino = this.rutaAbsoluta(comprobante.ruta);
-      await mkdir(dirname(destino), { recursive: true });
-      await writeFile(destino, archivo.buffer);
-    }
-    await registrarAuditoria(this.m, sesion, 'registrar_egreso', 'movimiento_caja', id, {
-      monto: monto.toFixed(2),
-      tipo_egreso_id: datos.tipoEgresoId,
-      con_comprobante: !!comprobante,
-    });
-    return this.uno(sesion, id);
+    // Primero la fila; si falla lo que sigue, se borra el archivo y la transacción se revierte.
+    const terminar = async () => {
+      await registrarAuditoria(this.m, sesion, 'registrar_egreso', 'movimiento_caja', id, {
+        monto: monto.toFixed(2),
+        tipo_egreso_id: datos.tipoEgresoId,
+        con_comprobante: !!comprobante,
+      });
+      return this.uno(sesion, id);
+    };
+    return comprobante && archivo ? guardarEnAlmacen(comprobante.ruta, archivo.buffer, terminar) : terminar();
   }
 
   /**
@@ -311,20 +307,9 @@ export class CajaService {
   async comprobante(sesion: Sesion, id: string): Promise<{ contenido: Buffer; tipo: string; nombre: string }> {
     const fila = await this.uno(sesion, id);
     if (!fila.comprobante_ruta || !fila.comprobante_tipo) throw new NotFoundException('Este movimiento no tiene comprobante');
-    let contenido: Buffer;
-    try {
-      contenido = await readFile(this.rutaAbsoluta(fila.comprobante_ruta));
-    } catch {
-      throw new NotFoundException('No se encontró el archivo del comprobante');
-    }
+    const contenido = await leerDelAlmacen(fila.comprobante_ruta);
+    if (!contenido) throw new NotFoundException('No se encontró el archivo del comprobante');
     return { contenido, tipo: fila.comprobante_tipo, nombre: `comprobante.${EXTENSIONES[fila.comprobante_tipo] ?? 'bin'}` };
-  }
-
-  private rutaAbsoluta(ruta: string): string {
-    const base = carpetaArchivos();
-    const destino = resolve(base, ruta);
-    if (!destino.startsWith(base + sep)) throw new BadRequestException('Ruta de archivo no válida');
-    return destino;
   }
 
   // -------------------------------------------------------------------------

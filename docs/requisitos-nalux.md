@@ -457,8 +457,9 @@ El hosting lo proveerá NALUX y aún no está definido. Roger (08/12/2026) pidi�
 |---|---|---|
 | H11-P1 | ¿Qué proveedor y sistema operativo tendrá el servidor? | VPS con Ubuntu 24.04 LTS |
 | H11-P2 | ¿Qué dominio? ¿Un solo dominio o subdominios separados para la web y la API? | Un solo dominio; Nginx envía `/api` a la API (`DOMINIO-PENDIENTE` en las plantillas) |
-| H11-P3 | ¿Dónde se guardará la copia externa de los respaldos (fuera del servidor)? | Solo en el VPS (`/var/backups/nalux`), con el aviso de que falta la copia externa |
+| H11-P3 | ¿Dónde se guardará la copia externa de los respaldos (fuera del servidor)? | Copia con rclone preparada y **desactivada** (`COPIA_EXTERNA` vacío); hasta entonces, solo en el VPS con aviso |
 | H11-P4 | ¿A qué correo deben llegar los avisos (por ejemplo, un respaldo fallido)? | `CORREO_AVISOS` vacío, para completar después |
+| H11-P6 | ¿Cuánto tiempo se conserva la auditoría (quién vio o cambió qué)? | Se conserva todo; solo se limpian intentos de ingreso (> 30 días) y sesiones viejas (> 90 días) |
 | H11-P5 | Datos reales de NALUX: nombre legal de la óptica, sucursal principal y nombre, correo y usuario de la administradora | Se piden al ejecutar `pnpm db:crear-organizacion`; nunca se guardan en el repositorio |
 
 ---

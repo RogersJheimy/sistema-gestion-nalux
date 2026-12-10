@@ -1,12 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve, sep } from 'node:path';
 import type { EntityManager } from 'typeorm';
 import { tipoDeImagen } from '../administracion/organizacion.service';
 import type { Sesion } from '../auth/sesion';
+import { guardarEnAlmacen, leerDelAlmacen } from '../comun/almacen';
 import { registrarAuditoria } from '../comun/auditoria';
-import { errorDeCampo, errorPostgres } from '../comun/errores';
+import { errorDeCampo, errorPostgres, prohibido } from '../comun/errores';
 import { BaseDatosService } from '../contexto/base-datos.service';
 import { ConsultasService } from './consultas.service';
 
@@ -15,13 +14,8 @@ export const ADJUNTO_MAX_BYTES = 5 * 1024 * 1024;
 
 const EXTENSIONES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' } as const;
 
-/**
- * Carpeta de archivos (C11): fuera de git y fuera de la carpeta pública del frontend.
- * Solo la API la sirve, después de comprobar permiso y óptica. Debe incluirse en los respaldos (H11).
- */
-export function carpetaArchivos(): string {
-  return resolve(process.env.ARCHIVOS_DIR?.trim() || resolve(process.cwd(), '..', 'almacen'));
-}
+/** Carpeta de archivos (C11): ver comun/almacen.ts. Se reexporta por compatibilidad. */
+export { carpetaArchivos } from '../comun/almacen';
 
 /**
  * Fotos de una consulta. La ruta guardada es relativa (`organizacion/consulta/uuid.ext`)
@@ -46,8 +40,13 @@ export class AdjuntosService {
     archivo: { buffer: Buffer; originalname?: string } | undefined,
     descripcion: string | null | undefined,
   ) {
-    const [c]: { id: string }[] = await this.m.query('SELECT id FROM consultas WHERE id = $1', [consultaId]);
+    const [c]: { estado: string; profesional_id: string }[] = await this.m.query('SELECT estado, profesional_id FROM consultas WHERE id = $1', [consultaId]);
     if (!c) throw new NotFoundException('Consulta no encontrada');
+    // C10: un borrador solo lo completa quien lo abrió o la administradora general (revisión
+    // general M1). En una consulta cerrada cualquiera con clinica.registrar agrega fotos.
+    if (c.estado === 'borrador' && !this.consultas.esResponsable(sesion, c.profesional_id)) {
+      throw prohibido('Solo quien abrió esta consulta o la administradora general pueden agregarle fotos mientras es borrador');
+    }
     if (!archivo || archivo.buffer.length === 0) throw errorDeCampo('archivo', 'Elige una foto');
     if (archivo.buffer.length > ADJUNTO_MAX_BYTES) throw errorDeCampo('archivo', 'La foto no puede pasar de 5 MB');
     const tipoMime = tipoDeImagen(archivo.buffer);
@@ -61,12 +60,11 @@ export class AdjuntosService {
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
       [id, sesion.organizacionId, consultaId, nombre, tipoMime, archivo.buffer.length, ruta, descripcion ?? null, sesion.usuarioId],
     );
-    // Primero la fila (si falla, no queda archivo huérfano); si falla la escritura, la transacción se revierte.
-    const destino = this.rutaAbsoluta(ruta);
-    await mkdir(dirname(destino), { recursive: true });
-    await writeFile(destino, archivo.buffer);
-    await registrarAuditoria(this.m, sesion, 'subir_adjunto', 'consulta', consultaId, { adjunto_id: id, tipo: tipoMime, bytes: archivo.buffer.length });
-    return this.consultas.ficha(sesion, consultaId, false);
+    // Primero la fila (si falla, no queda archivo); si falla lo que sigue, se borra el archivo y la transacción se revierte.
+    return guardarEnAlmacen(ruta, archivo.buffer, async () => {
+      await registrarAuditoria(this.m, sesion, 'subir_adjunto', 'consulta', consultaId, { adjunto_id: id, tipo: tipoMime, bytes: archivo.buffer.length });
+      return this.consultas.ficha(sesion, consultaId, false);
+    });
   }
 
   /** Devuelve la foto (auditado como ver_adjunto). 404 si no es de la óptica o está quitada. */
@@ -76,12 +74,8 @@ export class AdjuntosService {
       [adjuntoId, consultaId],
     );
     if (!a) throw new NotFoundException('Foto no encontrada');
-    let contenido: Buffer;
-    try {
-      contenido = await readFile(this.rutaAbsoluta(a.ruta));
-    } catch {
-      throw new NotFoundException('El archivo de la foto no está en el servidor');
-    }
+    const contenido = await leerDelAlmacen(a.ruta);
+    if (!contenido) throw new NotFoundException('El archivo de la foto no está en el servidor');
     await registrarAuditoria(this.m, sesion, 'ver_adjunto', 'consulta', consultaId, { adjunto_id: adjuntoId });
     return { contenido, tipo: a.tipo, nombre: a.nombre_original };
   }
@@ -102,13 +96,5 @@ export class AdjuntosService {
     }
     await registrarAuditoria(this.m, sesion, 'quitar_adjunto', 'consulta', consultaId, { adjunto_id: adjuntoId });
     return this.consultas.ficha(sesion, consultaId, false);
-  }
-
-  /** Ruta dentro de la carpeta de archivos; nunca fuera de ella. */
-  private rutaAbsoluta(ruta: string): string {
-    const base = carpetaArchivos();
-    const absoluta = resolve(base, ruta);
-    if (!absoluta.startsWith(base + sep)) throw new NotFoundException('Foto no encontrada');
-    return absoluta;
   }
 }

@@ -1,11 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve, sep } from 'node:path';
 import type { EntityManager } from 'typeorm';
 import { tipoDeImagen } from '../administracion/organizacion.service';
 import type { Sesion } from '../auth/sesion';
-import { carpetaArchivos } from '../clinica/adjuntos.service';
+import { guardarEnAlmacen, leerDelAlmacen } from '../comun/almacen';
 import { registrarAuditoria } from '../comun/auditoria';
 import { errorDeCampo } from '../comun/errores';
 import { BaseDatosService } from '../contexto/base-datos.service';
@@ -81,13 +79,12 @@ export class ImagenesWebService {
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
       [id, sesion.organizacionId, productoId, ruta, tipo, archivo.buffer.length, textoAlternativo, posicion, sesion.usuarioId],
     );
-    // Primero la fila; si falla la escritura del archivo, la transacción se revierte.
-    const destino = rutaAbsoluta(ruta);
-    await mkdir(dirname(destino), { recursive: true });
-    await writeFile(destino, archivo.buffer);
-    await registrarAuditoria(this.m, sesion, 'subir_imagen', 'web_imagen', id, { producto_id: productoId, tipo, bytes: archivo.buffer.length });
-    const [imagen]: ImagenWeb[] = await this.m.query(`SELECT ${COLUMNAS} FROM web_imagenes WHERE id = $1`, [id]);
-    return imagen;
+    // Primero la fila; si falla lo que sigue, se borra el archivo y la transacción se revierte.
+    return guardarEnAlmacen(ruta, archivo.buffer, async () => {
+      await registrarAuditoria(this.m, sesion, 'subir_imagen', 'web_imagen', id, { producto_id: productoId, tipo, bytes: archivo.buffer.length });
+      const [imagen]: ImagenWeb[] = await this.m.query(`SELECT ${COLUMNAS} FROM web_imagenes WHERE id = $1`, [id]);
+      return imagen;
+    });
   }
 
   async editar(sesion: Sesion, id: string, textoAlternativo: string | null): Promise<ImagenWeb> {
@@ -143,11 +140,9 @@ export class ImagenesWebService {
       [id, soloPublicada],
     );
     if (!i) throw new NotFoundException('Imagen no encontrada');
-    try {
-      return { contenido: await readFile(rutaAbsoluta(i.ruta)), tipo: i.tipo };
-    } catch {
-      throw new NotFoundException('El archivo de la imagen no está en el servidor');
-    }
+    const contenido = await leerDelAlmacen(i.ruta);
+    if (!contenido) throw new NotFoundException('El archivo de la imagen no está en el servidor');
+    return { contenido, tipo: i.tipo };
   }
 }
 
@@ -155,11 +150,4 @@ export class ImagenesWebService {
 export function primeraFila<T>(resultado: unknown): T | undefined {
   if (Array.isArray(resultado) && Array.isArray(resultado[0])) return resultado[0][0] as T | undefined;
   return (resultado as T[])[0];
-}
-
-function rutaAbsoluta(ruta: string): string {
-  const base = carpetaArchivos();
-  const absoluta = resolve(base, ruta);
-  if (!absoluta.startsWith(base + sep)) throw new NotFoundException('Imagen no encontrada');
-  return absoluta;
 }

@@ -6,7 +6,7 @@ Guía para publicar el prototipo en un servidor propio. **Todavía no se despleg
 |---|---|
 | Servidor | VPS con **Ubuntu 24.04 LTS** (mínimo 2 GB de RAM, 2 vCPU, 30 GB de disco) |
 | Dominio | **Uno solo**; Nginx envía `/api` a la API y el resto a la web. Se escribe como `DOMINIO-PENDIENTE` |
-| Respaldos | **Solo en el VPS** (`/var/backups/nalux`). **Falta la copia externa**: si se pierde el servidor, se pierden los respaldos |
+| Respaldos | En el VPS (`/var/backups/nalux`) y, cuando se active, **copia externa cifrada con rclone** (`COPIA_EXTERNA` en `respaldo.env`). Preparada y **desactivada** hasta definir el destino (H11-P3) |
 | Correo de avisos | Variable vacía (`CORREO_AVISOS=`), para completar después |
 | Datos de NALUX | Se piden al ejecutar `pnpm db:crear-organizacion`; no se guardan en el repositorio |
 
@@ -52,6 +52,7 @@ Archivos de esta guía, en `despliegue/`:
 | `respaldo.sh`, `restaurar.sh` | se usan desde `/opt/nalux/app/despliegue/` |
 | `respaldo.env.example` | `/etc/nalux/respaldo.env` |
 | `cron-respaldo` | `/etc/cron.d/nalux-respaldo` |
+| `limpieza.sh`, `cron-limpieza` | `/etc/cron.d/nalux-limpieza` (intentos de ingreso > 30 días y sesiones viejas > 90; la auditoría no se toca) |
 | `database/sql/00_produccion.sql` | se ejecuta una vez con `psql` |
 
 ---
@@ -173,6 +174,7 @@ sudo -u nalux bash -c 'echo "localhost:5432:nalux:nalux:CLAVE_DEL_DUENO" > ~/.pg
 sudo chmod +x despliegue/respaldo.sh despliegue/restaurar.sh
 sudo -u nalux despliegue/respaldo.sh /etc/nalux/respaldo.env     # primera vez, a mano
 sudo cp despliegue/cron-respaldo /etc/cron.d/nalux-respaldo       # luego, todos los días a las 03:00
+sudo cp despliegue/cron-limpieza /etc/cron.d/nalux-limpieza       # limpieza de tablas de sistema, domingos 04:00
 ```
 
 Cada respaldo deja tres archivos con la misma fecha:
@@ -186,7 +188,30 @@ Funcionamiento:
 - Si falla, borra los archivos incompletos y sale con error. Con `CORREO_AVISOS` y `mail` instalado, además envía un aviso.
 - Revisa `/var/log/nalux/respaldo.log`.
 
-> ⚠️ **Falta la copia externa (H11-P3).** Hoy los respaldos quedan solo en el VPS. Cuando NALUX defina dónde guardarlos (otro servidor, almacenamiento S3 compatible, Drive…), se agrega un paso al final de `respaldo.sh` que copie el par `.dump` y `.tar.gz` con su `.sha256`.
+### Copia externa de respaldos (preparada, desactivada)
+
+`respaldo.sh` sube cada día el trío `.dump`, `.tar.gz` y `.sha256` a otro proveedor con **rclone**, comprueba que llegó igual (`rclone check`) y borra allí los de más de `RETENER_EXTERNA_DIAS` (30 por defecto). Si la copia externa falla, el respaldo local se conserva y el script sale con error (y aviso por correo si hay `CORREO_AVISOS`). Con `COPIA_EXTERNA` vacío (así viene) solo deja un aviso en el registro.
+
+Para activarla, cuando NALUX defina el destino (H11-P3):
+
+```bash
+sudo apt install -y rclone
+# 1. Remoto del proveedor (S3 compatible, Backblaze B2, Google Drive…), con credenciales de
+#    una cuenta que SOLO pueda escribir en esa carpeta.
+sudo -u nalux rclone config --config /etc/nalux/rclone.conf     # p. ej. "nalux-b2"
+# 2. Remoto "crypt" encima del anterior: los respaldos salen cifrados (historias clínicas).
+#    Guarda la contraseña del crypt FUERA del servidor (sin ella no se recuperan).
+sudo -u nalux rclone config --config /etc/nalux/rclone.conf     # "nalux-cifrado" → nalux-b2:respaldos
+sudo chmod 600 /etc/nalux/rclone.conf
+# 3. En /etc/nalux/respaldo.env:
+#    COPIA_EXTERNA=nalux-cifrado:respaldos
+#    RCLONE_CONFIG=/etc/nalux/rclone.conf
+# 4. Probar a mano y bajar una copia para restaurarla (sección 8):
+sudo -u nalux /opt/nalux/app/despliegue/respaldo.sh /etc/nalux/respaldo.env
+sudo -u nalux rclone --config /etc/nalux/rclone.conf copy nalux-cifrado:respaldos/diario /tmp/prueba-externa
+```
+
+Recomendado: que el proveedor tenga versiones o bloqueo de borrado (*object lock*), para que un atacante con acceso al VPS no pueda borrar también la copia externa.
 
 ## 8. Prueba de restauración
 
@@ -263,4 +288,5 @@ sudo systemctl restart nalux-api nalux-web
 - [ ] El primer respaldo existe, y la prueba de restauración (paso 8) dio "OK".
 - [ ] `sudo ufw status` muestra solo OpenSSH y Nginx Full. PostgreSQL no responde desde afuera.
 - [ ] Están anotados en un lugar seguro, fuera del servidor y del repositorio: contraseñas de `nalux` y `nalux_app`, `JWT_SECRETO` y contraseña inicial de la administradora.
-- [ ] Pendientes del hosting: copia externa de los respaldos (H11-P3) y correo de avisos (H11-P4).
+- [ ] Pendientes del hosting: activar la copia externa de los respaldos (`COPIA_EXTERNA`, H11-P3) y el correo de avisos (H11-P4).
+- [ ] Limpieza periódica de tablas de sistema instalada (`cron-limpieza`, sección 7).

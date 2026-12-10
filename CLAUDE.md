@@ -219,6 +219,19 @@ Hecho (09/12/2026): **rediseño del sistema interno** (aprobado por Roger; sin c
 - **Inicio:** las comparaciones y mini gráficos salen de `/api/reportes/ventas` y `/api/reportes/pacientes` (agrupación por día, sucursal activa) y solo se piden con `reportes.ver`; sin ese permiso, cifras solas. El orden de los accesos sigue pendiente (D7).
 - Capturas antes/después en `.capturas-diseno/` (fuera de git).
 
+Hecho (10/12/2026): **revisión general y correcciones** (aprobadas por Roger). Informe con el estado de cada hallazgo en `docs/revision-general.md`; modelo en `docs/modelo-datos-nucleo.md` 3.22.
+- V014: 13 índices, funciones de trigger sin EXECUTE para PUBLIC y `limpiar_tablas_sistema()` (solo el dueño; `despliegue/limpieza.sh` + `cron-limpieza`, domingos 04:00).
+- **Concurrencia:** el stock se bloquea en orden fijo (variantes ordenadas por id en ventas y anulaciones; origen y destino ordenados por id en traspasos). Regla para el código nuevo: igual. `anular` vuelve a leer el estado con el `FOR UPDATE` tomado.
+- **Errores de la base:** `comun/filtro-errores-base.ts` (global) traduce lo que un servicio no tradujo: 40P01/40001/55P03 → 409 «vuelve a intentarlo», NX001–NX008 y 23505 → 400/409. Los mensajes específicos siguen en cada servicio.
+- C10 también al subir fotos a un borrador ajeno (403).
+- **CSP de producción en `middleware.ts`** con nonce por petición, sin `'unsafe-inline'` en scripts; `app/layout.tsx` lee los encabezados (todas las páginas se generan en la petición) y el script del tema lleva el nonce. Un `<script>` en línea nuevo debe llevar `nonce`. Ninguna página con `generateStaticParams` (no tendría nonce).
+- Archivos: `comun/almacen.ts` es el único lugar para ARCHIVOS_DIR (`guardarEnAlmacen` borra el archivo si falla lo que sigue). Sin analizador urlencoded en la API.
+- Carga masiva de inventario en bloque (`unnest`; `generarCodigosInternos`).
+- Respaldos: copia externa con rclone en `respaldo.sh`, desactivada hasta tener destino (`COPIA_EXTERNA`, H11-P3).
+- CI: `.github/workflows/ci.yml` (PostgreSQL 16; typecheck, build, migrar/revertir/migrar/semilla, e2e) en cada push.
+- Pruebas: `backend/test/concurrencia.e2e-spec.ts` (9) y nuevas en clínica, inventario (2.000 filas) y producción (limpieza y privilegios). Total e2e: 331.
+- Pendiente de la revisión: prueba de navegador (Playwright), B2, B3, B6, B8 y la retención de la auditoría (H11-P6).
+
 **Siguiente:** cuando NALUX entregue el hosting, responder H11-P1 a P5 y desplegar siguiendo `docs/despliegue.md` (incluida la copia externa de respaldos). Pendiente de la dueña: contenido real de la web (textos, fotos, WhatsApp, horarios, mapa, redes, si se muestran precios), comisiones, apertura/cierre/arqueo de caja, tabla real de precios del cotizador, foto de la orden impresa, nombres de las etapas y las dudas de Q11–Q18, V15–V20 y E1–E5.
 
 ## Prioridades del negocio (reunión del 01/12/2026)

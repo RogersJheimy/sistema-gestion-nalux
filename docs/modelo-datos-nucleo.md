@@ -422,6 +422,13 @@ Decisiones W4–W8 de `docs/requisitos-nalux.md`. Tablas con `organizacion_id`, 
 - Auditoría: `editar_contenido` (entidad `web`, solo qué secciones tienen datos), `subir_imagen`, `editar_imagen`, `quitar_imagen`, `ordenar_imagenes` (entidad `web_imagen`), `publicar`, `despublicar`, `editar_publicacion` (entidad `producto`), `crear`, `editar`, `desactivar`, `reactivar` (entidad `promocion`).
 - **Respaldos:** las imágenes de la web están en `ARCHIVOS_DIR`, que ya entra en `respaldo.sh`.
 
+### 3.22 Revisión general (V014, 10/12/2026)
+Sin tablas nuevas (detalle en `docs/revision-general.md`).
+- 13 índices para claves foráneas usadas en filtros y uniones (pagos por medio y usuario, caja por venta, medio y tipo de egreso, líneas por medida, consultas, órdenes y pacientes por sucursal, historial por etapa, movimientos de stock por usuario, vencimiento de sesiones y fecha de intentos).
+- Las funciones de trigger ya no tienen EXECUTE para PUBLIC.
+- `limpiar_tablas_sistema(dias_intentos = 30, dias_sesiones = 90)`: borra intentos de ingreso y sesiones cerradas o vencidas viejos. Solo el dueño (cron `despliegue/limpieza.sh`); `nalux_app` sin EXECUTE. La auditoría no se toca.
+- **Orden de bloqueo** (regla para el código nuevo): quien bloquee varias filas de `stock` lo hace ordenado por id de variante y, en un traspaso, por id de sucursal. Así dos operaciones simultáneas nunca se interbloquean.
+
 ---
 
 ## 7. Preguntas que todavía afectan al núcleo

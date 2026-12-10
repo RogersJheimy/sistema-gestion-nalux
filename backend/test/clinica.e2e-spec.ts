@@ -9,7 +9,8 @@
  */
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
-import { rm } from 'node:fs/promises';
+import { readdir, rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import { Client } from 'pg';
 import request = require('supertest');
 import { AppModule } from '../src/app.module';
@@ -416,6 +417,29 @@ describe('H6 · Consulta clínica', () => {
       const quitada = await api().patch(`/api/consultas/${BORRADOR_CLINICO}/adjuntos/${fotoId}/estado`).set('Cookie', clinico).expect(200);
       expect(quitada.body.adjuntos).toHaveLength(0);
       await api().get(`/api/consultas/${BORRADOR_CLINICO}/adjuntos/${fotoId}`).set('Cookie', clinico).expect(404);
+    });
+
+    it('C10: en un borrador ajeno no se suben fotos (403, sin fila ni archivo); la administradora general sí', async () => {
+      const filas = async () =>
+        Number((await dueno.query('SELECT count(*) FROM consulta_adjuntos WHERE consulta_id = $1', [BORRADOR_CLINICO])).rows[0].count);
+      const archivos = async () => (await readdir(join(carpetaArchivos(), NORTE, BORRADOR_CLINICO)).catch(() => [])).length;
+      const [filasAntes, archivosAntes] = [await filas(), await archivos()];
+      const r = await api()
+        .post(`/api/consultas/${BORRADOR_CLINICO}/adjuntos`)
+        .set('Cookie', otroClinico)
+        .attach('archivo', PNG, { filename: 'ajena.png', contentType: 'image/png' })
+        .expect(403);
+      expect(r.body.message).toMatch(/Solo quien abrió esta consulta/);
+      expect(await filas()).toBe(filasAntes);
+      expect(await archivos()).toBe(archivosAntes);
+
+      const admin = await api()
+        .post(`/api/consultas/${BORRADOR_CLINICO}/adjuntos`)
+        .set('Cookie', adminNorte)
+        .attach('archivo', PNG, { filename: 'admin.png', contentType: 'image/png' })
+        .expect(201);
+      const nueva = admin.body.adjuntos.at(-1).id;
+      await api().patch(`/api/consultas/${BORRADOR_CLINICO}/adjuntos/${nueva}/estado`).set('Cookie', adminNorte).expect(200);
     });
 
     it('rechaza archivos que no son imagen y fotos de más de 5 MB', async () => {

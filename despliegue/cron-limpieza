@@ -1,0 +1,4 @@
+# /etc/cron.d/nalux-limpieza — limpieza de tablas de sistema los domingos a las 04:00.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+0 4 * * 0 nalux /opt/nalux/app/despliegue/limpieza.sh /etc/nalux/respaldo.env >> /var/log/nalux/limpieza.log 2>&1

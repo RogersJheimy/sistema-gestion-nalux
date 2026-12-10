@@ -121,6 +121,13 @@ export class MovimientosService {
       throw errorDeCampo('sucursalDestinoId', 'La sucursal de destino solo se indica en un traspaso');
     }
 
+    // Un traspaso bloquea origen y destino en un orden fijo (por id de sucursal): dos traspasos
+    // cruzados A→B y B→A ya no se interbloquean (revisión general A1).
+    const destinoTraspaso = datos.tipo === 'traspaso' ? datos.sucursalDestinoId : null;
+    if (destinoTraspaso && destinoTraspaso.toLowerCase() < sucursal.toLowerCase()) {
+      await this.comprobarDestino(destinoTraspaso);
+      await this.bloquear(datos.varianteId, destinoTraspaso);
+    }
     const disponible = await this.bloquear(datos.varianteId, sucursal);
     const filas: { tipo: Movimiento['tipo']; cantidad: number; sucursal: string; traspaso: string | null }[] = [];
     if (datos.tipo === 'entrada') {
@@ -136,11 +143,9 @@ export class MovimientosService {
       const destino = datos.sucursalDestinoId;
       if (!destino) throw errorDeCampo('sucursalDestinoId', 'Elige la sucursal o campaña de destino');
       if (destino === sucursal) throw errorDeCampo('sucursalDestinoId', 'El destino debe ser otra sucursal o campaña');
-      const [suc]: { activo: boolean }[] = await this.m.query('SELECT activo FROM sucursales WHERE id = $1', [destino]);
-      if (!suc) throw errorDeCampo('sucursalDestinoId', 'La sucursal de destino no existe');
-      if (!suc.activo) throw errorDeCampo('sucursalDestinoId', 'La sucursal de destino está desactivada');
+      await this.comprobarDestino(destino);
       if (datos.cantidad > disponible) throw this.sinStock(disponible);
-      await this.bloquear(datos.varianteId, destino);
+      if (destino.toLowerCase() > sucursal.toLowerCase()) await this.bloquear(datos.varianteId, destino);
       const traspaso = randomUUID();
       filas.push({ tipo: 'traspaso_salida', cantidad: -datos.cantidad, sucursal, traspaso });
       filas.push({ tipo: 'traspaso_entrada', cantidad: datos.cantidad, sucursal: destino, traspaso });
@@ -165,6 +170,12 @@ export class MovimientosService {
     }
     const movimientos: Movimiento[] = await this.m.query(`SELECT ${SELECT} FROM ${DESDE} WHERE m.id = ANY($1::uuid[]) ORDER BY m.cantidad`, [ids]);
     return { movimientos };
+  }
+
+  private async comprobarDestino(destino: string): Promise<void> {
+    const [suc]: { activo: boolean }[] = await this.m.query('SELECT activo FROM sucursales WHERE id = $1', [destino]);
+    if (!suc) throw errorDeCampo('sucursalDestinoId', 'La sucursal de destino no existe');
+    if (!suc.activo) throw errorDeCampo('sucursalDestinoId', 'La sucursal de destino está desactivada');
   }
 
   private async bloquear(variante: string, sucursal: string): Promise<number> {

@@ -189,3 +189,61 @@ describe('H11 · Seguridad de la API y organización real', () => {
     }
   });
 });
+
+describe('Revisión general · Limpieza de tablas de sistema y privilegios (M6, B4)', () => {
+  it('limpiar_tablas_sistema() borra intentos y sesiones viejos, conserva los recientes y solo la ejecuta el dueño', async () => {
+    const dueno = await conexionDueno();
+    try {
+      await dueno.query('BEGIN');
+      const [{ id: usuario, organizacion_id: org }] = (
+        await dueno.query(`SELECT id, organizacion_id FROM usuarios WHERE nombre_usuario = 'admin.norte'`)
+      ).rows;
+      const intentos = (
+        await dueno.query(
+          `INSERT INTO intentos_ingreso (clave, ip, exitoso, creado_en)
+           VALUES ('u:limpieza', '203.0.113.96', false, now() - interval '40 days'),
+                  ('u:limpieza', '203.0.113.96', false, now() - interval '1 day')
+           RETURNING id`,
+        )
+      ).rows.map((r) => r.id);
+      const sesiones = (
+        await dueno.query(
+          `INSERT INTO sesiones (organizacion_id, usuario_id, creada_en, expira_en, cerrada_en)
+           VALUES ($1, $2, now() - interval '200 days', now() - interval '199 days', NULL),
+                  ($1, $2, now() - interval '120 days', now() - interval '100 days', now() - interval '119 days'),
+                  ($1, $2, now() - interval '10 days', now() - interval '9 days', NULL),
+                  ($1, $2, now(), now() + interval '8 hours', NULL)
+           RETURNING id`,
+          [org, usuario],
+        )
+      ).rows.map((r) => r.id);
+
+      const [resultado] = (await dueno.query('SELECT * FROM limpiar_tablas_sistema()')).rows;
+      expect(Number(resultado.intentos_borrados)).toBeGreaterThanOrEqual(1);
+      expect(Number(resultado.sesiones_borradas)).toBeGreaterThanOrEqual(2);
+      const intentosQuedan = (await dueno.query('SELECT id FROM intentos_ingreso WHERE id = ANY($1) ORDER BY creado_en', [intentos])).rows;
+      expect(intentosQuedan.map((r) => r.id)).toEqual([intentos[1]]);
+      const sesionesQuedan = (await dueno.query('SELECT id FROM sesiones WHERE id = ANY($1) ORDER BY creada_en', [sesiones])).rows;
+      expect(sesionesQuedan.map((r) => r.id)).toEqual([sesiones[2], sesiones[3]]);
+      await expect(dueno.query('SELECT * FROM limpiar_tablas_sistema(0, 90)')).rejects.toThrow(/1 o más/);
+    } finally {
+      await dueno.query('ROLLBACK');
+      await dueno.end();
+    }
+  });
+
+  it('nalux_app no ejecuta la limpieza ni las funciones de trigger', async () => {
+    const dueno = await conexionDueno();
+    try {
+      const r = await dueno.query(
+        `SELECT p.proname, has_function_privilege('nalux_app', p.oid, 'EXECUTE') AS puede
+           FROM pg_proc p JOIN pg_type t ON t.oid = p.prorettype
+          WHERE p.pronamespace = 'public'::regnamespace AND (t.typname = 'trigger' OR p.proname = 'limpiar_tablas_sistema')`,
+      );
+      expect(r.rows.length).toBeGreaterThanOrEqual(10);
+      expect(r.rows.filter((f) => f.puede)).toEqual([]);
+    } finally {
+      await dueno.end();
+    }
+  });
+});

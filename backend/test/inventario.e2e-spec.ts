@@ -600,6 +600,34 @@ describe('H5 · Inventario', () => {
       expect(auditoria.detalle).toMatchObject({ filas: 3, productos: 2, variantes: 3, stock_inicial: 13, catalogos_creados: { color: [`Verde ${sufijo}`] } });
     });
 
+    it('2.000 filas se cargan en bloque: códigos internos generados sin repetir y stock inicial aplicado (M5)', async () => {
+      const filas = Array.from({ length: 2000 }, (_, i) => [`MAS-${sufijo}-${i}`, `Accesorio masivo ${i}`, 'Accesorios', null, null, null, null, null, null, 15, 1]);
+      const inicioCarga = Date.now();
+      const r = await subir(adminNorte, 'confirmar', await excel(TITULOS, filas));
+      expect(r.status).toBe(201);
+      expect(r.body).toMatchObject({ filas: 2000, productos: 2000, variantes: 2000, stockInicial: 2000, totalErrores: 0 });
+      expect(Date.now() - inicioCarga).toBeLessThan(30_000);
+      const [resumen] = (
+        await dueno.query(
+          `SELECT count(*)::int AS variantes, count(DISTINCT v.codigo_interno)::int AS codigos, sum(s.cantidad)::int AS stock,
+                  bool_and(v.codigo_interno LIKE 'NT-%') AS con_prefijo
+             FROM productos p JOIN variantes v ON v.producto_id = p.id
+             LEFT JOIN stock s ON s.variante_id = v.id AND s.sucursal_id = $2
+            WHERE p.codigo_modelo LIKE $1`,
+          [`MAS-${sufijo}-%`, CENTRAL],
+        )
+      ).rows;
+      expect(resumen).toEqual({ variantes: 2000, codigos: 2000, stock: 2000, con_prefijo: true });
+      const movimientos = (
+        await dueno.query(
+          `SELECT count(*)::int AS n FROM movimientos_stock m JOIN variantes v ON v.id = m.variante_id JOIN productos p ON p.id = v.producto_id
+            WHERE p.codigo_modelo LIKE $1 AND m.tipo = 'entrada' AND m.motivo LIKE 'Carga masiva (fila %)'`,
+          [`MAS-${sufijo}-%`],
+        )
+      ).rows[0].n;
+      expect(movimientos).toBe(2000);
+    }, 60_000);
+
     it('archivo con errores: lista fila, columna y motivo, y no guarda NADA (todo o nada)', async () => {
       const antes = (await dueno.query('SELECT count(*)::int AS n FROM productos')).rows[0].n;
       const archivo = await excel(TITULOS, [

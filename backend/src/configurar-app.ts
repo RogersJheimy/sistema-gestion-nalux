@@ -2,6 +2,7 @@ import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { ValidationError } from 'class-validator';
 import * as cookieParser from 'cookie-parser';
+import { FiltroErroresBase } from './comun/filtro-errores-base';
 import type { NextFunction, Request, Response } from 'express';
 
 /**
@@ -65,10 +66,11 @@ export function configurarApp(app: NestExpressApplication): void {
   // Límite del cuerpo JSON (el borrador completo de una consulta es el más grande). Los archivos
   // tienen sus propios límites en Multer (logo 512 KB, fotos y comprobantes 5 MB, cargas masivas).
   app.useBodyParser('json', { limit: '1mb' });
-  app.useBodyParser('urlencoded', { limit: '1mb', extended: false });
+  // Sin analizador urlencoded: la API solo recibe JSON y multipart (revisión general B5).
   app.use(cookieParser());
   // Solo el origen del sistema puede llamar a la API con la cookie (en producción, el dominio).
   app.enableCors({ origin: process.env.WEB_ORIGIN ?? 'http://localhost:3000', credentials: true });
+  app.useGlobalFilters(new FiltroErroresBase());
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

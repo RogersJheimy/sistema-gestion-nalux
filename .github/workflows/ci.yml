@@ -1,0 +1,78 @@
+# Integración continua (revisión general A3): en cada push y pull request, con un PostgreSQL de
+# servicio, se compila todo, se prueba que las migraciones van y vuelven, y corren las pruebas
+# e2e (incluido el aislamiento entre ópticas). Solo usa los valores de desarrollo de los
+# .env.example: ningún secreto real.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: typecheck, build, migraciones y pruebas e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      NEXT_TELEMETRY_DISABLED: "1"
+      TZ: America/La_Paz
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Configuración de desarrollo (copias de los .env.example)
+        run: |
+          cp database/.env.example database/.env
+          cp backend/.env.example backend/.env
+
+      - name: Crear roles y bases (nalux_dev y nalux_test)
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/sql/00_crear_base_y_roles.sql
+          psql -v ON_ERROR_STOP=1 -f database/sql/01_crear_base_pruebas.sql
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build
+        run: pnpm build
+
+      - name: Migraciones de ida y vuelta (nalux_dev)
+        run: |
+          pnpm db:migrar
+          pnpm db:revertir
+          pnpm db:migrar
+          pnpm db:semilla
+          pnpm db:estado
+
+      - name: Pruebas e2e (nalux_test)
+        run: pnpm test:e2e

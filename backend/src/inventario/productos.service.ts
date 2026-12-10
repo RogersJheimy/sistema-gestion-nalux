@@ -508,6 +508,29 @@ export class ProductosService {
     throw new BadRequestException('No se pudo generar un código interno libre: escribe uno a mano');
   }
 
+  /**
+   * Varios códigos internos libres de una vez (carga masiva): reserva números del contador en una
+   * sola consulta y descarta los que ya usa una variante o que vienen escritos en el archivo.
+   */
+  async generarCodigosInternos(cantidad: number, reservados: Set<string>): Promise<string[]> {
+    if (cantidad <= 0) return [];
+    const [{ prefijo }]: { prefijo: string | null }[] = await this.m.query(
+      `SELECT configuracion->>'prefijo_codigos' AS prefijo FROM organizaciones WHERE id = app_organizacion_actual()`,
+    );
+    const codigos: string[] = [];
+    for (let intento = 0; intento < 20 && codigos.length < cantidad; intento++) {
+      const faltan = cantidad - codigos.length;
+      const candidatos: { codigo: string; usado: boolean }[] = await this.m.query(
+        `SELECT c.codigo, EXISTS (SELECT 1 FROM variantes v WHERE v.codigo_interno = c.codigo) AS usado
+           FROM (SELECT $1 || lpad(siguiente_contador('codigo_interno')::text, 6, '0') AS codigo FROM generate_series(1, $2)) c`,
+        [prefijo ?? '', faltan],
+      );
+      for (const c of candidatos) if (!c.usado && !reservados.has(c.codigo)) codigos.push(c.codigo);
+    }
+    if (codigos.length < cantidad) throw new BadRequestException('No se pudieron generar códigos internos libres: escríbelos en el archivo');
+    return codigos;
+  }
+
   /** Inserta una variante (código generado si viene vacío). Devuelve su id. */
   async insertarVariante(sesion: Sesion, productoId: string, v: VarianteDto, costos: boolean): Promise<string> {
     const codigo = v.codigoInterno || (await this.generarCodigoInterno());
@@ -546,7 +569,7 @@ export class ProductosService {
     return codigo_interno;
   }
 
-  private unicidadVariante<T>(trabajo: () => Promise<T>) {
+  unicidadVariante<T>(trabajo: () => Promise<T>) {
     return conUnicidad(trabajo, {
       uq_variantes_org_codigo_interno: { campo: 'variantes', mensaje: 'Ese código interno ya está en uso' },
       uq_variantes_org_codigo_barras: { campo: 'variantes', mensaje: 'Ese código de barras ya está en uso' },

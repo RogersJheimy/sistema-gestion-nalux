@@ -276,7 +276,11 @@ export class VentasService {
       const actual = porVariante.get(l.varianteId!);
       porVariante.set(l.varianteId!, { cantidad: (actual?.cantidad ?? 0) + l.cantidad, descripcion: l.descripcion });
     }
-    for (const [varianteId, { cantidad, descripcion }] of porVariante) {
+    // Orden fijo de bloqueo (por id de variante): dos ventas con los mismos productos en distinto
+    // orden ya no se interbloquean (revisión general A1). Las salidas se insertan en el mismo orden.
+    const variantesOrdenadas = [...porVariante.keys()].sort();
+    const porVarianteOrdenado = new Map(variantesOrdenadas.map((v) => [v, porVariante.get(v)!]));
+    for (const [varianteId, { cantidad, descripcion }] of porVarianteOrdenado) {
       const [{ disponible }]: { disponible: number }[] = await this.m.query('SELECT bloquear_stock($1, $2) AS disponible', [varianteId, sucursalId]);
       if (cantidad > disponible) {
         throw new ConflictException({
@@ -337,7 +341,7 @@ export class VentasService {
     // La base comprueba aquí (no al confirmar) que el total sea la suma de las líneas.
     await this.m.query('SET CONSTRAINTS tg_ventas_total, tg_venta_lineas_total IMMEDIATE');
 
-    for (const [varianteId, { cantidad }] of porVariante) {
+    for (const [varianteId, { cantidad }] of porVarianteOrdenado) {
       await this.m.query(
         `INSERT INTO movimientos_stock (organizacion_id, variante_id, sucursal_id, tipo, cantidad, motivo, usuario_id, venta_id)
          VALUES ($1, $2, $3, 'salida', $4, $5, $6, $7)`,
@@ -514,9 +518,13 @@ export class VentasService {
    */
   async anular(sesion: Sesion, id: string, datos: AnularVentaDto): Promise<FichaVenta> {
     const venta = await this.ficha(sesion, id);
-    if (venta.estado === 'anulada') throw new ConflictException({ statusCode: 409, error: 'Conflicto', message: `La venta ${venta.numero} ya está anulada` });
-    // Bloquea la venta: un pago simultáneo espera y después ve la venta anulada.
-    await this.m.query('SELECT id FROM ventas WHERE id = $1 FOR UPDATE', [id]);
+    const yaAnulada = () => new ConflictException({ statusCode: 409, error: 'Conflicto', message: `La venta ${venta.numero} ya está anulada` });
+    if (venta.estado === 'anulada') throw yaAnulada();
+    // Bloquea la venta: un pago simultáneo espera y después ve la venta anulada. El estado se
+    // vuelve a leer con el bloqueo tomado: otra anulación simultánea pudo terminar mientras
+    // esta esperaba (revisión general M2).
+    const [bloqueada]: { estado: string }[] = await this.m.query('SELECT estado FROM ventas WHERE id = $1 FOR UPDATE', [id]);
+    if (bloqueada.estado === 'anulada') throw yaAnulada();
 
     const devoluciones: { variante_id: string; cantidad: number; controla_stock: boolean }[] = await this.m.query(
       `SELECT ms.variante_id, -sum(ms.cantidad)::int AS cantidad, c.controla_stock
@@ -526,7 +534,8 @@ export class VentasService {
          JOIN categorias c ON c.organizacion_id = p.organizacion_id AND c.id = p.categoria_id
         WHERE ms.venta_id = $1
         GROUP BY ms.variante_id, c.controla_stock
-       HAVING sum(ms.cantidad) < 0`,
+       HAVING sum(ms.cantidad) < 0
+        ORDER BY ms.variante_id`,
       [id],
     );
     let unidades = 0;
